@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow — List Your Service</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+.list-card{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:32px;max-width:720px;margin:0 auto}
+.ad-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:32px}
+.plan{background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all .2s;text-align:center}
+.plan:hover,.plan.sel{border-color:var(--blue);background:var(--bluelight)}
+.plan-name{font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:4px}
+.plan-price{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--blue);margin-bottom:6px}
+.plan-desc{font-size:.75rem;color:var(--ink2);line-height:1.5}
+.plan-features{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.plan-feat{font-size:.72rem;color:var(--green);font-weight:500}
+
+.opt-grid-svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.sv-pick{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 10px;cursor:pointer;transition:all .15s;text-align:center;font-size:.8rem;font-weight:600;color:var(--ink)}
+.sv-pick:hover,.sv-pick.sel{border-color:var(--blue);background:var(--bluelight);color:var(--blue)}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp; 1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities live</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" target="_blank">Join WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Boarding houses available &mdash; <a href="boardinghouse.html">Find &amp; List rooms</a></div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="nav-link" href="loans.html">Loans</a>
+ <a class="nav-link" href="transport.html">Transport</a>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>UNZA</strong><span>University of Zambia</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>CBU</strong><span>Copperbelt University</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>University of Zimbabwe</strong><span>Harare</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>All Campuses &rsaquo;</strong><span>Browse all universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="list.html">List / Advertise</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn active" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Exchange Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="providers.html">UNZA</a>
+ <a class="mobile-link" href="providers.html">CBU</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">More</div>
+ <a class="mobile-link" href="list.html">List / Advertise</a>
+ <a class="mobile-link" class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" target="_blank">Join WhatsApp Community</a>
+ <div style="padding:16px;margin-top:8px"><a class="btn btn-primary btn-full" href="services.html">Book a Service</a></div>
+</div>
+
+
+<div class="page-hero">
+ <p class="eyebrow">Earn on Campus</p>
+ <h1>List Your Service.<br/>Earn Money.</h1>
+ <p>Reach 1,000+ campus students. Set your own rates. Get paid in USD or Kwacha. It's free to start.</p>
+ <div class="hero-tags">
+ <span class="htag">Free basic listing</span><span class="htag">Keep 100% of earnings</span>
+ <span class="htag">🇿🇲 Zambia + 🇿🇼 Zimbabwe</span><span class="htag">WhatsApp bookings</span>
+ </div>
+</div>
+
+<div class="container">
+ <!-- AD PLANS -->
+ <p class="sec-label">Listing Plans</p>
+ <h2 class="sec-title">Choose how you want to list.</h2>
+ <p class="sec-sub" style="margin-bottom:24px">Start free and upgrade when you're ready to reach more students.</p>
+ <div class="ad-plans">
+ <div class="plan sel" onclick="selectPlan(this,'free')">
+ <div class="plan-name">🆓 Free Listing</div>
+ <div class="plan-price">$0</div>
+ <div class="plan-desc">Get started with no cost</div>
+ <div class="plan-features">
+ <span class="plan-feat"> Profile on providers page</span>
+ <span class="plan-feat"> WhatsApp contact button</span>
+ <span class="plan-feat"> 2 services listed</span>
+ </div>
+ </div>
+ <div class="plan" onclick="selectPlan(this,'basic')">
+ <div class="plan-name"> Basic</div>
+ <div class="plan-price" id="basicPrice">$2/mo</div>
+ <div class="plan-desc">More visibility</div>
+ <div class="plan-features">
+ <span class="plan-feat"> Everything in Free</span>
+ <span class="plan-feat"> Up to 6 services</span>
+ <span class="plan-feat"> Priority in search</span>
+ <span class="plan-feat"> Reviews & ratings</span>
+ </div>
+ </div>
+ <div class="plan" onclick="selectPlan(this,'pro')">
+ <div class="plan-name"> Pro</div>
+ <div class="plan-price" id="proPrice">$5/mo</div>
+ <div class="plan-desc">Maximum exposure</div>
+ <div class="plan-features">
+ <span class="plan-feat"> Everything in Basic</span>
+ <span class="plan-feat"> Featured badge</span>
+ <span class="plan-feat"> Ticker ad slot</span>
+ <span class="plan-feat"> All services + marketplace</span>
+ <span class="plan-feat"> Analytics dashboard</span>
+ </div>
+ </div>
+ <div class="plan" onclick="selectPlan(this,'item')">
+ <div class="plan-name"> Sell an Item</div>
+ <div class="plan-price" id="itemPrice">$0.50</div>
+ <div class="plan-desc">One-time listing fee</div>
+ <div class="plan-features">
+ <span class="plan-feat"> Marketplace listing</span>
+ <span class="plan-feat"> Photo + description</span>
+ <span class="plan-feat"> 30-day active</span>
+ <span class="plan-feat"> Popup preview on site</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- FORM -->
+ <div class="list-card">
+ <h3 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;margin-bottom:4px">Your Provider Profile</h3>
+ <p style="font-size:.85rem;color:var(--ink2);margin-bottom:24px">Fill in your details. Your listing goes live within 24 hours after review.</p>
+
+ <div class="fgrid">
+ <div class="fg"><label>Full Name</label><input type="text" id="l-name" placeholder="Your full name"/></div>
+ <div class="fg"><label>Student ID / Reg No.</label><input type="text" id="l-id" placeholder="e.g. 22051234/001"/></div>
+ <div class="fg"><label>Phone / WhatsApp</label><input type="tel" id="l-phone" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Email</label><input type="email" id="l-email" placeholder="you@campus.ac.zm"/></div>
+ <div class="fg"><label>University</label>
+ <select id="l-uni"><option>Eden University</option><option>UNZA</option><option>CBU</option><option>Mulungushi University</option><option>Zambia Open University</option><option>Cavendish University</option><option>NIPA</option><option>UZ — Zimbabwe</option><option>NUST — Zimbabwe</option><option>MSU — Zimbabwe</option><option>Other</option></select>
+ </div>
+ <div class="fg"><label>Year of study</label>
+ <select id="l-year"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>5th Year+</option><option>Postgrad</option><option>Staff</option></select>
+ </div>
+ <div class="fg full"><label>Location on campus (hostel, block, area)</label><input type="text" id="l-loc" placeholder="e.g. Kafue Hall Block B, or near Engineering block"/></div>
+ <div class="fg full">
+ <label>Services you offer (select all that apply)</label>
+ <div class="opt-grid-svc" id="svcPicker"></div>
+ </div>
+ <div class="fg full"><label>Your custom rates & pricing</label>
+ <textarea id="l-rates" placeholder="Be specific — e.g.&#10;Room cleaning: $5 / K135&#10;Phone screen repair: $8 / K216&#10;Laundry per bag: $4 / K108&#10;This helps customers choose you!"></textarea>
+ </div>
+ <div class="fg full"><label>Your available hours / slots</label>
+ <textarea id="l-slots" placeholder="e.g. Mon–Fri 4PM–9PM, Sat–Sun all day. Can also take urgent bookings with 1hr notice."></textarea>
+ </div>
+ <div class="fg full"><label>Short bio (why choose you?)</label>
+ <textarea id="l-bio" placeholder="e.g. 3rd year Engineering student. Fixed 80+ phones on campus. Fast turnaround, honest prices, 40+ happy customers!"></textarea>
+ </div>
+ <div class="fg"><label>Preferred currency</label>
+ <select id="l-cur"><option>Both USD & Kwacha</option><option>USD only</option><option>Kwacha only</option><option>Mobile Money</option></select>
+ </div>
+ <div class="fg"><label>WhatsApp group link (optional)</label>
+ <input type="url" id="l-wa" placeholder="https://chat.whatsapp.com/..."/></div>
+ </div>
+ <div style="margin-top:20px">
+ <button class="btn btn-primary btn-full" style="padding:15px;font-size:.95rem" onclick="submitListing()">
+ Submit My Listing →
+ </button>
+ <p style="font-size:.75rem;color:var(--ink2);text-align:center;margin-top:10px">By submitting, you agree to CampusFlow's provider terms. Listings reviewed within 24 hours.</p>
+ </div>
+ </div>
+</div>
+
+<footer>
+ <div class="foot-grid">
+ <div class="foot-brand"><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Earn money on campus. Free to list.</p></div>
+ <div class="foot-col"><h4>For Providers</h4><a href="list.html">List Service</a><a href="providers.html">View Providers</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a><span class="__cf_email__" data-cfemail="7d1e12080f1c1a18101c071413041c13183d1a101c1411531e1210">[email&#160;protected]</span></a><a>+263 776 528 585</a><a>+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>© 2026 CampusFlow</span><span>Free to list · Keep 100% earnings</span></div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// Wire up listing form to Supabase + Cloudinary
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DB !== 'undefined') DB.initPrivacyBanner();
+ // Add image upload widget
+ const imgContainer = document.getElementById('listingImageUpload');
+ if (imgContainer && window.CF_IMG) {
+ CF_IMG.widget('listingImageUpload', {
+ label: 'Upload a photo of your service',
+ hint: 'JPG or PNG, max 10MB',
+ onUpload: function(url) { console.log('Image uploaded:', url); }
+ });
+ }
+});
+
+function submitListing() {
+ var btn = document.querySelector('button[onclick="submitListing()"]');
+ if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+
+ var name = (document.getElementById('l-name')?.value || '').trim();
+ var services = (document.getElementById('l-service')?.value || '').trim();
+ var desc = (document.getElementById('l-desc')?.value || '').trim();
+ var minP = document.getElementById('l-min')?.value || '';
+ var maxP = document.getElementById('l-max')?.value || '';
+ var uni = document.getElementById('l-uni')?.value || '';
+ var country = document.getElementById('l-country')?.value || '';
+ var avail = document.getElementById('l-avail')?.value || '';
+ var phone = document.getElementById('l-phone')?.value || '';
+ var whatsapp = document.getElementById('l-whatsapp')?.value || phone || '';
+ var rates = minP && maxP ? '$'+minP+'-$'+maxP+'/job' : (minP ? 'From $'+minP : '');
+
+ if (!name) { CF.toast('Please enter your name.', 'error'); if(btn){btn.disabled=false;btn.textContent='Submit Listing';} return; }
+ if (!services) { CF.toast('Please enter your services.', 'error'); if(btn){btn.disabled=false;btn.textContent='Submit Listing';} return; }
+
+ if (!window.DB || !window._pb) {
+ CF.toast('Not connected. Please refresh and try again.', 'error');
+ if(btn){btn.disabled=false;btn.textContent='Submit Listing';}
+ return;
+ }
+
+ DB.submitListing({
+ name: name,
+ services: services,
+ bio: desc,
+ rates: rates,
+ uni: uni,
+ country: country,
+ phone: phone,
+ whatsapp: whatsapp,
+ email: '',
+ photoUrl: ''
+ }).then(function() {
+ CF.toast(' Listing submitted! You will be live after review.', 'success');
+ if(btn){btn.disabled=false;btn.textContent='Submit Listing';}
+ setTimeout(function(){ window.location.href='providers.html'; }, 2500);
+ }).catch(function(e) {
+ CF.toast('Submit failed: ' + (e.message||'Try again'), 'error');
+ if(btn){btn.disabled=false;btn.textContent='Submit Listing';}
+ });
+}
+</script>
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+const SVC_OPTS = [' Cleaning',' Phone Repair',' Laptop Repair',' Gadget Sales',' Laundry',' Errands',' Moving',' Lawn & Garden',' Tutoring',' Food & Meals',' Haircut & Grooming',' Photography',' Design & Print',' Transport',' Loans / Finance',' Custom'];
+
+function renderSvcPicker() {
+ document.getElementById('svcPicker').innerHTML = SVC_OPTS.map(s=>`
+ <div class="sv-pick" onclick="this.classList.toggle('sel')">${s}</div>
+ `).join('');
+}
+
+function selectPlan(el, plan) {
+ document.querySelectorAll('.plan').forEach(p=>p.classList.remove('sel'));
+ el.classList.add('sel');
+}
+
+function updatePrices() {
+ document.getElementById('basicPrice').textContent = CF.fmt(2)+'/mo';
+ document.getElementById('proPrice').textContent = CF.fmt(5)+'/mo';
+ document.getElementById('itemPrice').textContent = CF.fmt(0.5,'one-time');
+}
+
+// submitListing defined above
+
+CF.onCurrencyChange = updatePrices;
+renderSvcPicker();
+updatePrices();
+</script>
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:440px">
+ <div class="modal-header"><h2>Payment Details</h2><button class="modal-close" onclick="document.getElementById('paymentModal').classList.remove('open')">&#10005;</button></div>
+ <div class="modal-body">
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Payment Method</div>
+ <label class="pay-option selected" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_usd" checked/><div><div class="pay-option-label">Cash USD</div><div class="pay-option-desc">Pay in US dollars</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_zmw"/><div><div class="pay-option-label">Cash Kwacha (ZMW)</div><div class="pay-option-desc">Pay in Zambian Kwacha</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='block'"><input type="radio" name="payMethod" value="momo"/><div><div class="pay-option-label">Mobile Money</div><div class="pay-option-desc">Airtel Money, MTN MoMo, EcoCash</div></div></label>
+ <div id="momoFields" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Account Name</label><input type="text" id="momoName" placeholder="Full name on account"/></div>
+ <div class="fg"><label>Mobile Money Number</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Network</label><select id="momoNetwork"><option>Airtel Money (ZM)</option><option>MTN MoMo (ZM)</option><option>EcoCash (ZW)</option><option>MTN MoMo (SA)</option></select></div>
+ </div>
+ <div style="background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:6px;padding:10px;margin-top:10px;font-size:12px;color:var(--sky2)"><strong>How it works:</strong> A payment request will be sent to your mobile money number. You will receive a prompt on your phone to approve payment.</div>
+ </div>
+ </div>
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">When to Pay</div>
+ <label class="pay-option" style="border-color:var(--sky);background:var(--skylt)"><input type="radio" name="payTiming" value="now" checked/><div><div class="pay-option-label">Pay Now</div><div class="pay-option-desc">Payment confirmed upfront</div></div></label>
+ <label class="pay-option"><input type="radio" name="payTiming" value="after"/><div><div class="pay-option-label">Pay on Delivery / After Service</div><div class="pay-option-desc">Pay once service is <script src="/campusflow-widget.js" defer></script>

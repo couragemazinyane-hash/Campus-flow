@@ -1,0 +1,25 @@
+/* ═══════════════════════════════════════════════════════════
+   CampusFlow v15 — theme.css
+   Minimal page-specific overrides only.
+   style.css is now the single source of truth for all colors.
+   Only use this file for edge cases specific to one page.
+   ═══════════════════════════════════════════════════════════ */
+
+/* campus.html — hero is navy/white so child text must stay white */
+.campus-hero, .campus-hero * { color: #fff !important; }
+
+/* campus.html — stats and labels below hero are on white bg */
+.ucb-note  { color: var(--ink2) !important; }
+.ucb-stat  { color: var(--sky2) !important; }
+
+/* ratings.html — stars are always gold */
+.review-stars { color: #fbbf24 !important; }
+
+/* services.html — step panels on white bg, text must be dark */
+.svc-name, .uni-name, .timing-name, .pay-card-name { color: var(--ink) !important; }
+.svc-desc, .uni-region, .timing-desc, .pay-card-desc, .step-status { color: var(--ink2) !important; }
+.p3-row, .review-key, .detail-section label { color: var(--ink2) !important; }
+.review-val { color: var(--ink) !important; }
+
+/* transport.html — bus card header is navy, text must be white */
+.bus-head, .bus-name { color: #fff !important; }

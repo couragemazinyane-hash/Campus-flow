@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CampusFlow — Admin Dashboard</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* ── ADMIN LAYOUT ── */
+.admin-wrap { display: flex; min-height: 100vh; background: #f4f4f5; }
+.admin-sidebar {
+ width: 64px; background: #0f0f0f; display: flex; flex-direction: column;
+ align-items: center; padding: 20px 0; gap: 8px; flex-shrink: 0;
+ position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+}
+.admin-sidebar-logo {
+ width: 36px; height: 36px; background: #0ea5e9; border-radius: 10px;
+ display: flex; align-items: center; justify-content: center;
+ font-size: 16px; font-weight: 900; color: #fff; margin-bottom: 16px;
+}
+.sb-icon {
+ width: 44px; height: 44px; border-radius: 12px; display: flex;
+ align-items: center; justify-content: center; font-size: 18px;
+ cursor: pointer; transition: background .15s; color: #666;
+}
+.sb-icon:hover, .sb-icon.active { background: #1a1a1a; color: #fff; }
+.admin-main { margin-left: 64px; flex: 1; padding: 24px; }
+
+/* ── HEADER ── */
+.admin-header {
+ background: #fff; border-radius: 16px; padding: 20px 24px;
+ margin-bottom: 20px; display: flex; align-items: center;
+ justify-content: space-between; flex-wrap: wrap; gap: 12px;
+ border: 1.5px solid #ebebeb;
+}
+.admin-header h1 { font-size: 20px; font-weight: 900; margin: 0; color: #0a0a0a; }
+.admin-header-sub { font-size: 13px; color: #888; margin-top: 2px; }
+.admin-clock-btn {
+ background: #0ea5e9; color: #fff; border: none; border-radius: 10px;
+ padding: 10px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
+ font-family: var(--font);
+}
+
+/* ── STAT CARDS ── */
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 14px; margin-bottom: 20px; }
+.admin-stat {
+ background: #fff; border: 1.5px solid #ebebeb; border-radius: 16px;
+ padding: 20px; display: flex; align-items: flex-start; gap: 14px;
+ box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+.admin-stat-icon {
+ width: 44px; height: 44px; border-radius: 12px;
+ display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.asi-blue { background: #dbeafe; }
+.asi-green { background: #dcfce7; }
+.asi-amber { background: #fef3c7; }
+.asi-purple { background: #ede9fe; }
+.admin-stat-info { flex: 1; }
+.admin-stat-n { font-size: 28px; font-weight: 900; color: #0a0a0a; display: block; line-height: 1; font-family: var(--font); }
+.admin-stat-l { font-size: 12px; color: #888; margin-top: 4px; display: block; }
+.admin-stat-delta { font-size: 11px; font-weight: 700; margin-top: 4px; display: block; }
+.delta-up { color: #16a34a; }
+.delta-dn { color: #dc2626; }
+
+/* ── TABS ── */
+.admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.admin-tab { padding: 9px 18px; border-radius: 10px; border: 1.5px solid #ebebeb; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; color: #888; transition: all .15s; }
+.admin-tab.active { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
+
+/* ── CONTENT ── */
+.admin-section { display: none; }
+.admin-section.active { display: block; }
+.admin-panel { background: #fff; border: 1.5px solid #ebebeb; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+.admin-panel-title { font-size: 15px; font-weight: 800; color: #0a0a0a; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* ── TABLE ── */
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th { background: #f4f4f5; color: #888; padding: 10px 14px; font-size: 11px; font-weight: 700; text-align: left; text-transform: uppercase; letter-spacing: .5px; }
+.admin-table th:first-child { border-radius: 10px 0 0 10px; }
+.admin-table th:last-child { border-radius: 0 10px 10px 0; }
+.admin-table td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid #f4f4f5; color: #0a0a0a; }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: #fafafa; }
+
+/* ── BADGES ── */
+.status-badge { padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+.sb-pending { background: #dbeafe; color: #1d4ed8; }
+.sb-confirmed { background: #dcfce7; color: #15803d; }
+.sb-done { background: #f0fdf4; color: #166534; }
+.sb-cancelled { background: #fee2e2; color: #dc2626; }
+.sb-active { background: #dcfce7; color: #15803d; }
+.sb-provider { background: #ede9fe; color: #7c3aed; }
+.sb-client { background: #dbeafe; color: #1d4ed8; }
+
+.admin-search { width: 100%; max-width: 300px; padding: 10px 14px; border: 1.5px solid #ebebeb; border-radius: 12px; font-size: 13px; margin-bottom: 14px; outline: none; }
+.admin-search:focus { border-color: #0a0a0a; }
+.admin-action-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: opacity .15s; }
+.admin-action-btn:hover { opacity: .8; }
+.btn-approve { background: #dcfce7; color: #15803d; }
+.btn-reject { background: #fee2e2; color: #dc2626; }
+.btn-view { background: #dbeafe; color: #1d4ed8; }
+.low-rating-alert { background: #fef2f2; border: 1.5px solid #fca5a5; border-radius: 14px; padding: 16px; margin-bottom: 10px; }
+.low-rating-alert h4 { color: #dc2626; font-size: 14px; margin: 0 0 4px; }
+.admin-login { max-width: 400px; margin: 60px auto; background: #fff; border-radius: 20px; padding: 36px; border: 1.5px solid #ebebeb; box-shadow: 0 8px 32px rgba(0,0,0,.08); text-align: center; }
+.admin-login input { border-radius: 12px; border: 1.5px solid #ebebeb; padding: 12px 14px; width: 100%; font-size: 14px; margin-bottom: 12px; outline: none; }
+.admin-login input:focus { border-color: #0a0a0a; }
+.loading-spinner { width: 32px; height: 32px; border: 3px solid #e0f2fe; border-top-color: #0ea5e9; border-radius: 50%; animation: spin .7s linear infinite; margin: 40px auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media(max-width:600px) {
+ .admin-sidebar { display: none; }
+ .admin-main { margin-left: 0; padding: 16px; }
+ .admin-stats { grid-template-columns: 1fr 1fr; }
+}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;max-width:100%;overflow-x:hidden}
+html{max-width:100%;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;CampusFlow Admin Dashboard</div>
+ <div class="announce-item"><a href="index.html" style="color:#7dd3fc">Back to site</a></div>
+</div>
+
+<!-- ADMIN NAV -->
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span> <span style="font-size:11px;background:rgba(255,255,255,0.15);padding:2px 7px;border-radius:4px;font-weight:700;letter-spacing:.5px">ADMIN</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">&#8592; Back to Site</a>
+ <a class="nav-link" href="accounts.html">My Account</a>
+ </div>
+ <div class="nav-right">
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Navigation</div>
+ <a class="mobile-link" href="index.html">&#8592; Back to Site</a>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link active" href="admin.html">Admin Dashboard</a>
+</div>
+
+<!-- ADMIN LOGIN GATE -->
+<div id="adminLogin" class="admin-login">
+ <div style="font-size:40px;margin-bottom:12px"></div>
+ <h2 style="font-size:20px;font-weight:900;color:var(--ink);margin-bottom:4px">Admin Access</h2>
+ <p style="font-size:13px;color:var(--ink3);margin-bottom:20px">CampusFlow administrators only</p>
+ <div style="display:flex;flex-direction:column;gap:10px">
+ <input type="email" id="adminEmail" placeholder="Admin email" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px"/>
+ <input type="password" id="adminPass" placeholder="Password" style="padding:10px;border:1.5px solid var(--border);border-radius:8px;font-size:14px" onkeydown="if(event.key==='Enter')adminLogin()"/>
+ <button class="btn btn-primary btn-full" onclick="adminLogin()">Sign In as Admin</button>
+ <div id="adminErr" style="color:#dc2626;font-size:13px;display:none"></div>
+ </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDash" style="display:none">
+ <div class="admin-wrap">
+ <!-- SIDEBAR -->
+ <div class="admin-sidebar">
+ <div class="admin-sidebar-logo">C</div>
+ <div class="sb-icon active" onclick="showTab('bookings',this)" title="Bookings"></div>
+ <div class="sb-icon" onclick="showTab('users',this)" title="Users"></div>
+ <div class="sb-icon" onclick="showTab('providers',this)" title="Providers"></div>
+ <div class="sb-icon" onclick="showTab('boardings',this)" title="Boarding Houses"></div>
+ <div class="sb-icon" onclick="showTab('marketplace',this)" title="Marketplace"></div>
+ <div class="sb-icon" onclick="showTab('alerts',this)" title="Alerts">️</div>
+ <div style="flex:1"></div>
+ <div class="sb-icon" onclick="location.href='index.html'" title="View Site"></div>
+ <div class="sb-icon" onclick="adminLogout()" title="Sign Out"></div>
+ </div>
+
+ <div class="admin-main">
+ <!-- HEADER -->
+ <div class="admin-header">
+ <div>
+ <h1>Dashboard</h1>
+ <div class="admin-header-sub">Welcome back, Admin. Here's what's happening today.</div>
+ </div>
+ <div style="display:flex;gap:8px;align-items:center">
+ <span id="adminTime" style="font-size:12px;color:#888"></span>
+ <button class="admin-clock-btn"> Clock In</button>
+ </div>
+ </div>
+
+ <!-- STAT CARDS -->
+ <div class="admin-stats">
+ <div class="admin-stat">
+ <div class="admin-stat-icon asi-blue"></div>
+ <div class="admin-stat-info">
+ <span class="admin-stat-n" id="stBookings">—</span>
+ <span class="admin-stat-l">Total Bookings</span>
+ <span class="admin-stat-delta delta-up" id="stBookingsDelta">↑ loading...</span>
+ </div>
+ </div>
+ <div class="admin-stat">
+ <div class="admin-stat-icon asi-green"></div>
+ <div class="admin-stat-info">
+ <span class="admin-stat-n" id="stUsers">—</span>
+ <span class="admin-stat-l">Active Users</span>
+ <span class="admin-stat-delta delta-up" id="stUsersDelta">↑ loading...</span>
+ </div>
+ </div>
+ <div class="admin-stat">
+ <div class="admin-stat-icon asi-amber"></div>
+ <div class="admin-stat-info">
+ <span class="admin-stat-n" id="stProviders">—</span>
+ <span class="admin-stat-l">Providers</span>
+ <span class="admin-stat-delta" id="stProvidersDelta" style="color:#888">pending approval</span>
+ </div>
+ </div>
+ <div class="admin-stat">
+ <div class="admin-stat-icon asi-purple"></div>
+ <div class="admin-stat-info">
+ <span class="admin-stat-n" id="stMarket">—</span>
+ <span class="admin-stat-l">Marketplace Items</span>
+ <span class="admin-stat-delta delta-up" id="stMarketDelta">↑ loading...</span>
+ </div>
+ </div>
+ <div class="admin-stat">
+ <div class="admin-stat-icon asi-blue"></div>
+ <div class="admin-stat-info">
+ <span class="admin-stat-n" id="stBoardings">—</span>
+ <span class="admin-stat-l">BH Listings</span>
+ <span class="admin-stat-delta" style="color:#888">active</span>
+ </div>
+ </div>
+ <div class="admin-stat">
+ <div class="admin-stat-icon" style="background:#fee2e2">️</div>
+ <div class="admin-stat-info">
+ <span class="admin-stat-n" id="stAlerts" style="color:#dc2626">—</span>
+ <span class="admin-stat-l">Low Rating Alerts</span>
+ <span class="admin-stat-delta delta-dn" id="stAlertsDelta">needs review</span>
+ </div>
+ </div>
+ </div>
+
+ <!-- TABS -->
+ <div class="admin-tabs">
+ <button class="admin-tab active" onclick="showTab('bookings',this)"> Bookings</button>
+ <button class="admin-tab" onclick="showTab('users',this)"> Users</button>
+ <button class="admin-tab" onclick="showTab('providers',this)"> Providers</button>
+ <button class="admin-tab" onclick="showTab('boardings',this)"> Boarding Houses</button>
+ <button class="admin-tab" onclick="showTab('marketplace',this)"> Marketplace</button>
+ <button class="admin-tab" onclick="showTab('alerts',this)">️ Alerts</button>
+ </div>
+
+ <!-- BOOKINGS TAB -->
+ <div class="admin-section active" id="tab-bookings">
+ <input class="admin-search" type="text" placeholder="Search bookings..." oninput="filterTable('bookings-table',this.value)"/>
+ <div id="bookings-wrap"><div class="loading-spinner"></div></div>
+ </div>
+
+ <!-- USERS TAB -->
+ <div class="admin-section" id="tab-users">
+ <input class="admin-search" type="text" placeholder="Search users..." oninput="filterTable('users-table',this.value)"/>
+ <div id="users-wrap"><div class="loading-spinner"></div></div>
+ </div>
+
+ <!-- PROVIDERS TAB -->
+ <div class="admin-section" id="tab-providers">
+ <input class="admin-search" type="text" placeholder="Search providers..." oninput="filterTable('providers-table',this.value)"/>
+ <div id="providers-wrap"><div class="loading-spinner"></div></div>
+ </div>
+
+ <!-- BOARDING HOUSES TAB -->
+ <div class="admin-section" id="tab-boardings">
+ <input class="admin-search" type="text" placeholder="Search boarding houses..." oninput="filterTable('boardings-table',this.value)"/>
+ <div id="boardings-wrap"><div class="loading-spinner"></div></div>
+ </div>
+
+ <!-- MARKETPLACE TAB -->
+ <div class="admin-section" id="tab-marketplace">
+ <input class="admin-search" type="text" placeholder="Search listings..." oninput="filterTable('market-table',this.value)"/>
+ <div id="market-wrap"><div class="loading-spinner"></div></div>
+ </div>
+
+ <!-- ALERTS TAB -->
+ <div class="admin-section" id="tab-alerts">
+ <div id="alerts-wrap"><div class="loading-spinner"></div></div>
+ </div>
+
+ </div>
+</div>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/shared.js"></script>
+<script>
+var ADMIN_EMAIL = 'couragemazinyane@gmail.com';
+
+/* ── ADMIN LOGIN ── */
+function adminLogin() {
+ var em = document.getElementById('adminEmail').value.trim();
+ var pw = document.getElementById('adminPass').value;
+ var err = document.getElementById('adminErr');
+ if (!em || !pw) { err.textContent = 'Please enter email and password'; err.style.display='block'; return; }
+
+ DB.ready(function() {
+ _pb.collection("users").signInWithPassword({ email: em, password: pw }).then(function(r) {
+ if (r.error) { err.textContent = 'Invalid credentials'; err.style.display='block'; return; }
+ // Check if admin email
+ if (em !== ADMIN_EMAIL && !em.includes('admin')) {
+ err.textContent = 'You do not have admin access';
+ err.style.display = 'block';
+ _pb.collection("users").signOut();
+ return;
+ }
+ localStorage.setItem('cf_admin', '1');
+ document.getElementById('adminLogin').style.display = 'none';
+ document.getElementById('adminDash').style.display = 'block';
+ loadAllData();
+ }).catch(function(e) { err.textContent = e.message; err.style.display='block'; });
+ });
+}
+
+function adminLogout() {
+ localStorage.removeItem('cf_admin');
+ if(window._pb) _pb.collection("users").signOut();
+ location.reload();
+}
+
+/* ── CHECK SESSION ── */
+window.addEventListener('DOMContentLoaded', function() {
+ // Update clock
+ setInterval(function() {
+ var t = document.getElementById('adminTime');
+ if(t) t.textContent = new Date().toLocaleTimeString();
+ }, 1000);
+
+ if (localStorage.getItem('cf_admin')) {
+ DB.ready(function() {
+ var pbModel = _pb.authStore.model;
+ if (pbModel && _pb.authStore.isValid) {
+ document.getElementById('adminLogin').style.display = 'none';
+ document.getElementById('adminDash').style.display = 'block';
+ loadAllData();
+ }
+ });
+ }
+});
+
+/* ── TAB SWITCHING ── */
+function showTab(name, btn) {
+ document.querySelectorAll('.admin-section').forEach(function(s){ s.classList.remove('active'); });
+ document.querySelectorAll('.admin-tab').forEach(function(b){ b.classList.remove('active'); });
+ document.getElementById('tab-' + name).classList.add('active');
+ btn.classList.add('active');
+}
+
+/* ── FILTER TABLE ── */
+function filterTable(tableId, query) {
+ var tbl = document.getElementById(tableId);
+ if (!tbl) return;
+ var q = query.toLowerCase();
+ tbl.querySelectorAll('tbody tr').forEach(function(row) {
+ row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+ });
+}
+
+/* ── LOAD ALL DATA ── */
+async function loadAllData() {
+ DB.ready(async function() {
+ try {
+ var [users, bookings, boardings, market, ratings] = await Promise.all([
+ _pb.collection('profiles').getList(1,200,{sort:'-created'}),
+ _pb.collection('bookings').getList(1,200,{sort:'-created'}),
+ _pb.collection('boarding_houses').getList(1,200,{sort:'-created'}),
+ _pb.collection('marketplace').getList(1,200,{sort:'-created'}),
+ _pb.collection('ratings').getList(1,200,{sort:'-created'})
+ ]);
+
+ var U = users.items || [];
+ var B = bookings.items || [];
+ var BH = boardings.items || [];
+ var M = market.items || [];
+ var R = ratings.items || [];
+ var providers = U.filter(function(u){ return u.account_type === 'provider'; });
+ var lowRatings = R.filter(function(r){ return r.stars <= 2; });
+
+ // Update stats
+ document.getElementById('stUsers').textContent = U.length;
+ document.getElementById('stProviders').textContent = providers.length;
+ document.getElementById('stBookings').textContent = B.length;
+ document.getElementById('stBoardings').textContent = BH.length;
+ document.getElementById('stMarket').textContent = M.length;
+ document.getElementById('stAlerts').textContent = lowRatings.length;
+
+ // Render tables
+ renderBookings(B);
+ renderUsers(U);
+ renderProviders(providers);
+ renderBoardings(BH);
+ renderMarketplace(M);
+ renderAlerts(lowRatings);
+
+ } catch(e) {
+ console.error('Admin load error:', e);
+ }
+ });
+}
+
+/* ── RENDER BOOKINGS ── */
+function renderBookings(data) {
+ var html = '<table class="admin-table" id="bookings-table"><thead><tr>' +
+ '<th>Ref</th><th>Service</th><th>Client</th><th>Provider</th><th>Date</th><th>Status</th><th>Actions</th>' +
+ '</tr></thead><tbody>' +
+ data.slice(0,100).map(function(b) {
+ return '<tr>' +
+ '<td><code style="font-size:11px">' + b.reference + '</code></td>' +
+ '<td>' + b.service + '</td>' +
+ '<td>' + (b.client_name||'—') + '</td>' +
+ '<td>' + (b.provider||'—') + '</td>' +
+ '<td>' + (b.date||((b.created||'').slice(0,10))||'—') + '</td>' +
+ '<td><span class="status-badge sb-' + (b.status||'pending') + '">' + (b.status||'pending') + '</span></td>' +
+ '<td style="display:flex;gap:4px">' +
+ '<button class="admin-action-btn btn-approve" data-bid="'+b.id+'" data-bst="confirmed" onclick="handleAdminBk(this)">Confirm</button>' +
+ '<button class="admin-action-btn btn-reject" data-bid="'+b.id+'" data-bst="cancelled" onclick="handleAdminBk(this)">Cancel</button>' +
+ '</td></tr>';
+ }).join('') + '</tbody></table>';
+ document.getElementById('bookings-wrap').innerHTML = html;
+}
+
+/* ── RENDER USERS ── */
+function renderUsers(data) {
+ var html = '<table class="admin-table" id="users-table"><thead><tr>' +
+ '<th>Name</th><th>Email</th><th>Phone</th><th>University</th><th>Type</th><th>Joined</th>' +
+ '</tr></thead><tbody>' +
+ data.map(function(u) {
+ return '<tr>' +
+ '<td style="font-weight:700">' + (u.first_name||'') + ' ' + (u.last_name||'') + '</td>' +
+ '<td>' + (u.email||'—') + '</td>' +
+ '<td>' + (u.phone||'—') + '</td>' +
+ '<td>' + (u.university||'—') + '</td>' +
+ '<td><span class="status-badge ' + (u.account_type==='provider'?'sb-provider':'sb-client') + '">' + (u.account_type||'client') + '</span></td>' +
+ '<td>' + (((u.created||'').slice(0,10))||'—') + '</td>' +
+ '</tr>';
+ }).join('') + '</tbody></table>';
+ document.getElementById('users-wrap').innerHTML = html;
+}
+
+/* ── RENDER PROVIDERS ── */
+function renderProviders(data) {
+ var html = '<table class="admin-table" id="providers-table"><thead><tr>' +
+ '<th>Name</th><th>University</th><th>Services</th><th>Rating</th><th>Phone</th><th>Actions</th>' +
+ '</tr></thead><tbody>' +
+ data.map(function(p) {
+ return '<tr>' +
+ '<td style="font-weight:700">' + (p.first_name||'') + ' ' + (p.last_name||'') + '</td>' +
+ '<td>' + (p.university||'—') + '</td>' +
+ '<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (p.services||'—') + '</td>' +
+ '<td>⭐ ' + (p.rating||'New') + '</td>' +
+ '<td>' + (p.phone||'—') + '</td>' +
+ '<td><span class="status-badge sb-active">Active</span></td>' +
+ '</tr>';
+ }).join('') + '</tbody></table>';
+ document.getElementById('providers-wrap').innerHTML = html;
+}
+
+/* ── RENDER BOARDING HOUSES ── */
+function renderBoardings(data) {
+ var html = '<table class="admin-table" id="boardings-table"><thead><tr>' +
+ '<th>Title</th><th>Location</th><th>Price</th><th>Gender</th><th>Listed By</th><th>Date</th><th>Actions</th>' +
+ '</tr></thead><tbody>' +
+ data.map(function(b) {
+ return '<tr>' +
+ '<td style="font-weight:700">' + (b.title||b.location||'—') + '</td>' +
+ '<td>' + (b.location||'—') + '</td>' +
+ '<td>$' + (b.price_per_month||'?') + '/mo</td>' +
+ '<td>' + (b.gender||'Mixed') + '</td>' +
+ '<td>' + (b.landlord_name||'—') + ' <span class="status-badge sb-client">' + (b.role||'Landlord') + '</span></td>' +
+ '<td>' + (((b.created||'').slice(0,10))||'—') + '</td>' +
+ '<td><button class="admin-action-btn btn-reject" data-bid="'+b.id+'" onclick="handleAdminBH(this)">Remove</button></td>' +
+ '</tr>';
+ }).join('') + '</tbody></table>';
+ document.getElementById('boardings-wrap').innerHTML = html;
+}
+
+/* ── RENDER MARKETPLACE ── */
+function renderMarketplace(data) {
+ var html = '<table class="admin-table" id="market-table"><thead><tr>' +
+ '<th>Title</th><th>Category</th><th>Price</th><th>Seller</th><th>Country</th><th>Date</th><th>Actions</th>' +
+ '</tr></thead><tbody>' +
+ data.map(function(m) {
+ return '<tr>' +
+ '<td style="font-weight:700">' + (m.title||'—') + '</td>' +
+ '<td>' + (m.category||'—') + '</td>' +
+ '<td>$' + (m.price_usd||'?') + '</td>' +
+ '<td>' + (m.seller_name||'—') + '</td>' +
+ '<td>' + (m.country||'—') + '</td>' +
+ '<td>' + (((m.created||'').slice(0,10))||'—') + '</td>' +
+ '<td><button class="admin-action-btn btn-reject" data-mid="'+m.id+'" onclick="handleAdminItem(this)">Remove</button></td>' +
+ '</tr>';
+ }).join('') + '</tbody></table>';
+ document.getElementById('market-wrap').innerHTML = html;
+}
+
+/* ── RENDER ALERTS ── */
+function renderAlerts(data) {
+ if (!data || !data.length) {
+ document.getElementById('alerts-wrap').innerHTML = '<div style="text-align:center;padding:40px;color:var(--ink3)"><div style="font-size:40px"></div><div style="font-size:15px;font-weight:700;margin-top:8px">No low rating alerts</div><div style="font-size:13px">All ratings are 3 stars or above.</div></div>';
+ return;
+ }
+ var html = data.map(function(r) {
+ return '<div class="low-rating-alert">' +
+ '<h4>️ ' + r.rated_name + ' rated ' + r.stars + '/5 stars</h4>' +
+ '<div style="font-size:12px;color:#78350f;margin-bottom:6px">Rated by: <strong>' + r.rater_name + '</strong> &middot; ' + ((r.created||'').slice(0,10)) + '</div>' +
+ (r.review ? '<div style="font-size:13px;color:#92400e;background:#fff7ed;padding:8px;border-radius:6px;margin-bottom:8px">"' + r.review + '"</div>' : '') +
+ '<div style="display:flex;gap:6px">' +
+ '<a href="tel:+263776528585" class="admin-action-btn btn-approve" style="text-decoration:none"> Call +263 776 528 585</a>' +
+ '<a href="tel:+260773207954" class="admin-action-btn btn-view" style="text-decoration:none"> Call +260 773 207 954</a>' +
+ '</div></div>';
+ }).join('');
+ document.getElementById('alerts-wrap').innerHTML = html;
+}
+
+/* ── ADMIN ACTIONS ── */
+async function adminUpdateBooking(id, status) {
+ if (!window._pb) return;
+ await _pb.collection('bookings').update(id, { status: status });
+ if(window.CF) CF.toast('Booking updated to ' + status, 'success');
+ loadAllData();
+}
+async function adminRemoveBH(id) {
+ if (!confirm('Remove this boarding house listing?')) return;
+ await _pb.collection('boarding_houses').update(id, { status: 'removed' });
+ if(window.CF) CF.toast('Boarding house removed', 'success');
+ loadAllData();
+}
+async function adminRemoveItem(id) {
+ if (!confirm('Remove this marketplace listing?')) return;
+ await _pb.collection('marketplace').update(id, { available: false });
+ if(window.CF) CF.toast('Listing removed', 'success');
+ loadAllData();
+}
+
+function handleAdminBooking(btn) {
+ var id = btn.getAttribute('data-id');
+ var status = btn.getAttribute('data-status');
+ if (id && status) adminUpdateBooking(id, status);
+}
+function handleAdminRemoveBH(btn) {
+ adminRemoveBH(btn.getAttribute('data-id'));
+}
+function handleAdminRemoveItem(btn) {
+ adminRemoveItem(btn.getAttribute('data-id'));
+}
+
+function handleAdminBk(b){adminUpdateBooking(b.dataset.bid,b.dataset.bst);}
+function handleAdminBH(b){adminRemoveBH(b.dataset.bid);}
+function handleAdminItem(b){adminRemoveItem(b.dataset.mid);}
+</script>
+</body>
+</html>

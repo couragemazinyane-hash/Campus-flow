@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+ <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<meta name="theme-color" content="#0ea5e9"/>
+<title>CampusFlow &mdash; Student Services Platform</title>
+<meta name="description" content="Book campus services, shop the marketplace, get soft loans, find boarding houses and book cross-border transport. Built for students across Zambia, Zimbabwe and South Africa."/>
+<meta name="keywords" content="campus services, student platform, Zambia, Zimbabwe, South Africa, boarding houses, student marketplace, soft loans, transport"/>
+<meta name="author" content="CampusFlow"/>
+<link rel="canonical" href="https://campus-flow.online/"/>
+<!-- Open Graph -->
+<meta property="og:title" content="CampusFlow — Student Services Platform"/>
+<meta property="og:description" content="Book services, shop, get loans, find rooms and book transport. All in one student platform."/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://campus-flow.online/"/>
+<meta property="og:site_name" content="CampusFlow"/>
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="CampusFlow — Student Services Platform"/>
+<meta name="twitter:description" content="Book services, shop, get loans, find rooms and book transport across Southern Africa."/>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* ── ANNOUNCE BAR ── */
+.announce-bar {
+ background: #0a0a0a;
+ height: 38px;
+ display: flex;
+ align-items: center;
+ padding: 0 16px;
+ overflow: hidden;
+ position: relative;
+ z-index: 200;
+}
+.announce-bar-inner {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ width: 100%;
+ max-width: 1200px;
+ margin: 0 auto;
+ gap: 12px;
+}
+.announce-left {
+ display: flex;
+ align-items: center;
+ gap: 7px;
+ flex-shrink: 0;
+ white-space: nowrap;
+}
+.announce-live-text {
+ font-size: 12px;
+ color: #d1d5db;
+ font-family: var(--font);
+ font-weight: 500;
+}
+.announce-live-text strong {
+ color: #fff;
+ font-weight: 800;
+}
+.announce-badge {
+ background: #16a34a;
+ color: #fff;
+ font-size: 9px;
+ font-weight: 800;
+ letter-spacing: 1px;
+ padding: 2px 6px;
+ border-radius: 100px;
+ font-family: var(--font);
+}
+.announce-right {
+ position: relative;
+ height: 38px;
+ overflow: hidden;
+ flex: 1;
+ text-align: right;
+}
+.announce-msg {
+ position: absolute;
+ right: 0;
+ top: 0;
+ height: 38px;
+ display: flex;
+ align-items: center;
+ justify-content: flex-end;
+ font-size: 12px;
+ color: #9ca3af;
+ font-family: var(--font);
+ white-space: nowrap;
+ opacity: 0;
+ transition: opacity .6s ease;
+}
+.announce-msg.visible { opacity: 1; }
+.announce-msg a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+.announce-msg a:hover { text-decoration: underline; }
+.announce-soon {
+ background: rgba(234,179,8,.15);
+ color: #eab308;
+ font-size: 10px;
+ font-weight: 700;
+ padding: 1px 7px;
+ border-radius: 100px;
+ margin-left: 4px;
+}
+@media(max-width:600px){
+ .announce-right { display: none; }
+ .announce-live-text { font-size: 11px; }
+}
+
+/* ── STAT PILLS ── */
+.stats-bar {
+ background: rgba(0,0,0,0.18);
+ backdrop-filter: blur(8px);
+ -webkit-backdrop-filter: blur(8px);
+ border-top: 1px solid rgba(255,255,255,0.08);
+ border-bottom: 1px solid rgba(255,255,255,0.08);
+ padding: 12px 0;
+ width: 100%;
+ overflow: hidden;
+}
+.stats-pills {
+ display: flex;
+ gap: 6px;
+ overflow-x: auto;
+ -webkit-overflow-scrolling: touch;
+ scrollbar-width: none;
+ padding-bottom: 2px;
+ padding-left: 16px;
+ padding-right: 16px;
+ flex-wrap: nowrap;
+ max-width: 100%;
+ width: 100%;
+ margin: 0 auto;
+ box-sizing: border-box;
+}
+.stats-pills::-webkit-scrollbar { display: none; }
+.stat-pill {
+ display: inline-flex;
+ flex-direction: column;
+ align-items: center;
+ background: rgba(255,255,255,0.10);
+ border: 1px solid rgba(255,255,255,0.16);
+ border-radius: 16px;
+ padding: 10px 18px;
+ flex-shrink: 0;
+ min-width: 90px;
+ transition: background .2s, transform .2s;
+ position: relative;
+}
+.stat-pill:hover {
+ background: rgba(255,255,255,0.18);
+ transform: translateY(-1px);
+}
+.stat-pill-accent {
+ background: rgba(14,165,233,0.18);
+ border-color: rgba(14,165,233,0.35);
+}
+.stat-pill-dot {
+ position: absolute;
+ top: 8px;
+ right: 10px;
+ width: 6px;
+ height: 6px;
+ background: #4ade80;
+ border-radius: 50%;
+ animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+ 0%,100%{opacity:1;transform:scale(1)}
+ 50%{opacity:.5;transform:scale(.8)}
+}
+.stat-pill-num {
+ font-size: 17px;
+ font-weight: 900;
+ color: #fff;
+ font-family: var(--font);
+ line-height: 1;
+}
+.stat-pill-lbl {
+ font-size: 10px;
+ color: rgba(255,255,255,0.65);
+ margin-top: 4px;
+ font-family: var(--font);
+ white-space: nowrap;
+ font-weight: 500;
+}
+@media(max-width:480px){
+ .stat-pill { padding: 8px 14px; min-width: 76px; }
+ .stat-pill-num { font-size: 15px; }
+ .stat-pill-lbl { font-size: 9px; }
+}
+
+/* ── FLAG PILLS ── */
+.flag-pill{
+ display:inline-flex;align-items:center;gap:5px;
+ background:rgba(255,255,255,0.13);
+ border:1px solid rgba(255,255,255,0.22);
+ border-radius:100px;
+ padding:5px 13px;
+ font-size:12px;font-weight:600;
+ font-family:var(--font);color:#fff;
+ text-decoration:none;
+ white-space:nowrap;
+ transition:background .15s,transform .15s;
+ cursor:pointer;
+ flex-shrink:0;
+}
+.flag-pill:hover{background:rgba(255,255,255,0.22);transform:translateY(-1px)}
+.flag-pill-soon{opacity:.55;cursor:default}
+.flag-pill-soon:hover{transform:none;background:rgba(255,255,255,0.13)}
+/* hide scrollbar on pill row */
+div:has(> .flag-pill)::-webkit-scrollbar{display:none}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px;width:100%}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center;font-size:15px;box-sizing:border-box}
+  .hero h1{font-size:21px;line-height:1.25}
+  .hero-p{font-size:13px;max-width:100%}
+  .hero{padding:24px 16px 20px;overflow:hidden;width:100%}
+  .hero-inner{grid-template-columns:minmax(0,1fr)!important;gap:0}
+  .search-card{display:none}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-bar-inner">
+ <div class="announce-left">
+ <span class="live-dot"></span>
+ <span class="announce-live-text">
+ 1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;&bull;&nbsp; R<strong class="live-zar">18.50</strong> ZAR
+ </span>
+ <span class="announce-badge">LIVE</span>
+ </div>
+ <div class="announce-right" id="announceRotate">
+ <span class="announce-msg visible">🇿🇲 Zambia &bull; 🇿🇼 Zimbabwe &bull; 🇿🇦 South Africa</span>
+ <span class="announce-msg">Botswana &amp; Mozambique <span class="announce-soon">Coming Soon</span></span>
+ <span class="announce-msg"><a href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw" target="_blank">Join WhatsApp Community →</a></span>
+ <span class="announce-msg">Eden University — Great East &amp; Barlastone campuses</span>
+ </div>
+ </div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Loans &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a>
+ <a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a>
+ <a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a>
+ <a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a>
+ <a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan &rsaquo;</strong><span>Fill in the application form</span></a>
+ </div>
+ </div>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Transport &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a>
+ <a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a>
+ <a class="dropdown-item" href="transport.html"><strong>Book a Seat &rsaquo;</strong><span>Browse all buses and routes</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="accounts.html">Account</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="list.html">List Service</a>
+ <a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+<section class="hero" style="overflow:hidden">
+ <div class="hero-inner">
+ <div>
+ <h1>Student Services,<br/><em>Simplified.</em><br/>Across Southern Africa.</h1>
+ <p class="hero-p">Book trusted campus services, shop the marketplace, get soft loans, book cross-border transport &mdash; all on one platform built for students.</p>
+ <div class="hero-btns">
+ <a class="btn btn-primary btn-lg" href="services.html">Book a Service</a>
+ <a class="btn btn-ghost-white btn-lg" href="marketplace.html">Browse Marketplace</a>
+ <a class="wa-btn cf-wa btn-lg" href="#">WhatsApp</a>
+ </div>
+ <div style="display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;white-space:nowrap;flex-wrap:nowrap">
+ <a class="flag-pill" href="campus.html?country=Zambia">🇿🇲 Zambia</a>
+ <a class="flag-pill" href="campus.html?country=Zimbabwe">🇿🇼 Zimbabwe</a>
+ <a class="flag-pill" href="campus.html?country=South Africa">🇿🇦 South Africa</a>
+ <span class="flag-pill flag-pill-soon">🇧🇼 Botswana — Soon</span>
+ <span class="flag-pill flag-pill-soon">🇲🇿 Mozambique — Soon</span>
+ </div>
+ </div>
+ <div class="search-card">
+ <div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:12px;font-family:var(--font)">Find a service near you</div>
+ <div style="display:flex;flex-direction:column;gap:11px">
+ <div class="fg"><label>What do you need?</label>
+ <select onchange="if(this.value==='boardinghouse'){window.location='boardinghouse.html'}else if(this.value){window.location='services.html'}">
+ <option value="">Select a service...</option>
+ <option>Room Cleaning &mdash; from $3</option>
+ <option>Phone Repair &mdash; from $5</option>
+ <option>Laptop Repair &mdash; from $8</option>
+ <option>Laundry &mdash; from $3</option>
+ <option>Tutoring &mdash; from $5/hr</option>
+ <option>Food Delivery &mdash; from $2</option>
+ <option>Haircut &amp; Grooming &mdash; from $3</option>
+ <option>Photography &mdash; from $10</option>
+ <option>Moving Help &mdash; from $5</option>
+ <option>Soft Loan &mdash; 0% interest</option>
+ <option value="boardinghouse">Boarding House &mdash; find a room</option>
+ </select>
+ </div>
+ <div class="fg"><label>Your university</label>
+ <select>
+ <option value="">Select campus...</option>
+ <optgroup label="Zambia">
+ <option>Eden &mdash; Great East Campus</option>
+ <option>Eden &mdash; Barlastone Campus</option>
+ <option>UNZA, Lusaka</option><option>CBU, Kitwe</option>
+ <option>Mulungushi University</option>
+ </optgroup>
+ <optgroup label="Zimbabwe">
+ <option>University of Zimbabwe</option>
+ <option>NUST, Bulawayo</option><option>MSU, Gweru</option>
+ </optgroup>
+ <optgroup label="South Africa">
+ <option>University of Johannesburg</option>
+ <option>Wits University</option><option>UCT</option><option>UNISA</option>
+ </optgroup>
+ </select>
+ </div>
+ <a class="btn btn-primary btn-full" href="services.html">Search Services</a>
+ <p style="font-size:11px;color:var(--ink3);text-align:center;font-family:var(--font)">Max $20 per service &nbsp;|&nbsp; USD &bull; ZMW &bull; ZAR</p>
+ </div>
+ </div>
+ </div>
+</section>
+
+<div class="stats-bar">
+ <div class="stats-pills">
+ <div class="stat-pill">
+ <span class="stat-pill-num">200+</span>
+ <span class="stat-pill-lbl">Active Providers</span>
+ </div>
+ <div class="stat-pill stat-pill-accent">
+ <span class="stat-pill-dot"></span>
+ <span class="stat-pill-num live-zmw">K27,000</span>
+ <span class="stat-pill-lbl">Live USD/ZMW</span>
+ </div>
+ <div class="stat-pill">
+ <span class="stat-pill-num">3</span>
+ <span class="stat-pill-lbl">Countries</span>
+ </div>
+ <div class="stat-pill">
+ <span class="stat-pill-num">25+</span>
+ <span class="stat-pill-lbl">Universities</span>
+ </div>
+ <div class="stat-pill">
+ <span class="stat-pill-num">4.8/5</span>
+ <span class="stat-pill-lbl">Avg Rating</span>
+ </div>
+ <div class="stat-pill">
+ <span class="stat-pill-num">$20</span>
+ <span class="stat-pill-lbl">Max Fee</span>
+ </div>
+ </div>
+</div>
+
+<div class="page-wrap">
+ <p class="sec-label">Platform</p>
+ <h2 class="sec-title">Everything you need, in one place.</h2>
+ <p class="sec-sub" style="margin-bottom:16px">Built for student life across Zambia, Zimbabwe and South Africa.</p>
+ <div class="grid-4" style="margin-bottom:24px">
+ <a class="feat-card" href="services.html"><div class="feat-icon"></div><div class="feat-title">Campus Services</div><div class="feat-desc">Cleaning, repairs, tutoring, laundry. All under $20. Book in minutes.</div><div class="feat-cta">Browse services &rsaquo;</div></a>
+ <a class="feat-card" href="marketplace.html"><div class="feat-icon"></div><div class="feat-title">Marketplace</div><div class="feat-desc">Buy and sell clothing, jewellery, gadgets and books. Filters &amp; photo previews.</div><div class="feat-cta">Open marketplace &rsaquo;</div></a>
+ <a class="feat-card" href="loans.html"><div class="feat-icon"></div><div class="feat-title">Loans &amp; Soft Loans</div><div class="feat-desc">0% peer loans. Emergency funds. No bank needed. Students helping students.</div><div class="feat-cta">Apply for a loan &rsaquo;</div></a>
+ <a class="feat-card" href="transport.html"><div class="feat-icon"></div><div class="feat-title">Cross-Border Transport</div><div class="feat-desc">CAG Bus, Trip-Trans, Greyhound, Intercape. ZM, ZW and SA routes daily.</div><div class="feat-cta">Book transport &rsaquo;</div></a>
+ <a class="feat-card" href="exchange.html"><div class="feat-icon"></div><div class="feat-title">Live Exchange Rates</div><div class="feat-desc">Real-time USD, ZMW and ZAR. Switch all prices on the site instantly.</div><div class="feat-cta">Check rates &rsaquo;</div></a>
+ <a class="feat-card cf-wa" href="#"><div class="feat-icon"></div><div class="feat-title">WhatsApp Community</div><div class="feat-desc">Join campus groups for services, deals, rides and study help.</div><div class="feat-cta">Join community &rsaquo;</div></a>
+ <a class="feat-card" href="boardinghouse.html"><div class="feat-icon"></div><div class="feat-title">Boarding Houses</div><div class="feat-desc">Find student rooms near your campus. Verified landlords, fair prices.</div><div class="feat-cta">Find rooms</div></a>
+ <a class="feat-card" href="eden.html"><div class="feat-icon"></div><div class="feat-title">Campus Life</div><div class="feat-desc">Eden University, UNZA, CBU and more. Campus info and dedicated pages.</div><div class="feat-cta">Explore campuses &rsaquo;</div></a>
+ </div>
+
+ <hr class="divider"/>
+ <p class="sec-label">Coverage</p>
+ <h2 class="sec-title">Provinces, universities &amp; regions.</h2>
+ <p class="sec-sub" style="margin-bottom:14px">Click a country, then a province to see which universities we serve.</p>
+
+ <div class="accordion-item">
+ <div class="accordion-header"><span>Zambia &nbsp;<span class="tag" style="font-size:11px">5 provinces &middot; 9 universities</span></span><span class="acc-arrow">&#9660;</span></div>
+ <div class="accordion-body">
+ <div class="acc-sub-header"><span>Lusaka Province</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Eden University &mdash; Great East Campus<a class="uni-link" href="services.html">Book Services</a></li><li>Eden University &mdash; Barlastone Campus<a class="uni-link" href="eden.html">View page</a></li><li>UNZA &mdash; University of Zambia<a class="uni-link" href="https://www.unza.zm" target="_blank">Website</a></li><li>Cavendish University<a class="uni-link" href="https://www.cavendish.ac.zm" target="_blank">Website</a></li><li>NIPA<a class="uni-link" href="providers.html?uni=NIPA">Providers</a></li></ul>
+ <div class="acc-sub-header"><span>Copperbelt Province</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Copperbelt University (CBU)<a class="uni-link" href="https://www.cbu.ac.zm" target="_blank">Website</a></li><li>Copperstone University<a class="uni-link" href="providers.html?uni=Copperstone">Providers</a></li></ul>
+ <div class="acc-sub-header"><span>Central Province</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Mulungushi University<a class="uni-link" href="https://www.mu.ac.zm" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Eastern Province</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>University of Eastern Zambia<a class="uni-link" href="providers.html?uni=UEZ">Providers</a></li></ul>
+ <div class="acc-sub-header"><span>National</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Zambia Open University (ZOU)<a class="uni-link" href="https://www.zaou.ac.zm" target="_blank">Website</a></li></ul>
+ </div>
+ </div>
+
+ <div class="accordion-item">
+ <div class="accordion-header"><span>Zimbabwe &nbsp;<span class="tag" style="font-size:11px">5 provinces &middot; 8 universities</span></span><span class="acc-arrow">&#9660;</span></div>
+ <div class="accordion-body">
+ <div class="acc-sub-header"><span>Harare / Mashonaland</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>University of Zimbabwe (UZ)<a class="uni-link" href="https://www.uz.ac.zw" target="_blank">Website</a></li><li>Harare Institute of Technology<a class="uni-link" href="https://www.hit.ac.zw" target="_blank">Website</a></li><li>Zimbabwe Open University<a class="uni-link" href="https://www.zou.ac.zw" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Bulawayo / Matebeleland</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>NUST<a class="uni-link" href="https://www.nust.ac.zw" target="_blank">Website</a></li><li>Lupane State University<a class="uni-link" href="https://www.lsu.ac.zw" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Midlands</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Midlands State University (MSU)<a class="uni-link" href="https://www.msu.ac.zw" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Masvingo</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Great Zimbabwe University (GZU)<a class="uni-link" href="https://www.gzu.ac.zw" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Manicaland</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Bindura University<a class="uni-link" href="https://www.buse.ac.zw" target="_blank">Website</a></li></ul>
+ </div>
+ </div>
+
+ <div class="accordion-item">
+ <div class="accordion-header"><span>South Africa &nbsp;<span class="tag" style="font-size:11px">5 provinces &middot; 13 universities</span></span><span class="acc-arrow">&#9660;</span></div>
+ <div class="accordion-body">
+ <div class="acc-sub-header"><span>Gauteng</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>University of Johannesburg<a class="uni-link" href="https://www.uj.ac.za" target="_blank">Website</a></li><li>Wits University<a class="uni-link" href="https://www.wits.ac.za" target="_blank">Website</a></li><li>TUT<a class="uni-link" href="https://www.tut.ac.za" target="_blank">Website</a></li><li>UNISA<a class="uni-link" href="https://www.unisa.ac.za" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Western Cape</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>UCT<a class="uni-link" href="https://www.uct.ac.za" target="_blank">Website</a></li><li>Stellenbosch University<a class="uni-link" href="https://www.sun.ac.za" target="_blank">Website</a></li><li>CPUT<a class="uni-link" href="https://www.cput.ac.za" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>KwaZulu-Natal</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>UKZN<a class="uni-link" href="https://www.ukzn.ac.za" target="_blank">Website</a></li><li>DUT<a class="uni-link" href="https://www.dut.ac.za" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Eastern Cape</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>Nelson Mandela University<a class="uni-link" href="https://www.mandela.ac.za" target="_blank">Website</a></li><li>Walter Sisulu University<a class="uni-link" href="https://www.wsu.ac.za" target="_blank">Website</a></li></ul>
+ <div class="acc-sub-header"><span>Limpopo</span><span class="acc-sub-arrow">&#9660;</span></div>
+ <ul class="acc-uni-list"><li>University of Limpopo<a class="uni-link" href="https://www.ul.ac.za" target="_blank">Website</a></li><li>University of Venda<a class="uni-link" href="https://www.univen.ac.za" target="_blank">Website</a></li></ul>
+ </div>
+ </div>
+
+ <div class="accordion-item" style="opacity:.5;pointer-events:none;margin-bottom:0">
+ <div class="accordion-header"><span>Botswana &nbsp;<span class="cs-badge">Coming Soon</span></span><span class="acc-arrow">&#9660;</span></div>
+ </div>
+ <div class="accordion-item" style="opacity:.5;pointer-events:none;margin-bottom:24px">
+ <div class="accordion-header"><span>Mozambique &nbsp;<span class="cs-badge">Coming Soon</span></span><span class="acc-arrow">&#9660;</span></div>
+ </div>
+
+ <hr class="divider"/>
+ <div class="border-banner" style="margin-bottom:24px">
+ <div>
+ <div style="font-size:18px;font-weight:700;margin-bottom:6px;font-family:var(--font)">We Transcend Borders.</div>
+ <p style="font-size:14px;opacity:.82;line-height:1.6;max-width:460px;font-family:var(--font)">CampusFlow operates across Zambia, Zimbabwe and South Africa &mdash; with Botswana and Mozambique coming soon.</p>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+ <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;font-family:var(--font)">Zambia</span>
+ <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;font-family:var(--font)">Zimbabwe</span>
+ <span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;font-family:var(--font)">South Africa</span>
+ <span style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;opacity:.6;font-family:var(--font)">Botswana &mdash; Soon</span>
+ </div>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0">
+ <a class="btn btn-primary" href="transport.html">Book Cross-Border Transport</a>
+ <a class="wa-btn cf-wa btn-full" href="#">Join WhatsApp Community</a>
+ </div>
+ </div>
+
+ <hr class="divider"/>
+ <p class="sec-label">How it works</p>
+ <h2 class="sec-title" style="margin-bottom:14px">Up and running in minutes.</h2>
+ <div class="how-grid">
+ <div class="how-step"><div class="how-num">01</div><div class="how-title">Choose a service</div><div class="how-desc">Click any service card &mdash; you are taken straight to matching providers.</div></div>
+ <div class="how-step"><div class="how-num">02</div><div class="how-title">Pick your provider</div><div class="how-desc">See real students near your campus with ratings, prices and availability.</div></div>
+ <div class="how-step"><div class="how-num">03</div><div class="how-title">Book &amp; negotiate</div><div class="how-desc">Pay in USD, ZMW or ZAR. Agree custom rates directly in chat.</div></div>
+ <div class="how-step"><div class="how-num">04</div><div class="how-title">Provider is notified</div><div class="how-desc">Live notification sent to your provider. Track your booking status in real time.</div></div>
+ </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:440px">
+ <div class="modal-header">
+ <h2>Payment Details</h2>
+ <button class="modal-close" onclick="document.getElementById('paymentModal').classList.remove('open')">&#10005;</button>
+ </div>
+ <div class="modal-body">
+ <p style="font-size:13px;color:var(--ink2);margin-bottom:16px">Select your preferred payment method and timing.</p>
+ <div style="margin-bottom:18px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Payment Method</div>
+ <label class="pay-option selected">
+ <input type="radio" name="payMethod" value="cash_usd" checked/>
+ <div><div class="pay-option-label">Cash USD</div><div class="pay-option-desc">Pay in US dollars directly to your provider</div></div>
+ </label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected')">
+ <input type="radio" name="payMethod" value="cash_zmw"/>
+ <div><div class="pay-option-label">Cash Kwacha (ZMW)</div><div class="pay-option-desc">Pay in Zambian Kwacha</div></div>
+ </label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected')">
+ <input type="radio" name="payMethod" value="cash_zar"/>
+ <div><div class="pay-option-label">Cash Rands (ZAR)</div><div class="pay-option-desc">Pay in South African Rands</div></div>
+ </label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='block'">
+ <input type="radio" name="payMethod" value="momo"/>
+ <div><div class="pay-option-label">Mobile Money</div><div class="pay-option-desc">Airtel Money, MTN MoMo, EcoCash</div></div>
+ </label>
+ <div id="momoFields" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+ <div style="font-size:12px;font-weight:700;color:var(--sky2);margin-bottom:10px">Mobile Money Details</div>
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Account Name</label><input type="text" id="momoName" placeholder="Full name on account"/></div>
+ <div class="fg"><label>Mobile Money Number</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Network</label>
+ <select id="momoNetwork"><option>Airtel Money (Zambia)</option><option>MTN MoMo (Zambia)</option><option>EcoCash (Zimbabwe)</option><option>MTN MoMo (South Africa)</option></select>
+ </div>
+ </div>
+ <div style="background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:6px;padding:10px;margin-top:10px;font-size:12px;color:var(--sky2)">
+ <strong>How it works:</strong> A payment request will be sent to your mobile money number. You will receive a prompt on your phone to approve the payment. The provider is notified automatically once payment is confirmed.
+ </div>
+ </div>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected')">
+ <input type="radio" name="payMethod" value="bank"/>
+ <div><div class="pay-option-label">Bank Transfer</div><div class="pay-option-desc">Transfer to provider bank account</div></div>
+ </label>
+ </div>
+ <div style="margin-bottom:18px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">When to Pay</div>
+ <label class="pay-option" style="border-color:var(--sky);background:var(--skylt)">
+ <input type="radio" name="payTiming" value="now" checked/>
+ <div><div class="pay-option-label">Pay Now</div><div class="pay-option-desc">Payment confirmed upfront before service begins</div></div>
+ </label>
+ <label class="pay-option">
+ <input type="radio" name="payTiming" value="after"/>
+ <div><div class="pay-option-label">Pay on Delivery / After Service</div><div class="pay-option-desc">Pay once the service is completed or item received. Agreed between you and your provider.</div></div>
+ </label>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" id="payConfirmBtn">Confirm Payment Method</button>
+ </div>
+ </div>
+</div>
+<!-- ── STUDENT REVIEWS SECTION ── -->
+<section style="padding:48px 16px;background:var(--bg)">
+ <div style="max-width:1280px;margin:0 auto">
+  <div style="text-align:center;margin-bottom:32px">
+   <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--sky2);margin-bottom:8px">REAL STUDENTS. REAL EXPERIENCES.</div>
+   <h2 style="font-size:28px;font-weight:900;color:var(--ink);margin-bottom:8px">What Zambian Students Say</h2>
+   <p style="font-size:15px;color:var(--ink3);max-width:480px;margin:0 auto">Honest reviews from students who use CampusFlow every day.</p>
+  </div>
+  <!-- STATS ROW -->
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:36px">
+   <div style="background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:16px 24px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <div style="font-size:28px;font-weight:900;color:var(--sky2)">4.8★</div>
+    <div style="font-size:12px;color:var(--ink3);margin-top:2px">Overall Rating</div>
+   </div>
+   <div style="background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:16px 24px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <div style="font-size:28px;font-weight:900;color:var(--sky2)">240+</div>
+    <div style="font-size:12px;color:var(--ink3);margin-top:2px">Reviews</div>
+   </div>
+   <div style="background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:16px 24px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <div style="font-size:28px;font-weight:900;color:var(--green)">96%</div>
+    <div style="font-size:12px;color:var(--ink3);margin-top:2px">Recommend</div>
+   </div>
+  </div>
+  <!-- 3 SAMPLE REVIEW CARDS -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-bottom:28px">
+   <div style="background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <div style="color:#fbbf24;font-size:15px;letter-spacing:2px;margin-bottom:10px">★★★★★</div>
+    <p style="font-size:14px;color:var(--ink2);line-height:1.75;font-style:italic;margin-bottom:14px">&#8220;Fixed my laptop battery same day. Saved me $80. CampusFlow connected us in minutes. This is exactly what students in Lusaka need.&#8221;</p>
+    <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:12px">
+     <div style="width:38px;height:38px;border-radius:50%;background:#0c4a6e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">BK</div>
+     <div><div style="font-size:14px;font-weight:700;color:var(--ink)">Bwalya Kapasa</div><div style="font-size:12px;color:var(--ink3)">Eden — Great East &middot; Phone Repair</div></div>
+    </div>
+   </div>
+   <div style="background:linear-gradient(135deg,#0c4a6e,#0284c7);border:none;border-radius:18px;padding:22px;box-shadow:0 4px 20px rgba(12,74,110,0.3)">
+    <div style="color:#fbbf24;font-size:15px;letter-spacing:2px;margin-bottom:10px">★★★★★</div>
+    <p style="font-size:14px;color:rgba(255,255,255,0.9);line-height:1.75;font-style:italic;margin-bottom:14px">&#8220;My braids lasted 6 full weeks and looked salon-quality. Nsofwa charges half what salons in town charge. Booking her every month now.&#8221;</p>
+    <div style="display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,0.15);padding-top:12px">
+     <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">PM</div>
+     <div><div style="font-size:14px;font-weight:700;color:#fff">Precious Mutale</div><div style="font-size:12px;color:rgba(255,255,255,0.65)">Eden — Barlastone &middot; Hairstyling</div></div>
+    </div>
+   </div>
+   <div style="background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+    <div style="color:#fbbf24;font-size:15px;letter-spacing:2px;margin-bottom:10px">★★★★★</div>
+    <p style="font-size:14px;color:var(--ink2);line-height:1.75;font-style:italic;margin-bottom:14px">&#8220;Found my boarding house near CBU in 20 minutes on CampusFlow. Would have taken 3 days searching WhatsApp groups. This platform changed how I look for rooms.&#8221;</p>
+    <div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);padding-top:12px">
+     <div style="width:38px;height:38px;border-radius:50%;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">FS</div>
+     <div><div style="font-size:14px;font-weight:700;color:var(--ink)">Frank Simwaba</div><div style="font-size:12px;color:var(--ink3)">CBU, Kitwe &middot; Boarding House</div></div>
+    </div>
+   </div>
+  </div>
+  <div style="text-align:center">
+   <a href="reviews.html" class="btn btn-primary btn-lg">Read All Reviews &rsaquo;</a>
+   <a href="reviews.html#submit" class="btn btn-ghost btn-lg" style="margin-left:10px">Write a Review</a>
+  </div>
+ </div>
+</section>
+
+
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div>
+ <div class="foot-logo">Campus<span>Flow</span></div>
+ <p class="foot-desc">Student-powered services across Zambia, Zimbabwe and South Africa.</p>
+ <div style="margin-top:10px"><a class="wa-btn cf-wa" href="#" style="font-size:12px;padding:7px 12px">Join WhatsApp Community</a></div>
+ <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.42);line-height:1.8">
+ Thanno Rollins &mdash; Founder<br/><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="53303c26213234363e32293a3d2a323d3613343e323a3f7d303c3e">[email&#160;protected]</a><br/>
+ +263 776 528 585 &nbsp;|&nbsp; +260 773 207 954
+ </div>
+ </div>
+ <div class="foot-col">
+ <h4>Platform</h4>
+ <a href="services.html">Services</a>
+ <a href="marketplace.html">Marketplace</a>
+ <a href="loans.html">Loans</a>
+ <a href="transport.html">Transport</a>
+ <a href="exchange.html">Exchange Rates</a>
+ </div>
+ <div class="foot-col">
+ <h4>Community</h4>
+ <a href="providers.html">Providers</a>
+ <a href="eden.html">Eden University</a>
+ <a href="list.html">List a Service</a>
+ <a href="advertise.html">Advertise</a>
+ <a class="cf-wa" href="#">WhatsApp Groups</a>
+ </div>
+ <div class="foot-col">
+ <h4>Countries</h4>
+ <a href="providers.html">Zambia</a>
+ <a href="providers.html">Zimbabwe</a>
+ <a href="providers.html">South Africa</a>
+ <a style="opacity:.4">Botswana &mdash; Soon</a>
+ <a style="opacity:.4">Mozambique &mdash; Soon</a>
+ </div>
+ <div class="foot-col">
+ <h4>Contact</h4>
+ <a>Thanno Rollins</a>
+ <a href="/cdn-cgi/l/email-protection#0f6c607a7d6e686a626e756661766e616a4f68626e6663216c6062"><span class="__cf_email__" data-cfemail="50333f25223137353d312a393e29313e3510373d31393c7e333f3d">[email&#160;protected]</span></a>
+ <a href="tel:+263776528585">+263 776 528 585</a>
+ <a href="tel:+260773207954">+260 773 207 954</a>
+ </div>
+ </div>
+ <div class="foot-bottom">
+ <span>&copy; 2026 CampusFlow &mdash; Zambia &bull; Zimbabwe &bull; South Africa</span>
+ <span>USD &middot; ZMW &middot; ZAR &middot; Student-friendly rates</span>
+ </div>
+ </div>
+</footer>
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',function(){
+ navigator.serviceWorker.register('/sw.js').catch(function(){});
+ });
+}
+</script>
+<script src="/campusflow-widget.js" defer></script></body>
+</html>

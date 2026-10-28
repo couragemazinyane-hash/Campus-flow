@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow &mdash; Live Chat</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+.chat-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 160px);background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow2)}
+.chat-sidebar{border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--bg)}
+.chat-sidebar-header{background:var(--sky);color:#fff;padding:14px 16px;font-weight:700;font-size:15px;font-family:var(--font)}
+.chat-search{padding:10px;border-bottom:1px solid var(--border)}
+.chat-search input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:var(--font);background:var(--white)}
+.chat-list{flex:1;overflow-y:auto}
+.chat-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.chat-item:hover{background:var(--skylt)}
+.chat-item.active{background:var(--skylt);border-right:3px solid var(--sky)}
+.chat-avatar{width:38px;height:38px;border-radius:50%;background:var(--sky);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;font-family:var(--font)}
+.chat-meta{flex:1;min-width:0}
+.chat-name{font-size:13px;font-weight:700;color:var(--ink);font-family:var(--font)}
+.chat-preview{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font)}
+.chat-time{font-size:10px;color:var(--ink3);flex-shrink:0;font-family:var(--font)}
+.unread-badge{background:var(--sky);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+
+.chat-main{display:flex;flex-direction:column}
+.chat-header{background:var(--white);border-bottom:1px solid var(--border);padding:13px 16px;display:flex;align-items:center;gap:12px}
+.chat-header-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--skydark),var(--sky));color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;font-family:var(--font)}
+.chat-header-info .chat-name{font-size:14px;font-weight:700;color:var(--ink)}
+.chat-header-info .chat-status{font-size:12px;color:var(--green);font-family:var(--font);display:flex;align-items:center;gap:4px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.msg{max-width:72%;display:flex;flex-direction:column;gap:3px}
+.msg.mine{align-self:flex-end;align-items:flex-end}
+.msg.theirs{align-self:flex-start;align-items:flex-start}
+.msg-bubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.55;font-family:var(--font);word-break:break-word}
+.msg.mine .msg-bubble{background:var(--sky);color:#fff;border-radius:16px 16px 4px 16px}
+.msg.theirs .msg-bubble{background:var(--white);color:var(--ink);border:1px solid var(--border);border-radius:16px 16px 16px 4px}
+.msg-time{font-size:10px;color:var(--ink3);padding:0 4px;font-family:var(--font)}
+.msg-sender{font-size:11px;color:var(--sky2);font-weight:700;padding:0 4px;font-family:var(--font)}
+.chat-input-bar{border-top:1px solid var(--border);padding:12px 14px;display:flex;gap:10px;align-items:center;background:var(--white)}
+.chat-input{flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:20px;font-size:14px;font-family:var(--font);outline:none;resize:none;max-height:100px}
+.chat-input:focus{border-color:var(--sky)}
+.chat-send-btn{background:var(--sky);color:#fff;border:none;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:16px;transition:background .15s}
+.chat-send-btn:hover{background:var(--sky2)}
+.rate-prompt{background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:8px;padding:12px;margin:8px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink3);text-align:center;padding:40px}
+@media(max-width:700px){.chat-layout{grid-template-columns:1fr;height:auto}.chat-sidebar{height:220px;min-height:180px}.chat-messages{min-height:260px}.chat-header{flex-wrap:wrap}}
+/* Typing indicator */
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:10px 14px;align-self:flex-start}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:typing-bounce .8s infinite ease-in-out}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typing-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+/* Read receipts */
+.msg-read{font-size:10px;color:var(--sky);margin-top:1px;display:flex;align-items:center;gap:2px}
+/* Active dot */
+.status-dot{width:9px;height:9px;background:#4ade80;border-radius:50%;display:inline-block;border:2px solid var(--skydark);flex-shrink:0}
+/* Avatar with image */
+.chat-avatar-img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" href="#">Join our WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Eden University &mdash; Great East &amp; Barlastone campuses</div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Loans &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a>
+ <a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a>
+ <a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a>
+ <a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a>
+ <a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan &rsaquo;</strong><span>Fill in the application form</span></a>
+ </div>
+ </div>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Transport &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a>
+ <a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a>
+ <a class="dropdown-item" href="transport.html"><strong>Book a Seat &rsaquo;</strong><span>Browse all buses and routes</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="accounts.html">Account</a>
+  <a class="nav-link" href="reviews.html">Reviews</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="reviews.html">Reviews</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="list.html">List Service</a>
+ <a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+<div class="page-header">
+ <div class="page-header-inner">
+ <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Live Chat</div>
+ <h1>Live Chat</h1>
+ <p>Communicate with your provider or client before moving to WhatsApp. All conversations are securely logged.</p>
+ </div>
+</div>
+
+<div class="page-wrap">
+ <div id="notLoggedIn" style="display:none;text-align:center;padding:48px 20px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r)">
+ <div style="font-size:32px;margin-bottom:12px"></div>
+ <h2 style="font-size:18px;font-weight:700;margin-bottom:8px">Sign in to use Live Chat</h2>
+ <p style="font-size:14px;color:var(--ink2);margin-bottom:16px">You need an account to chat with providers or clients.</p>
+ <a class="btn btn-primary btn-lg" href="accounts.html">Sign In / Register</a>
+ </div>
+
+ <div id="chatApp">
+ <div class="chat-layout">
+ <!-- SIDEBAR -->
+ <div class="chat-sidebar">
+ <div class="chat-sidebar-header">Messages</div>
+ <div class="chat-search"><input type="text" id="chatSearchInput" placeholder="Search conversations..." oninput="filterChats(this.value)"/></div>
+ <div class="chat-list" id="chatList"></div>
+ </div>
+
+ <!-- MAIN -->
+ <div class="chat-main">
+ <div class="chat-header" id="chatHeader">
+ <div class="chat-empty" style="position:static;padding:20px">
+ <div style="font-size:32px;margin-bottom:8px"></div>
+ <p style="font-size:14px;color:var(--ink3)">Select a conversation to start chatting</p>
+ <button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="startNewChat()">+ New Conversation</button>
+ </div>
+ </div>
+ <div class="chat-messages" id="chatMessages" style="display:none"></div>
+ <div id="ratePrompt"></div>
+ <div class="chat-input-bar" id="chatInputBar" style="display:none">
+ <textarea class="chat-input" id="chatInput" placeholder="Type a message..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+ <button class="chat-send-btn" onclick="sendMsg()">&#10148;</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- NEW CHAT MODAL -->
+ <div class="modal-overlay" id="newChatModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal">
+ <div class="modal-header"><h2>New Conversation</h2><button class="modal-close" onclick="document.getElementById('newChatModal').classList.remove('open')">&#10005;</button></div>
+ <div class="modal-body">
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Who do you want to chat with?</label><input type="text" id="newChatName" placeholder="Provider or client name"/></div>
+ <div class="fg"><label>Regarding</label>
+ <select id="newChatTopic">
+ <option>Phone Repair booking</option><option>Cleaning service</option><option>Tutoring enquiry</option>
+ <option>Marketplace item</option><option>Loan enquiry</option><option>Transport booking</option><option>Other</option>
+ </select>
+ </div>
+ </div>
+ <button class="btn btn-primary btn-full" style="margin-top:14px" onclick="createNewChat()">Start Chat</button>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">All chats logged and kept secure.</p></div>
+ <div class="foot-col"><h4>Communication</h4><a href="chat.html">Live Chat</a><a href="support.html">Support</a><a href="ratings.html">Ratings</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a href="tel:+263776528585">+263 776 528 585</a><a href="tel:+260773207954">+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>&copy; 2026 CampusFlow</span><a href="privacy.html" style="color:rgba(255,255,255,0.5)">Privacy Policy</a></div>
+ </div>
+</footer>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+const session = JSON.parse(localStorage.getItem('cf_session') || 'null');
+let activeConvId = null;
+let allChats = [];
+let realtimeChannel = null;
+
+// ── INIT ────────────────────────────────────────────────────────
+function initChats() {
+ if (!session) {
+ document.getElementById('chatApp').style.display = 'none';
+ document.getElementById('notLoggedIn').style.display = 'block';
+ return;
+ }
+ DB.ready(async function() {
+ await loadConversations();
+ renderChatList();
+ // Handle URL params after conversations loaded
+ handleUrlParams();
+ });
+}
+
+// ── LOAD CONVERSATIONS FROM SUPABASE ────────────────────────────
+async function loadConversations() {
+ try {
+ if(!window._pb) return;
+ const result = await _pb
+ .collection('conversations').getList(1,50,{
+ filter:'user_id="'+(session.id||session.email)+'"',
+ sort:'-created'
+ });
+
+ const data = result.items || [];
+ if(data.length > 0) {
+ allChats = data.map(row => ({
+ id: row.id,
+ with: row.with_name,
+ topic: row.topic || 'General',
+ avatar: (row.with_name||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(),
+ lastMsg: row.last_message || 'Start chatting...',
+ time: timeAgo(row.updated || row.created),
+ unread: row.unread || 0,
+ messages: []
+ }));
+ }
+ } catch(e) {
+ console.warn('Could not load conversations:', e);
+ allChats = [];
+ }
+}
+
+function timeAgo(iso) {
+ if(!iso) return '';
+ const diff = (Date.now() - new Date(iso)) / 1000;
+ if(diff < 60) return 'Just now';
+ if(diff < 3600) return Math.floor(diff/60) + 'm ago';
+ if(diff < 86400) return Math.floor(diff/3600) + 'h ago';
+ return Math.floor(diff/86400) + 'd ago';
+}
+
+// ── RENDER CONVERSATION LIST ─────────────────────────────────────
+function renderChatList(filter) {
+ const list = document.getElementById('chatList');
+ const chats = filter ? allChats.filter(c => c.with.toLowerCase().includes(filter.toLowerCase())) : allChats;
+ if(!chats.length) {
+ list.innerHTML = '<p style="padding:16px;font-size:13px;color:var(--ink3)">No conversations yet. Message a seller or provider to start.</p>';
+ return;
+ }
+ list.innerHTML = chats.map(c => `
+ <div class="chat-item${activeConvId===c.id?' active':''}" onclick="openConv('${c.id}')">
+ <div class="chat-avatar" style="background:linear-gradient(135deg,var(--skydark),var(--sky))">${c.avatar}</div>
+ <div class="chat-meta">
+ <div class="chat-name">${c.with}</div>
+ <div class="chat-preview">${c.lastMsg}</div>
+ </div>
+ <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+ <span class="chat-time">${c.time}</span>
+ ${c.unread ? `<span class="unread-badge">${c.unread}</span>` : ''}
+ </div>
+ </div>`).join('');
+}
+
+// ── OPEN CONVERSATION ────────────────────────────────────────────
+async function openConv(id) {
+ activeConvId = id;
+ const conv = allChats.find(c => c.id === id);
+ if (!conv) return;
+
+ // Mark as read
+ conv.unread = 0;
+ if(window._pb) {
+ _pb.collection('conversations').update(id, {unread_count:0}).then(()=>{});
+ }
+ renderChatList();
+
+ // Render header
+ const header = document.getElementById('chatHeader');
+ const avatarUrl = 'https://ui-avatars.com/api/?name='+encodeURIComponent(conv.with)+'&size=80&background=0ea5e9&color=fff&bold=true&rounded=true';
+ header.innerHTML = `
+ <img src="${avatarUrl}" class="chat-avatar-img" alt="${conv.with}">
+ <div class="chat-header-info">
+ <div class="chat-name">${conv.with}</div>
+ <div class="chat-status"><span class="status-dot"></span>&nbsp; Online &mdash; ${conv.topic}</div>
+ </div>
+ <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+ <button class="btn btn-ghost btn-sm" onclick="showRatePrompt('${id}')">⭐ Rate</button>
+ </div>`;
+
+ const msgs = document.getElementById('chatMessages');
+ msgs.style.display = 'flex';
+ document.getElementById('chatInputBar').style.display = 'flex';
+ document.getElementById('ratePrompt').innerHTML = '';
+
+ // Load messages from Supabase
+ await loadMessages(id);
+
+ // Subscribe to real-time incoming messages for this conversation
+ subscribeToMessages(id);
+}
+
+// ── LOAD MESSAGES FROM SUPABASE ──────────────────────────────────
+async function loadMessages(convId) {
+ const msgs = document.getElementById('chatMessages');
+ msgs.innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink3);font-size:13px">Loading messages…</div>';
+
+ try {
+ if(!window._pb) { msgs.innerHTML = ''; return; }
+ const _msgRes = await _pb.collection('messages').getList(1, 100, {filter:'conversation_id="'+convId+'"', sort:'+created'});
+ const data = _msgRes.items || [];
+
+ const myName = session.first_name || session.name || session.email.split('@')[0];
+ const formatted = (data||[]).map(row => ({
+ sender: row.sender_name,
+ mine: row.sender_name === myName || row.sender_id === (session.id || session.email),
+ text: row.text,
+ time: new Date(row.created).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+ }));
+
+ const conv = allChats.find(c => c.id === convId);
+ if(conv) conv.messages = formatted;
+ renderMessages(formatted);
+ } catch(e) {
+ console.warn('Could not load messages:', e);
+ msgs.innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink3);font-size:13px">Could not load messages.</div>';
+ }
+}
+
+// ── REAL-TIME MESSAGE SUBSCRIPTION ──────────────────────────────
+function subscribeToMessages(convId) {
+ if(realtimeChannel) { try { _pb.collection('messages').unsubscribe(); } catch(e){} realtimeChannel = null; }
+ if(!window._pb) return;
+
+ const myName = session.first_name || session.name || session.email.split('@')[0];
+
+ realtimeChannel = true;
+ _pb.collection('messages').subscribe('*', function(e) {
+ if (e.action !== 'create') return;
+ const row = e.record;
+ if (row.conversation_id !== convId) return;
+ const isMine = row.sender_name === myName || row.sender_id === (session.id || session.email);
+ const msg = {
+ sender: row.sender_name,
+ mine: isMine,
+ text: row.text,
+ time: new Date(row.created).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+ };
+ const conv = allChats.find(c => c.id === convId);
+ if(conv) {
+ // Only add if not already there (avoid duplicate from our own send)
+ const alreadyThere = conv.messages.find(m => m.text === msg.text && m.sender === msg.sender && m.time === msg.time);
+ if(!alreadyThere) {
+ conv.messages.push(msg);
+ conv.lastMsg = msg.text;
+ conv.time = 'Just now';
+ renderMessages(conv.messages);
+ renderChatList();
+ }
+ }
+ })
+ .subscribe();
+}
+
+// ── RENDER MESSAGES ──────────────────────────────────────────────
+function renderMessages(messages) {
+ const msgs = document.getElementById('chatMessages');
+ if(!messages.length) {
+ msgs.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:13px;text-align:center;padding:20px">No messages yet.<br>Say hello! </div>';
+ return;
+ }
+ msgs.innerHTML = messages.map(m => `
+ <div class="msg ${m.mine ? 'mine' : 'theirs'}">
+ ${!m.mine ? `<div class="msg-sender">${m.sender}</div>` : ''}
+ <div class="msg-bubble">${m.text}</div>
+ <div style="display:flex;align-items:center;gap:4px;justify-content:${m.mine?'flex-end':'flex-start'}">
+ <span class="msg-time">${m.time}</span>
+ ${m.mine ? '<span class="msg-read" title="Sent"></span>' : ''}
+ </div>
+ </div>`).join('');
+ msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── SEND MESSAGE ─────────────────────────────────────────────────
+async function sendMsg() {
+ if (!activeConvId || !session) return;
+ const input = document.getElementById('chatInput');
+ const text = input.value.trim();
+ if (!text) return;
+ input.value = '';
+
+ const myName = session.first_name || session.name || session.email.split('@')[0];
+ const timeStr = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+
+ // Optimistically add to UI immediately
+ const conv = allChats.find(c => c.id === activeConvId);
+ if(conv) {
+ conv.messages.push({ sender: myName, mine: true, text, time: timeStr });
+ conv.lastMsg = text;
+ conv.time = 'Just now';
+ renderMessages(conv.messages);
+ renderChatList();
+ }
+
+ // Show typing indicator
+ const msgsEl = document.getElementById('chatMessages');
+ const typingEl = document.createElement('div');
+ typingEl.className = 'typing-indicator';
+ typingEl.id = 'typingBubble';
+ typingEl.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+ msgsEl.appendChild(typingEl);
+ msgsEl.scrollTop = msgsEl.scrollHeight;
+
+ try {
+ if(window._pb) {
+ // Save to PocketBase — real-time subscription will pick this up
+ await _pb.collection('messages').create({
+ conversation_id: activeConvId,
+ sender_id: session.id || session.email,
+ sender_name: myName,
+ text,
+ created: new Date().toISOString()
+ });
+
+ // Update conversation last message
+ await _pb.collection('conversations').update(activeConvId, {
+ last_message: text,
+ last_message_time: new Date().toISOString()
+ });
+ }
+ } catch(e) {
+ console.warn('Message send error:', e);
+ CF.toast('Message sent (offline mode)', '');
+ } finally {
+ const bubble = document.getElementById('typingBubble');
+ if(bubble) bubble.remove();
+ }
+}
+
+// ── CREATE NEW CONVERSATION IN SUPABASE ──────────────────────────
+async function getOrCreateConversation(withName, topic, firstMessage) {
+ if(!window._pb || !session) return 'local_'+Date.now();
+
+ try {
+ // Check if conversation already exists
+ const { data: existing } = await _pb
+ .collection('conversations')
+ 
+ 
+ 
+ ;
+
+ if(existing) return existing.id;
+
+ // Create new conversation
+ const _convRes = await _pb.collection('conversations').create({
+ user_id: session.id || session.email,
+ with_name: withName,
+ topic: topic || 'General',
+ last_message: firstMessage || text || '',
+ unread: 0
+ });
+
+
+ // If there's a first message, send it
+ if(firstMessage && data) {
+ const myName = session.first_name || session.name || session.email.split('@')[0];
+ await _pb.collection('messages').create({
+ conversation_id: data.id,
+ sender_id: session.id || session.email,
+ sender_name: myName,
+ text: firstMessage,
+ created: new Date().toISOString()
+ });
+ }
+
+ return data.id;
+ } catch(e) {
+ console.warn('Could not create conversation:', e);
+ return 'local_'+Date.now();
+ }
+}
+
+// ── RATING ───────────────────────────────────────────────────────
+function showRatePrompt(convId) {
+ const conv = allChats.find(c => c.id === convId);
+ document.getElementById('ratePrompt').innerHTML = `
+ <div class="rate-prompt">
+ <div style="font-size:13px;font-weight:700;color:var(--sky2)">Rate your interaction with ${conv.with}</div>
+ <div style="display:flex;gap:6px;align-items:center">
+ ${[1,2,3,4,5].map(n => `<button onclick="submitChatRating(${n},'${convId}')" style="background:none;border:none;font-size:22px;cursor:pointer;padding:0">&#9733;</button>`).join('')}
+ </div>
+ </div>`;
+}
+
+function submitChatRating(stars, convId) {
+ const conv = allChats.find(c => c.id === convId);
+ document.getElementById('ratePrompt').innerHTML = `<div style="padding:10px 16px;font-size:13px;color:var(--green);font-weight:700">&#10003; ${stars}/5 stars submitted. Thank you!</div>`;
+ CF.toast('Rating submitted!', 'success');
+ if(stars <= 2) setTimeout(()=>CF.toast('Low rating noted. Admin has been notified.','error'), 800);
+ if(window._pb) {
+ const myName = session.first_name||session.name||session.email.split('@')[0];
+ _pb.collection('ratings').create({
+ rater_name: myName, rated_name: conv.with,
+ stars, type: 'chat', created: new Date().toISOString()
+ }).then(()=>{});
+ }
+ setTimeout(()=>window.location.href='ratings.html', 1500);
+}
+
+// ── NEW CHAT MODAL ───────────────────────────────────────────────
+function startNewChat() { document.getElementById('newChatModal').classList.add('open'); }
+
+async function createNewChat() {
+ const name = document.getElementById('newChatName').value.trim();
+ const topic = document.getElementById('newChatTopic').value;
+ if (!name) { CF.toast('Please enter a name.', 'error'); return; }
+
+ const btn = document.querySelector('#newChatModal .btn-primary');
+ btn.disabled = true; btn.textContent = 'Starting…';
+
+ const convId = await getOrCreateConversation(name, topic, '');
+ const init = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+ const newConv = { id:convId, with:name, topic, avatar:init, lastMsg:'New conversation', time:'Just now', unread:0, messages:[] };
+
+ const existing = allChats.find(c=>c.id===convId);
+ if(!existing) allChats.unshift(newConv);
+
+ renderChatList();
+ document.getElementById('newChatModal').classList.remove('open');
+ btn.disabled = false; btn.textContent = 'Start Chat';
+ openConv(convId);
+ CF.toast('Chat started with ' + name, 'success');
+}
+
+function filterChats(val) { renderChatList(val); }
+
+// ── URL PARAM ROUTING ────────────────────────────────────────────
+async function handleUrlParams() {
+ const p = new URLSearchParams(location.search);
+ const providerName = p.get('provider') || p.get('seller');
+ const itemName = p.get('item');
+ if(!providerName || !session) return;
+
+ const topic = itemName ? 'Re: "'+itemName+'"' : 'Service enquiry';
+ const autoMsg = itemName
+ ? 'Hi! I\'m interested in your item: "'+itemName+'". Is it still available?'
+ : 'Hi '+providerName.split(' ')[0]+'! I found you on CampusFlow and would like to discuss a service.';
+
+ const convId = await getOrCreateConversation(providerName, topic, autoMsg);
+ const init = providerName.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+
+ const existing = allChats.find(c=>c.id===convId);
+ if(!existing) {
+ allChats.unshift({ id:convId, with:providerName, topic, avatar:init, lastMsg:autoMsg, time:'Just now', unread:0, messages:[] });
+ }
+ renderChatList();
+ openConv(convId);
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────
+initChats();
+</script>
+ <!-- Service Worker registration for speed + offline -->
+ <script>
+ if('serviceWorker' in navigator){
+ window.addEventListener('load', function(){
+ navigator.serviceWorker.register('/sw.js')
+ .then(function(){ console.log('SW registered'); })
+ .catch(function(e){ console.log('SW error:', e); });
+ });
+ }
+ </script>
+
+<script>
+/* Button safety net — runs on every page */
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DB !== 'undefined') DB.initPrivacyBanner();
+ // Any button that calls an async function gets auto-recovery
+ document.querySelectorAll('.btn').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ var b = this;
+ if (b.tagName === 'BUTTON') {
+ setTimeout(function() { b.disabled = false; }, 6000);
+ }
+ });
+ });
+});
+</script>
+<script src="/campusflow-widget.js" defer></script></body>
+</html>

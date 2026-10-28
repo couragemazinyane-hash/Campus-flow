@@ -1,0 +1,857 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><link rel="preconnect" href="https://api.cloudinary.com"/><link rel="preconnect" href="https://cdn.jsdelivr.net"/><link rel="dns-prefetch" href="https://api.resend.com"/><link rel="manifest" href="manifest.json"/><meta name="theme-color" content="#0c4a6e"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script><title>CampusFlow &mdash; Boarding Houses</title><link rel="stylesheet" href="css/style.css"/><link rel="stylesheet" href="css/theme.css"/><style>
+/* ── HERO BANNER ── */
+.bh-hero {
+ background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 60%, #0ea5e9 100%);
+ padding: 48px 16px 36px;
+ text-align: center;
+ color: #fff;
+}
+.bh-hero h1 { font-size: clamp(22px,5vw,36px); font-weight: 900; margin: 0 0 8px; }
+.bh-hero p { font-size: 15px; opacity: .85; margin: 0 0 24px; }
+.bh-stats { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.bh-stat { text-align: center; }
+.bh-stat-n { font-size: 22px; font-weight: 900; }
+.bh-stat-l { font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: .8px; }
+
+/* ── LAYOUT ── */
+.bh-layout { max-width: 1280px; margin: 0 auto; padding: 20px 16px 60px; display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+
+/* ── SIDEBAR FILTER ── */
+.bh-sidebar { background: #0c4a6e; border: 1px solid #1a6a9e; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.1); position: sticky; top: 70px; }
+.bh-sidebar-header { padding: 12px 14px; border-bottom: 1px solid #1a6a9e; font-size: 14px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; align-items: center; background: #0c4a6e; border-radius: 10px 10px 0 0; }
+.bh-sidebar-section { padding: 12px 14px; border-bottom: 1px solid #1a6a9e; }
+.bh-sidebar-section:last-child { border-bottom: none; }
+.bh-sidebar-section h4 { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #7ec8e3; margin-bottom: 8px; }
+.bh-filter-opt { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.bh-filter-opt input { accent-color: #0ea5e9; width: 14px; height: 14px; cursor: pointer; flex-shrink: 0; }
+.bh-filter-opt label { font-size: 13px; color: #bfdbfe; cursor: pointer; }
+.bh-filter-opt input:checked + label { color: #7dd3fc; font-weight: 700; }
+.bh-search-input { width: 100%; padding: 8px 10px; border: 1px solid #1a6a9e; border-radius: 7px; font-size: 13px; background: rgba(255,255,255,.08); color: #fff; box-sizing: border-box; }
+.bh-search-input::placeholder { color: rgba(255,255,255,.4); }
+.bh-search-input:focus { outline: none; border-color: #0ea5e9; background: rgba(255,255,255,.12); }
+.bh-price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.bh-price-row input { width: 100%; padding: 7px 8px; border: 1px solid #1a6a9e; border-radius: 6px; font-size: 12px; background: rgba(255,255,255,.08); color: #fff; box-sizing: border-box; }
+.bh-price-row input::placeholder { color: rgba(255,255,255,.35); }
+.bh-price-row input:focus { outline: none; border-color: #0ea5e9; }
+.reset-link { font-size: 12px; color: #7dd3fc; cursor: pointer; background: none; border: none; font-weight: 600; }
+.reset-link:hover { color: #fff; }
+
+/* ── ACTION BAR ── */
+.bh-action-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.bh-count { font-size: 13px; color: #666; }
+.bh-count strong { color: #111; }
+.btn-add-bh { background: linear-gradient(135deg,#16a34a,#15803d); color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(22,163,74,.25); }
+.btn-add-bh:hover { background: linear-gradient(135deg,#15803d,#166534); }
+
+/* ── LISTINGS GRID ── */
+.bh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 16px; }
+
+/* ── MOBILE FILTER BUTTON & OVERLAY ── */
+.mob-filter-btn { display: none; background: #0c4a6e; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; align-items: center; gap: 6px; margin-bottom: 12px; }
+.mob-filter-btn .fil-count { background: #0ea5e9; color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.fil-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 500; }
+.fil-overlay.open { display: block; }
+.fil-drawer { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; max-width: 85vw; background: #0c4a6e; z-index: 501; overflow-y: auto; transform: translateX(-100%); transition: transform .25s ease; }
+.fil-drawer.open { transform: translateX(0); }
+.fil-drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 14px; border-bottom: 1px solid #1a6a9e; }
+.fil-drawer-head span { font-size: 16px; font-weight: 800; color: #fff; }
+.fil-drawer-close { background: rgba(255,255,255,.15); border: none; border-radius: 50%; width: 28px; height: 28px; color: #fff; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.fil-apply-btn { margin: 14px; width: calc(100% - 28px); background: #0ea5e9; color: #fff; border: none; border-radius: 8px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:900px) {
+ .bh-layout { grid-template-columns: 1fr; }
+ .bh-sidebar { display: none; }
+ .mob-filter-btn { display: flex; }
+}
+@media(max-width:600px) {
+ .bh-layout { padding: 14px 12px 48px; }
+ .bh-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+ .bh-card-imgs { height: 150px; }
+}
+@media(max-width:380px) {
+ .bh-grid { grid-template-columns: 1fr; }
+}
+
+/* ── BH CARD ── */
+.bh-card { background: #fff; border: 1px solid #dde3ec; border-radius: 12px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.07); transition: box-shadow .15s, transform .15s; }
+.bh-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.13); transform: translateY(-2px); border-color: #b0c4d8; }
+.bh-card-imgs { position: relative; height: 190px; background: #e2e8f0; overflow: hidden; }
+.bh-card-imgs img { width: 100%; height: 100%; object-fit: cover; }
+.bh-card-imgs .no-img { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 52px; background: linear-gradient(135deg,#e0f2fe,#bae6fd); }
+.bh-card-badge { position: absolute; top: 10px; left: 10px; background: #16a34a; color: #fff; border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+.bh-card-badge.agent { background: #7c3aed; }
+.bh-card-img-count { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.55); color: #fff; border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+.bh-card-body { padding: 13px 14px 14px; }
+.bh-card-title { font-size: 15px; font-weight: 800; color: #111; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bh-card-loc { font-size: 12px; color: #666; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+.bh-card-price { font-size: 20px; font-weight: 900; color: #0ea5e9; margin-bottom: 8px; }
+.bh-card-price span { font-size: 12px; font-weight: 500; color: #888; }
+.bh-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.bh-tag { background: #f0f4f8; border: 1px solid #dde3ec; border-radius: 20px; padding: 2px 9px; font-size: 11px; color: #444; font-weight: 600; }
+.bh-tag.female { background: #fdf2f8; border-color: #f0abfc; color: #a21caf; }
+.bh-tag.male { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.bh-tag.mixed { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+.bh-card-btns { display: flex; gap: 6px; }
+.bh-btn-wa { flex: 1; background: #25d366; color: #fff; border: none; border-radius: 7px; padding: 8px 0; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.bh-btn-wa:hover { background: #1fba57; }
+.bh-btn-call { background: #f0f4f8; color: #111; border: 1px solid #dde3ec; border-radius: 7px; padding: 8px 12px; font-size: 13px; cursor: pointer; font-weight: 600; }
+.bh-btn-call:hover { background: #e2e8f0; }
+.bh-btn-chat { background: #0ea5e9; color: #fff; border: none; border-radius: 7px; padding: 8px 12px; font-size: 13px; cursor: pointer; font-weight: 700; }
+.bh-btn-chat:hover { background: #0284c7; }
+
+/* ── EMPTY STATE ── */
+.bh-empty { text-align: center; padding: 60px 16px; color: #888; }
+.bh-empty-icon { font-size: 52px; margin-bottom: 12px; }
+.bh-empty h3 { font-size: 18px; color: #333; margin-bottom: 6px; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 2000; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
+.modal-overlay.open { display: flex; }
+.bh-modal { background: #fff; border-radius: 14px; width: 100%; max-width: 560px; margin: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); overflow: hidden; }
+
+/* ── MODAL GALLERY ── */
+.bh-gallery { position: relative; height: 240px; background: #e2e8f0; overflow: hidden; }
+.bh-gallery img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.bh-gallery img.active { display: block; }
+.bh-gallery .no-img-lg { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 72px; background: linear-gradient(135deg,#e0f2fe,#bae6fd); }
+.gallery-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.45); color: #fff; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.gallery-arrow.prev { left: 10px; }
+.gallery-arrow.next { right: 10px; }
+.gallery-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.5); border: none; cursor: pointer; padding: 0; }
+.gallery-dot.active { background: #fff; }
+
+/* ── MODAL BODY ── */
+.bh-modal-body { padding: 18px; }
+.bh-modal-title { font-size: 20px; font-weight: 900; color: #111; margin-bottom: 4px; }
+.bh-modal-loc { font-size: 13px; color: #666; margin-bottom: 10px; display: flex; align-items: center; gap: 4px; }
+.bh-modal-price { font-size: 28px; font-weight: 900; color: #0ea5e9; margin-bottom: 12px; }
+.bh-modal-price span { font-size: 13px; font-weight: 500; color: #888; }
+.bh-modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.bh-mmeta { background: #f8fafc; border: 1px solid #dde3ec; border-radius: 8px; padding: 10px 12px; }
+.bh-mmeta-lbl { font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #666; margin-bottom: 3px; }
+.bh-mmeta-val { font-size: 13px; font-weight: 700; color: #111; }
+.bh-modal-desc-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: #888; margin-bottom: 5px; }
+.bh-modal-desc { font-size: 14px; color: #333; line-height: 1.65; margin-bottom: 14px; }
+.bh-amenities { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.bh-amenity { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
+.bh-contact-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.bh-contact-row .bh-btn-wa { flex: 2; padding: 11px 0; font-size: 14px; }
+.bh-contact-row .bh-btn-call { flex: 1; padding: 11px 0; text-align: center; font-size: 14px; }
+.bh-contact-row .bh-btn-chat { flex: 1; padding: 11px 0; text-align: center; font-size: 14px; }
+.bh-modal-landlord { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #dde3ec; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.bh-landlord-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#0ea5e9,#7c3aed); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+.bh-landlord-name { font-size: 13px; font-weight: 700; color: #111; }
+.bh-landlord-role { font-size: 11px; color: #888; }
+
+/* ── ADD LISTING MODAL ── */
+.add-modal { background: #fff; border-radius: 14px; width: 100%; max-width: 560px; margin: auto; box-shadow: 0 24px 60px rgba(0,0,0,.3); overflow: hidden; }
+.add-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid #dde3ec; background: linear-gradient(135deg,#0c4a6e,#0369a1); color: #fff; }
+.add-modal-header h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.add-modal-close { background: rgba(255,255,255,.2); border: none; border-radius: 50%; width: 30px; height: 30px; color: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.add-modal-body { padding: 18px; max-height: 75vh; overflow-y: auto; }
+.add-modal-body .fg { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.add-modal-body label { font-size: 12px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: .6px; }
+.add-modal-body input,
+.add-modal-body select,
+.add-modal-body textarea { padding: 10px 12px; border: 1px solid #dde3ec; border-radius: 8px; font-size: 14px; font-family: inherit; background: #f8fafc; transition: border-color .15s; }
+.add-modal-body input:focus,
+.add-modal-body select:focus,
+.add-modal-body textarea:focus { outline: none; border-color: #0ea5e9; background: #fff; }
+.add-modal-body textarea { resize: vertical; min-height: 80px; }
+.fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.add-section-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: #0ea5e9; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e0f2fe; }
+.amenity-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.amenity-check { display: flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid #dde3ec; border-radius: 20px; padding: 5px 12px; cursor: pointer; font-size: 12px; font-weight: 600; color: #444; transition: all .12s; }
+.amenity-check input { display: none; }
+.amenity-check.checked { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+
+/* ── PHOTO UPLOAD GRID ── */
+.photo-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; margin-top: 8px; }
+.photo-slot { aspect-ratio: 1; border-radius: 8px; border: 2px dashed #dde3ec; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; position: relative; background: #f8fafc; transition: border-color .15s; }
+.photo-slot:hover { border-color: #0ea5e9; }
+.photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+.photo-slot .photo-add { font-size: 20px; color: #b0bec5; }
+.photo-slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.photo-slot .photo-rm { position: absolute; top: 3px; right: 3px; background: rgba(220,38,38,.85); color: #fff; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 3; }
+.photo-slot:hover .photo-rm { display: flex; }
+.photo-uploading { position: absolute; inset: 0; background: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #0ea5e9; z-index: 4; }
+
+/* ── ROLE SELECTOR ── */
+.role-selector { display: flex; gap: 8px; margin-top: 6px; }
+.role-btn { flex: 1; padding: 10px; border: 2px solid #dde3ec; border-radius: 8px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 700; color: #666; background: #f8fafc; transition: all .15s; }
+.role-btn.selected { border-color: #0ea5e9; background: #e0f2fe; color: #0369a1; }
+.role-btn .role-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+
+/* ── TOAST ── */
+.cf-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 12px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; z-index: 9999; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+.cf-toast.show { opacity: 1; }
+.cf-toast.success { background: #16a34a; }
+.cf-toast.error { background: #dc2626; }
+
+/* ── LOADING ── */
+.bh-loading { text-align: center; padding: 60px 16px; }
+.bh-spinner { width: 36px; height: 36px; border: 3px solid #e0f2fe; border-top-color: #0ea5e9; border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+ .bh-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+ .bh-filter-row { gap: 6px; }
+ .bh-filter-row input, .bh-filter-row select { min-width: 0; }
+ .bh-modal-grid { grid-template-columns: 1fr 1fr; }
+ .fg-row { grid-template-columns: 1fr; }
+ .photo-grid { grid-template-columns: repeat(5,1fr); }
+ .bh-gallery { height: 200px; }
+ .bh-card-imgs { height: 150px; }
+}
+@media(max-width:380px){
+ .bh-grid { grid-template-columns: 1fr; }
+}
+</style><style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+ input,select,textarea{font-size:16px!important}
+ .fgrid{grid-template-columns:1fr!important}
+ .hero-btns{flex-direction:column;gap:10px}
+ .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+ .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+ .modal-overlay{align-items:flex-end}
+ .page-wrap{padding-left:14px;padding-right:14px}
+ .dash-wrap{padding-left:12px;padding-right:12px}
+ .auth-wrap{padding:14px}
+ .act-grid{grid-template-columns:1fr 1fr}
+ .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+ footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style></head><body><!-- ANNOUNCE BAR --><div class="announce-bar"><div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div><div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities</div><div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div><div class="announce-item"><a class="cf-wa" href="#">Join our WhatsApp Community</a></div><div class="announce-item">Eden University &mdash; Great East &amp; Barlastone campuses</div></div><!-- NAV --><nav><div class="nav-inner"><a class="logo" href="index.html">Campus<span>Flow</span></a><div class="nav-links"><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="services.html">Services</a><a class="nav-link" href="marketplace.html">Marketplace</a><a class="nav-link" href="providers.html">Providers</a><a class="nav-link active" href="boardinghouse.html">Boarding Houses</a><div class="nav-dropdown"><button class="nav-link" type="button">Loans &#9660;</button><div class="nav-dropdown-menu"><a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a><a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a><a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a><a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a><a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan</strong><span>Fill in the application form</span></a></div></div><div class="nav-dropdown"><button class="nav-link" type="button">Transport &#9660;</button><div class="nav-dropdown-menu"><a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a><a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a><a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a><a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a><a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a><a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a><a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a><a class="dropdown-item" href="transport.html"><strong>Book a Seat</strong><span>Browse all buses and routes</span></a></div></div><a class="nav-link" href="exchange.html">Rates</a><div class="nav-dropdown"><button class="nav-link" type="button">Campus Life &#9660;</button><div class="nav-dropdown-menu"><a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a><a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a><a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a><a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a><a class="dropdown-item" href="campus.html"><strong>All Campuses</strong><span>Browse all 25+ universities</span></a></div></div><a class="nav-link" href="accounts.html">Account</a>
+  <a class="nav-link" href="reviews.html">Reviews</a><a class="nav-link" href="chat.html">Live Chat</a><a class="nav-link" href="support.html">Support</a><a class="nav-link" href="advertise.html">Advertise</a><a class="nav-link" href="list.html">List Service</a><a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a></div><div class="nav-right"><div class="currency-toggle"><button class="cur-btn" data-cur="USD">USD</button><button class="cur-btn" data-cur="ZMW">ZMW</button><button class="cur-btn" data-cur="ZAR">ZAR</button></div><a class="btn-book-nav" href="services.html">Book a Service</a><button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button></div></div></nav><!-- MOBILE MENU --><div class="mobile-menu" id="mobileMenu"><button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button><div class="mobile-section">Main</div><a class="mobile-link" href="index.html">Home</a><a class="mobile-link" href="services.html">Services</a><a class="mobile-link" href="marketplace.html">Marketplace</a><a class="mobile-link" href="providers.html">Providers</a><a class="mobile-link" href="boardinghouse.html">Boarding Houses</a><a class="mobile-link" href="loans.html">Loans</a><a class="mobile-link" href="transport.html">Transport</a><a class="mobile-link" href="exchange.html">Rates</a><div class="mobile-section">Campus Life</div><a class="mobile-link" href="eden.html">Eden University</a><a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a><a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a><a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a><a class="mobile-link" href="campus.html">All Campuses</a><div class="mobile-section">Account</div><a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="reviews.html">Reviews</a><a class="mobile-link" href="chat.html">Live Chat</a><a class="mobile-link" href="support.html">Support</a><a class="mobile-link" href="ratings.html">Ratings</a><a class="mobile-link" href="advertise.html">Advertise</a><a class="mobile-link" href="list.html">List Service</a><a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a><div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div></div><!-- HERO --><section class="bh-hero"><h1> Find a Boarding House</h1><p>Browse verified student rooms near your campus &mdash; Zambia, Zimbabwe &amp; South Africa</p><div class="bh-stats"><div class="bh-stat"><div class="bh-stat-n" id="statTotal">—</div><div class="bh-stat-l">Listings</div></div><div class="bh-stat"><div class="bh-stat-n" id="statLocations">—</div><div class="bh-stat-l">Locations</div></div><div class="bh-stat"><div class="bh-stat-n">25+</div><div class="bh-stat-l">Universities</div></div></div></section><!-- MOBILE FILTER BUTTON --><div style="max-width:1280px;margin:0 auto;padding:14px 16px 0"><button class="mob-filter-btn" id="mobFilterBtn" onclick="openFilterDrawer()">
+ &#9776; Filters <span class="fil-count" id="filCount" style="display:none">0</span></button></div><!-- FILTER DRAWER OVERLAY (mobile) --><div class="fil-overlay" id="filOverlay" onclick="closeFilterDrawer()"></div><div class="fil-drawer" id="filDrawer"><div class="fil-drawer-head"><span> Filters</span><button class="fil-drawer-close" onclick="closeFilterDrawer()">&#10005;</button></div><!-- same filter sections injected here by JS --><div id="drawerSections"></div><button class="fil-apply-btn" onclick="closeFilterDrawer()">Show Results</button></div><!-- MAIN LAYOUT --><div class="bh-layout"><!-- SIDEBAR (desktop) --><aside class="bh-sidebar"><div class="bh-sidebar-header">
+ Filters
+ <button class="reset-link" onclick="clearFilters()">Reset all</button></div><div class="bh-sidebar-section"><h4>Search</h4><input class="bh-search-input" type="text" id="filterSearch" placeholder="Location, area, landmark..." oninput="applyFilters()"/></div><div class="bh-sidebar-section"><h4>Gender</h4><div class="bh-filter-opt"><input type="radio" name="gen" id="g-any" value="" checked onchange="applyFilters()"/><label for="g-any">Any Gender</label></div><div class="bh-filter-opt"><input type="radio" name="gen" id="g-f" value="Female" onchange="applyFilters()"/><label for="g-f">Female Only</label></div><div class="bh-filter-opt"><input type="radio" name="gen" id="g-m" value="Male" onchange="applyFilters()"/><label for="g-m">Male Only</label></div><div class="bh-filter-opt"><input type="radio" name="gen" id="g-mx" value="Mixed" onchange="applyFilters()"/><label for="g-mx">Mixed</label></div></div><div class="bh-sidebar-section"><h4>Room Type</h4><div class="bh-filter-opt"><input type="radio" name="room" id="r-any" value="" checked onchange="applyFilters()"/><label for="r-any">Any Type</label></div><div class="bh-filter-opt"><input type="radio" name="room" id="r-s" value="Single" onchange="applyFilters()"/><label for="r-s">Single Room</label></div><div class="bh-filter-opt"><input type="radio" name="room" id="r-d" value="Double" onchange="applyFilters()"/><label for="r-d">Double Room</label></div><div class="bh-filter-opt"><input type="radio" name="room" id="r-e" value="Ensuite" onchange="applyFilters()"/><label for="r-e">Ensuite</label></div><div class="bh-filter-opt"><input type="radio" name="room" id="r-b" value="Bachelor Flat" onchange="applyFilters()"/><label for="r-b">Bachelor Flat</label></div><div class="bh-filter-opt"><input type="radio" name="room" id="r-sh" value="Shared" onchange="applyFilters()"/><label for="r-sh">Shared Room</label></div></div><div class="bh-sidebar-section"><h4>Price Range / Month</h4><div class="bh-price-row"><input type="number" id="filterMinPrice" placeholder="Min $" min="0" oninput="applyFilters()"/><input type="number" id="filterMaxPrice" placeholder="Max $" min="0" oninput="applyFilters()"/></div></div><div class="bh-sidebar-section"><h4>Amenities</h4><div class="bh-filter-opt"><input type="radio" name="amen" id="a-any" value="" checked onchange="applyFilters()"/><label for="a-any">Any</label></div><div class="bh-filter-opt"><input type="radio" name="amen" id="a-w" value="Water" onchange="applyFilters()"/><label for="a-w"> Water</label></div><div class="bh-filter-opt"><input type="radio" name="amen" id="a-wifi" value="WiFi" onchange="applyFilters()"/><label for="a-wifi"> WiFi</label></div><div class="bh-filter-opt"><input type="radio" name="amen" id="a-gen" value="Generator" onchange="applyFilters()"/><label for="a-gen"> Generator</label></div><div class="bh-filter-opt"><input type="radio" name="amen" id="a-sec" value="Security" onchange="applyFilters()"/><label for="a-sec"> Security</label></div><div class="bh-filter-opt"><input type="radio" name="amen" id="a-fri" value="Fridge" onchange="applyFilters()"/><label for="a-fri"> Fridge</label></div></div><div class="bh-sidebar-section"><h4>Listed By</h4><div class="bh-filter-opt"><input type="radio" name="role" id="ro-any" value="" checked onchange="applyFilters()"/><label for="ro-any">Any</label></div><div class="bh-filter-opt"><input type="radio" name="role" id="ro-ll" value="Landlord" onchange="applyFilters()"/><label for="ro-ll"> Landlord</label></div><div class="bh-filter-opt"><input type="radio" name="role" id="ro-ag" value="Agent" onchange="applyFilters()"/><label for="ro-ag"> Agent</label></div></div></aside><!-- MAIN CONTENT --><div><!-- ACTION BAR --><div class="bh-action-bar"><div class="bh-count">Showing <strong id="countShowing">0</strong> boarding houses</div><button class="btn-add-bh" onclick="openAddModal()">&#43; List a Boarding House</button></div><!-- LISTINGS GRID --><div class="bh-grid" id="bhGrid"><div class="bh-loading" style="grid-column:1/-1"><div class="bh-spinner"></div><div style="font-size:14px;color:#888">Loading boarding houses...</div></div></div></div></div><!-- end bh-layout --><!-- ══════════════════════════════════
+ VIEW DETAIL MODAL
+══════════════════════════════════ --><div class="modal-overlay" id="viewModal" onclick="if(event.target===this)closeViewModal()"><div class="bh-modal" id="viewModalInner"><!-- injected dynamically --></div></div><!-- ══════════════════════════════════
+ ADD LISTING MODAL
+══════════════════════════════════ --><div class="modal-overlay" id="addModal" onclick="if(event.target===this)closeAddModal()"><div class="add-modal"><div class="add-modal-header"><h2> List Your Boarding House</h2><button class="add-modal-close" onclick="closeAddModal()">&#10005;</button></div><div class="add-modal-body"><!-- ROLE --><div class="add-section-lbl">Your Role</div><div class="role-selector" id="roleSelector"><div class="role-btn selected" data-role="Landlord" onclick="selectRole(this)"><span class="role-icon"></span> Landlord
+ </div><div class="role-btn" data-role="Agent" onclick="selectRole(this)"><span class="role-icon"></span> Agent
+ </div></div><!-- CONTACT --><div class="add-section-lbl">Your Details</div><div class="fg-row"><div class="fg"><label>Your Name *</label><input type="text" id="addName" placeholder="e.g. Mikey Banda"/></div><div class="fg"><label>Phone / WhatsApp *</label><input type="tel" id="addPhone" placeholder="e.g. +260771234567"/></div></div><!-- PROPERTY --><div class="add-section-lbl">Property Details</div><div class="fg"><label>Property / Listing Title *</label><input type="text" id="addTitle" placeholder="e.g. Cozy Single Room near UNICOHS"/></div><div class="fg-row"><div class="fg"><label>Room Type *</label><select id="addRoomType"><option value="">Select...</option><option>Single</option><option>Double</option><option>Ensuite</option><option>Bachelor Flat</option><option>Shared Room</option></select></div><div class="fg"><label>Gender *</label><select id="addGender"><option value="">Select...</option><option>Female</option><option>Male</option><option>Mixed</option></select></div></div><div class="fg-row"><div class="fg"><label>Price per Month (USD) *</label><input type="number" id="addPrice" placeholder="e.g. 75" min="0"/></div><div class="fg"><label>Availability</label><select id="addAvail"><option value="Available Now">Available Now</option><option value="Available Next Month">Available Next Month</option><option value="Contact for Availability">Contact for Availability</option></select></div></div><!-- LOCATION --><div class="add-section-lbl">Location</div><div class="fg"><label>Area / Street *</label><input type="text" id="addLocation" placeholder="e.g. Barlastone Park, Lusaka"/></div><div class="fg"><label>Nearest University / Landmark *</label><input type="text" id="addLandmark" placeholder="e.g. UNICOHS Hospital, Eden University"/></div><!-- DESCRIPTION --><div class="add-section-lbl">Description</div><div class="fg"><label>About this Place</label><textarea id="addDesc" placeholder="Describe the room, neighbourhood, rules, etc."></textarea></div><!-- AMENITIES --><div class="add-section-lbl">Amenities Provided</div><div class="amenity-checks" id="amenityChecks"><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Water"/> Water</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="WiFi"/> WiFi</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Generator"/> Generator</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Stove"/> Stove</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Fridge"/> Fridge</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Security"/> Security</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Paved Area"/> Paved Area</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Parking"/> Parking</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="Laundry"/> Laundry</label><label class="amenity-check" onclick="toggleAmenity(this)"><input type="checkbox" value="DSTV"/> DSTV</label></div><!-- PHOTOS --><div class="add-section-lbl">Photos (up to 5)</div><div style="font-size:12px;color:#888;margin-bottom:8px">Upload real photos of the room and property. These are visible to everyone.</div><div class="photo-grid" id="photoGrid"><!-- slots injected by JS --></div><div style="margin-top:20px"><button class="btn btn-primary btn-full" id="submitBtn" onclick="submitListing()">&#10003; Submit Listing &mdash; Goes Live Immediately</button></div><div id="submitMsg" style="margin-top:10px;font-size:13px;text-align:center;display:none"></div></div></div></div><!-- TOAST --><div class="cf-toast" id="cfToast"></div><!-- SCRIPTS --><script src="css/pocketbase.js"></script><script src="css/cloudinary.js"></script><script src="css/shared.js"></script><script>
+/* ══════════════════════════════════
+ STATE
+══════════════════════════════════ */
+var ALL_LISTINGS = [];
+var PHOTO_URLS = []; // up to 5 photo URLs per new listing
+var SELECTED_ROLE = 'Landlord';
+
+/* ══════════════════════════════════
+ TOAST
+══════════════════════════════════ */
+function toast(msg, type) {
+ var t = document.getElementById('cfToast');
+ t.textContent = msg;
+ t.className = 'cf-toast show' + (type ? ' ' + type : '');
+ clearTimeout(t._t);
+ t._t = setTimeout(function() { t.className = 'cf-toast'; }, 3200);
+}
+
+/* ══════════════════════════════════
+ CURRENCY FORMATTING
+══════════════════════════════════ */
+function fmtPrice(usd) {
+ if (!usd || usd === 0) return 'Contact for Price';
+ return CF.fmt(usd) + '<span>/mo</span>';
+}
+
+/* ══════════════════════════════════
+ LOAD LISTINGS FROM SUPABASE
+══════════════════════════════════ */
+function loadListings(filters) {
+ // Show sample listings IMMEDIATELY
+ ALL_LISTINGS = getSampleListings();
+ updateStats();
+ renderGrid(ALL_LISTINGS);
+
+ // Load real listings from PocketBase
+ DB.ready(async function() {
+ try {
+ var result = await DB.getBoardingHouses(filters || {}, 1);
+ var rows = result.items || [];
+ if (rows.length) {
+ // Real listings first, then samples as fallback
+ var realIds = rows.map(function(r) { return r.id; });
+ var samples = getSampleListings().filter(function(s) {
+ return !realIds.includes(s.id);
+ });
+ ALL_LISTINGS = rows.concat(samples);
+ }
+ updateStats();
+ renderGrid(ALL_LISTINGS);
+ } catch(e) {
+ console.log('BH load error:', e.message);
+ // Samples already showing
+ }
+ });
+}
+
+/* ══════════════════════════════════
+ SAMPLE LISTINGS (always visible)
+══════════════════════════════════ */
+function getSampleListings() {
+ return [
+ {
+ id: 'sample-1',
+ title: 'Cozy Single Room near UNICOHS',
+ landlord_name: 'Mikey', landlord_phone: '+260771234567',
+ room_type: 'Single', gender: 'Female', price_per_month: 74,
+ location: 'Barlastone Park, Lusaka', landmark: 'UNICOHS Hospital',
+ description: 'Well secured single room. Females only. Peaceful neighbourhood, close to UNICOHS Hospital.',
+ amenities: ['Water','WiFi','Generator','Stove','Fridge','Security','Paved Area'],
+ images: ['https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600', 'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=600'],
+ availability: 'Available Now', role: 'Landlord',
+ created: new Date().toISOString(), _sample: true
+ },
+ {
+ id: 'sample-2',
+ title: 'Affordable Double Room &mdash; Eden Area',
+ landlord_name: 'Property 24 Agency', landlord_phone: '+260779876543',
+ room_type: 'Double', gender: 'Mixed', price_per_month: 110,
+ location: 'Great East Road, Lusaka', landmark: 'Eden University',
+ description: 'Spacious double room in a clean compound. Very close to Eden University campus. Running water and electricity always available.',
+ amenities: ['Water','Security','Stove','Laundry'],
+ images: ['', ''],
+ availability: 'Available Now', role: 'Agent',
+ created: new Date(Date.now() - 86400000).toISOString(), _sample: true
+ },
+ {
+ id: 'sample-3',
+ title: 'Bachelor Flat &mdash; Ndola',
+ landlord_name: 'Tendai M.', landlord_phone: '+263774001122',
+ room_type: 'Bachelor Flat', gender: 'Mixed', price_per_month: 150,
+ location: 'Broadway, Ndola', landmark: 'CBU University',
+ description: 'Self-contained bachelor flat. Full kitchen and bathroom. Suitable for a working student.',
+ amenities: ['Water','WiFi','Fridge','Stove','Parking'],
+ images: [''],
+ availability: 'Contact for Availability', role: 'Landlord',
+ created: new Date(Date.now() - 172800000).toISOString(), _sample: true
+ }
+ ];
+}
+
+/* ══════════════════════════════════
+ UPDATE STATS
+══════════════════════════════════ */
+function updateStats() {
+ document.getElementById('statTotal').textContent = ALL_LISTINGS.length;
+ var locs = new Set(ALL_LISTINGS.map(function(l) { return l.location; }));
+ document.getElementById('statLocations').textContent = locs.size;
+}
+
+/* ══════════════════════════════════
+ RENDER GRID
+══════════════════════════════════ */
+function renderGrid(listings) {
+ var grid = document.getElementById('bhGrid');
+ document.getElementById('countShowing').textContent = listings.length;
+
+ if (!listings.length) {
+ grid.innerHTML = '<div class="bh-empty" style="grid-column:1/-1"><div class="bh-empty-icon"></div><h3>No boarding houses found</h3><p>Try different filters, or be the first to list one!</p><button class="btn-add-bh" onclick="openAddModal()" style="margin:16px auto 0;display:inline-flex">&#43; Add Listing</button></div>';
+ return;
+ }
+
+ grid.innerHTML = listings.map(function(bh) {
+ var imgs = bh.images || (bh.image_url ? [bh.image_url] : []);
+ // Handle PocketBase file fields vs Cloudinary URLs
+ var getImgUrl = function(record, img) {
+ if (!img) return '';
+ if (img.startsWith('http')) return img; // Cloudinary or external
+ if (window._pb && record.id && !record._sample) return _pb.files.getUrl(record, img, {thumb:'600x400'});
+ return img;
+ };
+ var firstImg = imgs.length && imgs[0] ? getImgUrl(bh, imgs[0]) : '';
+ var imgHtml = firstImg ?
+ '<img src="' + firstImg + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />' :
+ '<div class="no-img"></div>';
+ var imgCount = imgs.filter(function(u) { return !!u; }).length;
+ var amenities = parseAmenities(bh.amenities);
+ var genderClass = bh.gender === 'Female' ? 'female' : bh.gender === 'Male' ? 'male' : 'mixed';
+ var roleLabel = bh.role || 'Landlord';
+ return '<div class="bh-card" data-bhid="' + bh.id + '" onclick="openViewModal(this.dataset.bhid)">' +
+ '<div class="bh-card-imgs">' + imgHtml +
+ '<div class="bh-card-badge' + (roleLabel === 'Agent' ? ' agent' : '') + '">' + roleLabel + '</div>' +
+ (imgCount > 1 ? '<div class="bh-card-img-count"> ' + imgCount + '</div>' : '') +
+ '</div>' +
+ '<div class="bh-card-body">' +
+ '<div class="bh-card-title">' + (bh.title || bh.location || 'Boarding House') + '</div>' +
+ '<div class="bh-card-loc"> ' + (bh.location || '') + '</div>' +
+ '<div class="bh-card-price" data-usd-price="' + (bh.price_per_month || 0) + '">' + fmtPrice(bh.price_per_month) + '</div>' +
+ '<div class="bh-card-tags">' +
+ '<span class="bh-tag ' + genderClass + '">' + (bh.gender || 'Mixed') + '</span>' +
+ '<span class="bh-tag">' + (bh.room_type || 'Room') + '</span>' +
+ (amenities[0] ? '<span class="bh-tag">' + amenities[0] + '</span>' : '') +
+ (amenities[1] ? '<span class="bh-tag">' + amenities[1] + '</span>' : '') +
+ '</div>' +
+ '<div class="bh-card-btns">' +
+ '<button class="bh-btn-wa" data-phone="' + (bh.landlord_phone||'')+'" data-title="' + (bh.title||'')+'" onclick="event.stopPropagation();waContact(this.dataset.phone,this.dataset.title)"> WhatsApp</button>' +
+ '<button class="bh-btn-call" data-phone="' + (bh.landlord_phone||'')+'" onclick="event.stopPropagation();callContact(this.dataset.phone)"></button>' +
+ '<button class="bh-btn-fav" data-id="' + bh.id + '" data-name="' + (bh.title||bh.location||'Boarding House').replace(/"/g,'')+'" data-type="boarding house" onclick="event.stopPropagation();addFavourite(this.dataset.id,this.dataset.name,this.dataset.type)">&#9825;</button>' +
+ '</div></div></div>';
+ }).join('');
+
+ // Update prices based on current currency
+ CF.updateAllPrices && CF.updateAllPrices();
+}
+
+/* ══════════════════════════════════
+ PARSE AMENITIES (handles array or comma string)
+══════════════════════════════════ */
+function parseAmenities(a) {
+ if (!a) return [];
+ if (Array.isArray(a)) return a;
+ if (typeof a === 'string') return a.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+ return [];
+}
+
+/* ══════════════════════════════════
+ FILTERS
+══════════════════════════════════ */
+function getRadioVal(name) {
+ var el = document.querySelector('input[name="'+name+'"]:checked');
+ return el ? el.value : '';
+}
+
+function applyFilters() {
+ var search = (document.getElementById('filterSearch')||{}).value || '';
+ var gender = getRadioVal('gen');
+ var room = getRadioVal('room');
+ var amenity = getRadioVal('amen');
+ var role = getRadioVal('role');
+ var minPrice = parseFloat((document.getElementById('filterMinPrice')||{}).value) || 0;
+ var maxPrice = parseFloat((document.getElementById('filterMaxPrice')||{}).value) || 0;
+
+ var activeCount = [gender,room,amenity,role].filter(Boolean).length + (search?1:0) + (minPrice||maxPrice?1:0);
+ var fc = document.getElementById('filCount');
+ if (fc) { fc.textContent = activeCount; fc.style.display = activeCount ? 'inline-flex' : 'none'; }
+
+ // Build PB filter and re-query for server-side filtering
+ var filters = {};
+ if (search) filters.search = search;
+ if (gender) filters.gender = gender;
+ if (room) filters.roomType = room;
+ if (maxPrice) filters.maxPrice = maxPrice;
+ if (minPrice) filters.minPrice = minPrice;
+
+ // Show loading state
+ var grid = document.getElementById('bhGrid');
+ if (grid) grid.style.opacity = '0.6';
+
+ // Re-query PB with server-side filters
+ if (window._pb) {
+ DB.getBoardingHouses(filters, 1).then(function(result) {
+ var rows = result.items || [];
+ // Apply remaining client-side filters (amenity, role, search detail)
+ var filtered = rows.filter(function(b) {
+ if (role && b.role !== role) return false;
+ if (amenity) {
+ var ams = parseAmenities(b.amenities);
+ if (!ams.some(function(a) { return a.toLowerCase().indexOf(amenity.toLowerCase()) !== -1; })) return false;
+ }
+ if (search) {
+ var hay = ((b.title||'')+(b.location||'')+(b.landmark||'')+(b.description||'')).toLowerCase();
+ if (hay.indexOf(search.toLowerCase()) === -1) return false;
+ }
+ return true;
+ });
+ // If no PB results, fall back to filtered samples
+ if (!filtered.length) {
+ filtered = ALL_LISTINGS.filter(function(b) {
+ if (role && b.role !== role) return false;
+ if (gender && b.gender !== gender) return false;
+ if (room && b.room_type !== room) return false;
+ return true;
+ });
+ }
+ if (grid) grid.style.opacity = '1';
+ renderGrid(filtered);
+ }).catch(function() {
+ // Fall back to local filter
+ if (grid) grid.style.opacity = '1';
+ var filtered = ALL_LISTINGS.filter(function(b) {
+ if (gender && b.gender !== gender) return false;
+ if (room && b.room_type !== room) return false;
+ if (role && b.role !== role) return false;
+ return true;
+ });
+ renderGrid(filtered);
+ });
+ } else {
+ // Offline - local filter only
+ var filtered = ALL_LISTINGS.filter(function(b) {
+ if (gender && b.gender !== gender) return false;
+ if (room && b.room_type !== room) return false;
+ if (role && b.role !== role) return false;
+ return true;
+ });
+ if (grid) grid.style.opacity = '1';
+ renderGrid(filtered);
+ }
+}
+
+function clearFilters() {
+ var fs = document.getElementById('filterSearch');
+ if (fs) fs.value = '';
+ var fmin = document.getElementById('filterMinPrice');
+ if (fmin) fmin.value = '';
+ var fmax = document.getElementById('filterMaxPrice');
+ if (fmax) fmax.value = '';
+ // Reset all radio groups
+ ['gen','room','amen','role'].forEach(function(name) {
+ var first = document.querySelector('input[name="'+name+'"]');
+ if (first) first.checked = true;
+ });
+ var fc = document.getElementById('filCount');
+ if (fc) fc.style.display = 'none';
+ renderGrid(ALL_LISTINGS);
+}
+
+/* ── MOBILE DRAWER ── */
+function openFilterDrawer() {
+ document.getElementById('filDrawer').classList.add('open');
+ document.getElementById('filOverlay').classList.add('open');
+ document.body.style.overflow = 'hidden';
+ // Clone sidebar content into drawer
+ var sidebar = document.querySelector('.bh-sidebar');
+ var drawerSections = document.getElementById('drawerSections');
+ if (sidebar && drawerSections) {
+ drawerSections.innerHTML = sidebar.innerHTML;
+ // Wire up cloned inputs to applyFilters
+ drawerSections.querySelectorAll('input').forEach(function(inp) {
+ inp.addEventListener('change', applyFilters);
+ inp.addEventListener('input', applyFilters);
+ });
+ }
+}
+function closeFilterDrawer() {
+ document.getElementById('filDrawer').classList.remove('open');
+ document.getElementById('filOverlay').classList.remove('open');
+ document.body.style.overflow = '';
+}
+
+/* ══════════════════════════════════
+ VIEW DETAIL MODAL
+══════════════════════════════════ */
+var _curGallery = { imgs: [], idx: 0 };
+
+function openViewModal(id) {
+ var bh = ALL_LISTINGS.find(function(b) { return b.id === id; });
+ if (!bh) return;
+
+ var imgs = bh.images || (bh.image_url ? [bh.image_url] : []);
+ imgs = imgs.filter(function(u) { return !!u; });
+ _curGallery.imgs = imgs;
+ _curGallery.idx = 0;
+
+ var amenities = parseAmenities(bh.amenities);
+ var genderClass = bh.gender === 'Female' ? 'female' : bh.gender === 'Male' ? 'male' : 'mixed';
+ var roleLabel = bh.role || 'Landlord';
+ var initials = (bh.landlord_name || 'L').split(' ').map(function(n) { return n[0]; }).join('').slice(0,2).toUpperCase();
+
+ var galleryHtml = '';
+ if (imgs.length) {
+ galleryHtml = '<div class="bh-gallery" id="galleryWrap">' +
+ imgs.map(function(u, i) {
+ return '<img src="' + u + '" class="' + (i === 0 ? 'active' : '') + '" loading="lazy"/>';
+ }).join('') +
+ (imgs.length > 1 ?
+ '<button class="gallery-arrow prev" onclick="galPrev()">&#8249;</button>' +
+ '<button class="gallery-arrow next" onclick="galNext()">&#8250;</button>' +
+ '<div class="gallery-dots">' + imgs.map(function(_, i) {
+ return '<button class="gallery-dot' + (i === 0 ? ' active' : '') + '" onclick="galGoto(' + i + ')"></button>';
+ }).join('') + '</div>' : '') +
+ '</div>';
+ } else {
+ galleryHtml = '<div class="bh-gallery"><div class="no-img-lg"></div></div>';
+ }
+
+ document.getElementById('viewModalInner').innerHTML =
+ galleryHtml +
+ '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0">' +
+ '<div></div>' +
+ '<button onclick="closeViewModal()" style="background:rgba(0,0,0,0.08);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px;color:#333;display:flex;align-items:center;justify-content:center;">&#10005;</button>' +
+ '</div>' +
+ '<div class="bh-modal-body">' +
+ '<div class="bh-modal-title">' + (bh.title || bh.location || 'Boarding House') + '</div>' +
+ '<div class="bh-modal-loc"> ' + (bh.location || '') + (bh.landmark ? ' &mdash; near ' + bh.landmark : '') + '</div>' +
+ '<div class="bh-modal-price" data-usd-price="' + (bh.price_per_month || 0) + '">' + fmtPrice(bh.price_per_month) + '</div>' +
+ '<div class="bh-modal-grid">' +
+ '<div class="bh-mmeta"><div class="bh-mmeta-lbl">Room Type</div><div class="bh-mmeta-val">' + (bh.room_type || '—') + '</div></div>' +
+ '<div class="bh-mmeta"><div class="bh-mmeta-lbl">Gender</div><div class="bh-mmeta-val"><span class="bh-tag ' + genderClass + '" style="font-size:12px">' + (bh.gender || 'Mixed') + '</span></div></div>' +
+ '<div class="bh-mmeta"><div class="bh-mmeta-lbl">Availability</div><div class="bh-mmeta-val" style="color:#16a34a">' + (bh.availability || 'Contact') + '</div></div>' +
+ '<div class="bh-mmeta"><div class="bh-mmeta-lbl">Listed By</div><div class="bh-mmeta-val">' + roleLabel + '</div></div>' +
+ '</div>' +
+ (bh.description ? '<div class="bh-modal-desc-lbl">About this Place</div><div class="bh-modal-desc">' + bh.description + '</div>' : '') +
+ (amenities.length ? '<div class="bh-modal-desc-lbl">Amenities</div><div class="bh-amenities">' + amenities.map(function(a) { return '<span class="bh-amenity">&#10003; ' + a + '</span>'; }).join('') + '</div>' : '') +
+ '<div class="bh-modal-desc-lbl" style="margin-bottom:8px">Contact</div>' +
+ '<div class="bh-contact-row">' +
+ '<button class="bh-btn-wa" data-phone="' + (bh.landlord_phone||'') + '" data-title="' + (bh.title||'room').replace(/"/g,'') + '" onclick="event.stopPropagation();waContact(this.dataset.phone,this.dataset.title)"> WhatsApp</button>' +
+ '<button class="bh-btn-call" data-phone="' + (bh.landlord_phone||'') + '" onclick="event.stopPropagation();callContact(this.dataset.phone)"> Call</button>' +
+ '<button class="bh-btn-chat" data-name="' + (bh.landlord_name||'Landlord').replace(/"/g,'') + '" data-title="' + (bh.title||'Boarding House').replace(/"/g,'') + '" onclick="event.stopPropagation();openChat(this.dataset.name,this.dataset.title)"> Chat</button>' +
+ '</div>' +
+ '<div class="bh-modal-landlord">' +
+ '<div class="bh-landlord-avatar">' + initials + '</div>' +
+ '<div><div class="bh-landlord-name">' + (bh.landlord_name || 'Landlord') + '</div><div class="bh-landlord-role">' + roleLabel + '</div></div>' +
+ '</div>' +
+ '</div>';
+
+ document.getElementById('viewModal').classList.add('open');
+ document.body.style.overflow = 'hidden';
+}
+
+function closeViewModal() {
+ document.getElementById('viewModal').classList.remove('open');
+ document.body.style.overflow = '';
+}
+
+/* Gallery navigation */
+function galPrev() {
+ _curGallery.idx = (_curGallery.idx - 1 + _curGallery.imgs.length) % _curGallery.imgs.length;
+ updateGallery();
+}
+function galNext() {
+ _curGallery.idx = (_curGallery.idx + 1) % _curGallery.imgs.length;
+ updateGallery();
+}
+function galGoto(i) {
+ _curGallery.idx = i;
+ updateGallery();
+}
+function updateGallery() {
+ var wrap = document.getElementById('galleryWrap');
+ if (!wrap) return;
+ wrap.querySelectorAll('img').forEach(function(img, i) {
+ img.classList.toggle('active', i === _curGallery.idx);
+ });
+ wrap.querySelectorAll('.gallery-dot').forEach(function(d, i) {
+ d.classList.toggle('active', i === _curGallery.idx);
+ });
+}
+
+/* ══════════════════════════════════
+ ADD LISTING MODAL
+══════════════════════════════════ */
+function openAddModal() {
+ PHOTO_URLS = [null, null, null, null, null];
+ buildPhotoGrid();
+ document.getElementById('addModal').classList.add('open');
+ document.body.style.overflow = 'hidden';
+}
+function closeAddModal() {
+ document.getElementById('addModal').classList.remove('open');
+ document.body.style.overflow = '';
+}
+
+function selectRole(el) {
+ document.querySelectorAll('.role-btn').forEach(function(b) { b.classList.remove('selected'); });
+ el.classList.add('selected');
+ SELECTED_ROLE = el.dataset.role;
+}
+
+function toggleAmenity(el) {
+ setTimeout(function() { el.classList.toggle('checked', el.querySelector('input').checked); }, 10);
+}
+
+/* ── PHOTO GRID BUILDER ── */
+function buildPhotoGrid() {
+ var grid = document.getElementById('photoGrid');
+ grid.innerHTML = '';
+ for (var i = 0; i < 5; i++) {
+ (function(idx) {
+ var slot = document.createElement('div');
+ slot.className = 'photo-slot';
+ slot.id = 'photoSlot_' + idx;
+ slot.innerHTML = '<div class="photo-add">&#43;</div><input type="file" accept="image/*" onchange="handlePhotoUpload(this,' + idx + ')"/>';
+ grid.appendChild(slot);
+ })(i);
+ }
+}
+
+async function handlePhotoUpload(input, idx) {
+ if (!input.files[0]) return;
+ var slot = document.getElementById('photoSlot_' + idx);
+ var prog = document.createElement('div');
+ prog.className = 'photo-uploading';
+ prog.textContent = '0%';
+ slot.appendChild(prog);
+
+ try {
+ var url = await CF_IMG.upload(input.files[0], function(p) { prog.textContent = p + '%'; });
+ PHOTO_URLS[idx] = url;
+ slot.innerHTML = '<img src="' + url + '"/>' +
+ '<button class="photo-rm" onclick="removePhoto(' + idx + ')">&#10005;</button>' +
+ '<input type="file" accept="image/*" onchange="handlePhotoUpload(this,' + idx + ')" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2"/>';
+ toast('Photo uploaded!', 'success');
+ } catch(e) {
+ slot.innerHTML = '<div class="photo-add">&#10005;</div><input type="file" accept="image/*" onchange="handlePhotoUpload(this,' + idx + ')"/>';
+ toast('Upload failed. Try again.', 'error');
+ }
+}
+
+function removePhoto(idx) {
+ PHOTO_URLS[idx] = null;
+ var slot = document.getElementById('photoSlot_' + idx);
+ slot.innerHTML = '<div class="photo-add">&#43;</div><input type="file" accept="image/*" onchange="handlePhotoUpload(this,' + idx + ')"/>';
+}
+
+/* ── SUBMIT LISTING ── */
+async function submitListing() {
+ var name = document.getElementById('addName').value.trim();
+ var phone = document.getElementById('addPhone').value.trim();
+ var title = document.getElementById('addTitle').value.trim();
+ var roomType = document.getElementById('addRoomType').value;
+ var gender = document.getElementById('addGender').value;
+ var price = parseFloat(document.getElementById('addPrice').value) || 0;
+ var avail = document.getElementById('addAvail').value;
+ var location = document.getElementById('addLocation').value.trim();
+ var landmark = document.getElementById('addLandmark').value.trim();
+ var desc = document.getElementById('addDesc').value.trim();
+ var amenities = Array.from(document.querySelectorAll('#amenityChecks input:checked')).map(function(c) { return c.value; });
+ var photos = PHOTO_URLS.filter(function(u) { return !!u; });
+
+ if (!name || !phone || !title || !roomType || !gender || !location || !landmark) {
+ toast('Please fill in all required fields (*)', 'error'); return;
+ }
+
+ var btn = document.getElementById('submitBtn');
+ btn.disabled = true;
+ btn.innerHTML = '<span style="opacity:.7">Submitting...</span>';
+
+ try {
+ var payload = {
+ landlord_name: name, landlord_phone: phone, title: title,
+ room_type: roomType, gender: gender, price_per_month: price,
+ availability: avail, location: location, landmark: landmark,
+ description: desc, amenities: amenities, images: photos,
+ image_url: photos[0] || '', role: SELECTED_ROLE,
+ status: 'active', created: new Date().toISOString()
+ };
+
+ var res = await window._pb.collection('boarding_houses').create(payload);
+ if (res.error) throw res.error;
+
+ // Add to local list and re-render
+ var newItem = Object.assign({ id: res.id }, payload);
+ ALL_LISTINGS.unshift(newItem);
+ updateStats();
+ applyFilters();
+ closeAddModal();
+ toast('Listing is live! Everyone can see it now.', 'success');
+
+ // Reset form
+ ['addName','addPhone','addTitle','addPrice','addLocation','addLandmark','addDesc'].forEach(function(id) {
+ document.getElementById(id).value = '';
+ });
+ document.getElementById('addRoomType').value = '';
+ document.getElementById('addGender').value = '';
+ document.querySelectorAll('#amenityChecks input').forEach(function(c) { c.checked = false; });
+ document.querySelectorAll('.amenity-check').forEach(function(c) { c.classList.remove('checked'); });
+ PHOTO_URLS = [null,null,null,null,null];
+ buildPhotoGrid();
+
+ } catch(e) {
+ toast('Error: ' + (e.message || 'Could not submit. Try again.'), 'error');
+ } finally {
+ btn.disabled = false;
+ btn.innerHTML = '&#10003; Submit Listing &mdash; Goes Live Immediately';
+ }
+}
+
+/* ══════════════════════════════════
+ CONTACT ACTIONS
+══════════════════════════════════ */
+function waContact(phone, title) {
+ if (!phone) { toast('No WhatsApp number available', 'error'); return; }
+ var clean = phone.replace(/\D/g, '');
+ var msg = encodeURIComponent('Hi, I saw your boarding house listing "' + title + '" on CampusFlow. Is it still available?');
+ window.open('https://wa.me/' + clean + '?text=' + msg, '_blank');
+}
+function callContact(phone) {
+ if (!phone) { toast('No phone number available', 'error'); return; }
+ window.location.href = 'tel:' + phone;
+}
+function openChat(name, topic) {
+ window.location.href = 'chat.html?with=' + encodeURIComponent(name) + '&topic=' + encodeURIComponent('Inquiry about: ' + topic);
+}
+
+/* ══════════════════════════════════
+ CURRENCY REFRESH ON CHANGE
+══════════════════════════════════ */
+CF.onCurrencyChange = function() {
+ // Re-render prices on all cards
+ document.querySelectorAll('[data-usd-price]').forEach(function(el) {
+ var usd = parseFloat(el.getAttribute('data-usd-price'));
+ if (!isNaN(usd)) el.innerHTML = fmtPrice(usd);
+ });
+};
+
+/* ══════════════════════════════════
+ REAL-TIME SUBSCRIPTION
+ New listings appear for everyone instantly
+══════════════════════════════════ */
+function subscribeRealtime() {
+ DB.ready(function() {
+ try {
+ window._pb.collection('boarding_houses').subscribe('*', function(e) {
+ if (e.action !== 'create') return;
+ var row = e.record;
+ if (!row || ALL_LISTINGS.find(function(b) { return b.id === row.id; })) return;
+ ALL_LISTINGS.unshift(row);
+ updateStats();
+ applyFilters();
+ toast('New listing just added: ' + (row.title || row.location || 'Boarding House'), 'success');
+ })
+ ;
+ } catch(e) { /* silent */ }
+ });
+}
+
+/* ══════════════════════════════════
+ INIT
+══════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DB !== 'undefined') DB.initPrivacyBanner();
+ CF.initAnnounce && CF.initAnnounce();
+ CF.fetchRate && CF.fetchRate();
+
+ // Nav hamburger
+ var hb = document.getElementById('hamburger');
+ var mm = document.getElementById('mobileMenu');
+ var mc = document.getElementById('mobileClose');
+ if (hb) hb.onclick = function() { mm.classList.toggle('open'); };
+ if (mc) mc.onclick = function() { mm.classList.remove('open'); };
+
+ // Currency buttons
+ document.querySelectorAll('.cur-btn').forEach(function(b) {
+ b.addEventListener('click', function() { CF.setCurrency(b.dataset.cur); });
+ b.classList.toggle('active', b.dataset.cur === CF.currency);
+ });
+
+ // Load data
+ loadListings();
+ subscribeRealtime();
+});
+</script><script src="/campusflow-widget.js" defer></script></body></html>

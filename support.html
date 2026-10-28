@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow &mdash; Support</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+.support-layout{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+.chat-box{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow2)}
+.chat-box-header{background:var(--sky);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.support-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;font-family:var(--font);border:1.5px solid rgba(255,255,255,0.3);flex-shrink:0}
+.support-messages{height:320px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.msg{max-width:80%;display:flex;flex-direction:column;gap:3px}
+.msg.mine{align-self:flex-end;align-items:flex-end}
+.msg.theirs{align-self:flex-start;align-items:flex-start}
+.msg-bubble{padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.55;font-family:var(--font)}
+.msg.mine .msg-bubble{background:var(--sky);color:#fff;border-radius:16px 16px 4px 16px}
+.msg.theirs .msg-bubble{background:var(--white);color:var(--ink);border:1px solid var(--border);border-radius:16px 16px 16px 4px}
+.msg-time{font-size:10px;color:var(--ink3);padding:0 4px;font-family:var(--font)}
+.chat-input-row{padding:10px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--white)}
+.chat-input-row input{flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:20px;font-size:13px;font-family:var(--font);outline:none}
+.chat-input-row input:focus{border-color:var(--sky)}
+.send-btn{background:var(--sky);color:#fff;border:none;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0}
+.quick-topics{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.qtopic{padding:6px 12px;border:1.5px solid var(--sky);border-radius:20px;font-size:12px;font-weight:600;color:var(--sky);cursor:pointer;font-family:var(--font);background:var(--white);transition:all .12s}
+.qtopic:hover{background:var(--sky);color:#fff}
+.faq-item{border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.faq-q{padding:12px 14px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;background:var(--white);font-family:var(--font);transition:background .12s}
+.faq-q:hover{background:var(--skylt)}
+.faq-a{display:none;padding:10px 14px;font-size:13px;color:var(--ink2);line-height:1.6;border-top:1px solid var(--border);background:var(--bg);font-family:var(--font)}
+.faq-a.open{display:block}
+@media(max-width:900px){.support-layout{grid-template-columns:1fr}}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" href="#">Join our WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Eden University &mdash; Great East &amp; Barlastone campuses</div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Loans &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a>
+ <a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a>
+ <a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a>
+ <a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a>
+ <a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan &rsaquo;</strong><span>Fill in the application form</span></a>
+ </div>
+ </div>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Transport &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a>
+ <a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a>
+ <a class="dropdown-item" href="transport.html"><strong>Book a Seat &rsaquo;</strong><span>Browse all buses and routes</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="accounts.html">Account</a>
+  <a class="nav-link" href="reviews.html">Reviews</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="reviews.html">Reviews</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="list.html">List Service</a>
+ <a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+<div class="page-header">
+ <div class="page-header-inner">
+ <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Support</div>
+ <h1>Customer Support</h1>
+ <p>Chat with our team, report problems, share feedback, or suggest improvements. We respond within 2 hours.</p>
+ </div>
+</div>
+
+<div class="page-wrap">
+ <div class="support-layout">
+ <!-- LEFT: CHAT -->
+ <div>
+ <p class="sec-label" style="margin-bottom:8px">Live Support Chat</p>
+ <p style="font-size:13px;color:var(--ink2);margin-bottom:12px">Quick topics:</p>
+ <div class="quick-topics">
+ <button class="qtopic" onclick="injectTopic('I have a problem with my booking')">Booking issue</button>
+ <button class="qtopic" onclick="injectTopic('I want to report a provider')">Report a provider</button>
+ <button class="qtopic" onclick="injectTopic('I want to report a client')">Report a client</button>
+ <button class="qtopic" onclick="injectTopic('I have a payment issue')">Payment issue</button>
+ <button class="qtopic" onclick="injectTopic('I have a suggestion to improve CampusFlow')">Suggestion</button>
+ <button class="qtopic" onclick="injectTopic('I need help with my account')">Account help</button>
+ <button class="qtopic" onclick="injectTopic('I want to become a provider')">Become a provider</button>
+ <button class="qtopic" onclick="injectTopic('I found a bug on the site')">Report a bug</button>
+ </div>
+ <div class="chat-box">
+ <div class="chat-box-header">
+ <div class="support-avatar">CF</div>
+ <div>
+ <div style="font-weight:700;font-size:14px">CampusFlow Support</div>
+ <div style="font-size:11px;opacity:.85;display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;background:#4ade80;border-radius:50%;display:inline-block"></span> Usually replies within 2 hours</div>
+ </div>
+ <div style="margin-left:auto;font-size:11px;opacity:.75">
+ <div>+263 776 528 585</div>
+ <div>+260 773 207 954</div>
+ </div>
+ </div>
+ <div class="support-messages" id="supportMessages"></div>
+ <div class="chat-input-row">
+ <input type="text" id="supportInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendSupport()"/>
+ <button class="send-btn" onclick="sendSupport()">&#10148;</button>
+ </div>
+ </div>
+ <p style="font-size:12px;color:var(--ink3);margin-top:8px">All support conversations are logged. For urgent issues call: <a href="tel:+263776528585" style="color:var(--sky);font-weight:700">+263 776 528 585</a> or <a href="tel:+260773207954" style="color:var(--sky);font-weight:700">+260 773 207 954</a></p>
+ </div>
+
+ <!-- RIGHT: FAQ + CONTACT -->
+ <div>
+ <p class="sec-label" style="margin-bottom:8px">Frequently Asked Questions</p>
+ <div id="faqList"></div>
+
+ <div style="background:var(--skydark);border-radius:var(--r);padding:20px;color:#fff;margin-top:16px">
+ <div style="font-size:15px;font-weight:700;margin-bottom:8px">Direct Contact</div>
+ <div style="font-size:13px;opacity:.85;margin-bottom:14px;line-height:1.7">
+ <strong>Thanno Rollins &mdash; Founder</strong><br/>
+ If your issue is urgent or unresolved, contact directly:
+ </div>
+ <div style="display:flex;flex-direction:column;gap:8px">
+ <a href="tel:+263776528585" class="btn btn-primary">Call: +263 776 528 585</a>
+ <a href="tel:+260773207954" class="btn btn-secondary" style="color:var(--sky)">Call: +260 773 207 954</a>
+ <a href="/cdn-cgi/l/email-protection#dbb8b4aea9babcbeb6baa1b2b5a2bab5be9bbcb6bab2b7f5b8b4b6" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,0.3)">Email: <span class="__cf_email__" data-cfemail="8be8e4fef9eaeceee6eaf1e2e5f2eae5eecbece6eae2e7a5e8e4e6">[email&#160;protected]</span></a>
+ <a class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" class="wa-btn btn-full" target="_blank">WhatsApp Community</a>
+ </div>
+ </div>
+
+ <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px;margin-top:14px;box-shadow:var(--shadow)">
+ <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:10px">Submit Feedback or Bug Report</div>
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Category</label>
+ <select id="fbCat"><option>Bug Report</option><option>Feature Request</option><option>Provider Complaint</option><option>Client Complaint</option><option>General Feedback</option><option>Improvement Suggestion</option></select>
+ </div>
+ <div class="fg"><label>Your name (optional)</label><input type="text" id="fbName" placeholder="Anonymous is fine"/></div>
+ <div class="fg"><label>Description</label><textarea id="fbDesc" placeholder="Describe the issue, idea or feedback in detail..."></textarea></div>
+ </div>
+ <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="submitFeedback()">Submit Report</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Support team available daily.</p></div>
+ <div class="foot-col"><h4>Help</h4><a href="support.html">Support Chat</a><a href="chat.html">Live Chat</a><a href="ratings.html">Ratings</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="accounts.html">Account</a></div>
+ <div class="foot-col"><h4>Direct Contact</h4><a href="tel:+263776528585">+263 776 528 585</a><a href="tel:+260773207954">+260 773 207 954</a><a href="/cdn-cgi/l/email-protection#3a59554f485b5d5f575b405354435b545f7a5d575b535614595557"><span class="__cf_email__" data-cfemail="f5969a808794929098948f9c9b8c949b90b59298949c99db969a98">[email&#160;protected]</span></a></div>
+ </div>
+ <div class="foot-bottom"><span>&copy; 2026 CampusFlow</span><a href="privacy.html" style="color:rgba(255,255,255,0.5)">Privacy Policy</a></div>
+ </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+const SUPPORT_LOG = 'cf_support_log';
+const FEEDBACK_LOG = 'cf_feedback_log';
+const session = JSON.parse(localStorage.getItem('cf_session') || 'null');
+
+const FAQS = [
+ {q:'How do I book a service?', a:'Go to the Services page, click any service card to start the booking flow. You will be guided through 5 steps: service selection, campus, provider choice, your details, and payment.'},
+ {q:'How do I become a provider?', a:'Go to List Service, fill in your profile with your services, rates and availability. Your listing goes live within 24 hours after review.'},
+ {q:'What payment methods are accepted?', a:'Cash USD, Zambian Kwacha, South African Rands, Airtel Money, MTN MoMo, EcoCash (Zimbabwe) and bank transfer. You can also choose to pay after the service is delivered.'},
+ {q:'Can I negotiate the price?', a:'Yes! All prices shown are starting rates. You can negotiate directly with your provider in the Live Chat before and after booking.'},
+ {q:'What if I have a problem with a provider?', a:'First try to resolve it through the Live Chat. If unresolved, contact support here. For urgent issues, call Thanno directly on +263 776 528 585 or +260 773 207 954.'},
+ {q:'How does the rating system work?', a:'After each completed booking, you can rate your provider or client from 1 to 5 stars. If a rating of 1 or 2 stars is submitted, a pop-up asks for the reason and CampusFlow admin is notified immediately.'},
+ {q:'Is my data safe?', a:'All your account data and chat logs are stored securely. Conversations are logged to ensure accountability and protect both providers and clients.'},
+ {q:'Can I use CampusFlow in Zimbabwe or South Africa?', a:'Yes! CampusFlow is active across Zambia, Zimbabwe and South Africa, with Botswana and Mozambique coming soon.'},
+];
+
+function initSupport() {
+ // Welcome message
+ const msgs = document.getElementById('supportMessages');
+ const welcomeMsg = {sender:'Support', mine:false, text:`Hi${session?' '+session.name:''}! Welcome to CampusFlow Support. How can I help you today? You can click a quick topic above or type your question below.`, time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+ addMessageToUI(welcomeMsg, msgs);
+
+ // Render FAQs
+ document.getElementById('faqList').innerHTML = FAQS.map((f,i) => `
+ <div class="faq-item">
+ <div class="faq-q" onclick="toggleFaq(${i})">${f.q} <span>&#9660;</span></div>
+ <div class="faq-a" id="faq${i}">${f.a}</div>
+ </div>`).join('');
+}
+
+function toggleFaq(i) {
+ const el = document.getElementById('faq'+i);
+ el.classList.toggle('open');
+}
+
+function addMessageToUI(msg, container) {
+ const el = document.createElement('div');
+ el.className = 'msg ' + (msg.mine ? 'mine' : 'theirs');
+ el.innerHTML = `<div class="msg-bubble">${msg.text}</div><div class="msg-time">${msg.time}</div>`;
+ container.appendChild(el);
+ container.scrollTop = container.scrollHeight;
+}
+
+function injectTopic(text) {
+ document.getElementById('supportInput').value = text;
+ document.getElementById('supportInput').focus();
+}
+
+function sendSupport() {
+ const input = document.getElementById('supportInput');
+ const text = input.value.trim();
+ if (!text) return;
+ const msgs = document.getElementById('supportMessages');
+ const now = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ const userMsg = {sender: session?.name || 'Guest', mine:true, text, time:now};
+ addMessageToUI(userMsg, msgs);
+ // Log it
+ const log = JSON.parse(localStorage.getItem(SUPPORT_LOG) || '[]');
+ log.push({...userMsg, user: session?.email || 'guest', loggedAt: new Date().toISOString()});
+ localStorage.setItem(SUPPORT_LOG, JSON.stringify(log));
+ input.value = '';
+
+ // Save to PocketBase IMMEDIATELY so you see it on admin
+ var sesh = JSON.parse(localStorage.getItem('cf_session') || '{}');
+ if (window._pb) {
+ _pb.collection('support_messages').create({
+ user_name: sesh.first_name || sesh.email || 'Guest',
+ user_email: sesh.email || '',
+ category: 'support_chat',
+ message: text,
+ resolved: false
+ }).catch(function(e){ console.warn('Support save:', e); });
+ }
+
+ // Auto response
+ setTimeout(() => {
+ const responses = [
+ 'Thank you for reaching out! We have received your message and will get back to you within 2 hours.',
+ 'Got it! For urgent matters, please call Thanno directly on +263 776 528 585 or +260 773 207 954.',
+ 'We appreciate your feedback. Our team will review this and follow up with you shortly.',
+ 'Thanks for letting us know. If this is urgent, you can also reach us on WhatsApp through the community link.',
+ ];
+ const reply = {sender:'CampusFlow Support', mine:false, text:responses[Math.floor(Math.random()*responses.length)], time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+ addMessageToUI(reply, msgs);
+ const log2 = JSON.parse(localStorage.getItem(SUPPORT_LOG) || '[]');
+ log2.push({...reply, loggedAt: new Date().toISOString()});
+ localStorage.setItem(SUPPORT_LOG, JSON.stringify(log2));
+ }, 1200);
+}
+
+function submitFeedback() {
+ // Save feedback to PocketBase
+ var sesh = JSON.parse(localStorage.getItem('cf_session') || '{}');
+ var fbText = document.getElementById('feedbackText') ? document.getElementById('feedbackText').value.trim() : '';
+ if (fbText && window._pb) {
+ _pb.collection('support_messages').create({
+ user_name: sesh.first_name || sesh.email || 'Guest',
+ user_email: sesh.email || '',
+ category: 'feedback',
+ message: fbText,
+ resolved: false
+ }).catch(function(e){ console.warn(e); });
+ }
+ const cat = document.getElementById('fbCat').value;
+ const desc = document.getElementById('fbDesc').value;
+ if (!desc) { CF.toast('Please describe your feedback.', 'error'); return; }
+ const log = JSON.parse(localStorage.getItem('cf_feedback_log') || '[]');
+ log.unshift({ desc: desc, ts: new Date().toISOString() });
+ if (log.length > 20) log.length = 20;
+ localStorage.setItem('cf_feedback_log', JSON.stringify(log));
+ if (window.DB && DB.sendSupportMessage) {
+ DB.sendSupportMessage(desc, '', '');
+ }
+ CF.toast('Thank you for your feedback!', 'success');
+ document.getElementById('fbDesc').value = '';
+}
+</script>
+<script src="/campusflow-widget.js" defer></script>

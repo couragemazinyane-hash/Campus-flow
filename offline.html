@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>You're Offline — CampusFlow</title>
+<style>
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f4f8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+ .card{background:#fff;border-radius:20px;padding:40px 32px;max-width:380px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+ .icon{font-size:64px;margin-bottom:20px}
+ h1{font-size:22px;font-weight:800;color:#0c4a6e;margin-bottom:10px}
+ p{font-size:14px;color:#64748b;line-height:1.6;margin-bottom:24px}
+ .btn{display:inline-block;background:#0ea5e9;color:#fff;padding:14px 32px;border-radius:12px;font-weight:700;font-size:15px;border:none;cursor:pointer;text-decoration:none;width:100%}
+ .btn:active{transform:scale(.98)}
+ .status{margin-top:20px;font-size:12px;color:#94a3b8}
+ .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px;animation:pulse 1.5s infinite}
+ @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+ .cached{margin-top:24px;border-top:1px solid #f0f4f8;padding-top:20px}
+ .cached h3{font-size:13px;color:#64748b;margin-bottom:12px;font-weight:600}
+ .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .link{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 8px;font-size:12px;color:#0c4a6e;font-weight:600;text-decoration:none;text-align:center}
+ .link:active{background:#e0f2fe}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;max-width:100%;overflow-x:hidden}
+html{max-width:100%;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="icon"></div>
+ <h1>You're Offline</h1>
+ <p>No internet connection right now. Any bookings or listings you submit will be saved and sent automatically when you reconnect.</p>
+ <button class="btn" onclick="tryReconnect()">Try Again</button>
+ <div class="status"><span class="dot"></span>Waiting for connection...</div>
+
+ <div class="cached">
+ <h3>Cached pages you can still browse:</h3>
+ <div class="links">
+ <a class="link" href="/index.html"> Home</a>
+ <a class="link" href="/services.html"> Services</a>
+ <a class="link" href="/boardinghouse.html"> Housing</a>
+ <a class="link" href="/marketplace.html"> Market</a>
+ <a class="link" href="/providers.html"> Providers</a>
+ <a class="link" href="/accounts.html"> Account</a>
+ </div>
+ </div>
+</div>
+<script>
+function tryReconnect() {
+ window.location.reload();
+}
+/* Auto-redirect when back online */
+window.addEventListener('online', function() {
+ window.history.back();
+});
+/* Check status */
+setInterval(function() {
+ if (navigator.onLine) window.history.back();
+}, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#0c4a6e"/>
+<meta name="google-signin-client_id" content="285939429180-g9nb27lkuohhr1rggmph5cjsv0q91ebc.apps.googleusercontent.com"/>
+<script src="https://apis.google.com/js/platform.js" async defer></script>
+<title>CampusFlow &mdash; My Account</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-SVS0F358RK");</script>
+<style>
+.auth-wrap{max-width:520px;margin:0 auto;padding:24px 16px}
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:70vh;padding:20px 16px}
+.auth-card{background:#fff;border-radius:28px;box-shadow:0 8px 48px rgba(0,0,0,.12);overflow:hidden;width:100%;max-width:420px}
+.auth-header{padding:32px 28px 0;text-align:left}
+.auth-logo{font-size:13px;font-weight:800;color:#0ea5e9;letter-spacing:.5px;margin-bottom:16px}
+.auth-header h2{font-size:26px;font-weight:900;color:#0a0a0a;margin-bottom:4px;font-family:var(--font)}
+.auth-header p{font-size:14px;color:#888;font-family:var(--font)}
+.auth-header p a{color:#0a0a0a;font-weight:700;text-decoration:none}
+.auth-tabs{display:flex;gap:4px;background:#f4f4f5;border-radius:14px;padding:4px;margin:20px 28px 0}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;background:transparent;color:#888;border-radius:10px;transition:all .2s}
+.auth-tab.active{background:#fff;color:#0a0a0a;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.auth-body{padding:20px 28px 28px}
+.auth-form{display:none}
+.auth-form.active{display:block;animation:fadeUp .2s ease}
+/* Smooth inputs */
+.auth-body .fg label{font-size:12px;font-weight:600;color:#888;margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px}
+.auth-body input,.auth-body select,.auth-body textarea{
+ width:100%;padding:14px 16px;
+ border:1.5px solid #ebebeb;border-radius:14px;
+ font-size:15px;font-family:var(--font);
+ background:#fafafa;color:#0a0a0a;
+ transition:border-color .2s,background .2s;
+ outline:none;
+}
+.auth-body input:focus,.auth-body select:focus,.auth-body textarea:focus{
+ border-color:#0a0a0a;background:#fff;
+}
+.auth-body .btn-primary{
+ background:#0a0a0a;color:#fff;
+ border-radius:14px;padding:16px;
+ font-size:15px;font-weight:800;
+ border:none;width:100%;cursor:pointer;
+ transition:transform .15s,background .15s;
+ font-family:var(--font);
+ margin-top:4px;
+}
+.auth-body .btn-primary:hover{background:#222;transform:translateY(-1px)}
+.auth-body .btn-primary:active{transform:scale(.98)}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#ccc;font-size:13px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:#ebebeb}
+.type-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.type-btn{padding:14px 10px;border:2px solid #ebebeb;border-radius:16px;cursor:pointer;text-align:center;transition:all .2s;background:#fafafa;font-family:var(--font)}
+.type-btn:hover{border-color:#0a0a0a}
+.type-btn.sel{border-color:#0a0a0a;background:#fff;box-shadow:0 0 0 1px #0a0a0a}
+.type-icon{font-size:26px;margin-bottom:6px;display:block}
+.type-name{font-size:13px;font-weight:700;color:#0a0a0a;display:block}
+.type-desc{font-size:11px;color:#888;display:block;margin-top:2px}
+.err-msg{background:#fef2f2;border:1px solid rgba(220,38,38,0.2);border-radius:12px;padding:12px 14px;font-size:13px;color:#dc2626;margin-bottom:12px;display:none;font-family:var(--font)}
+.ok-msg{background:#f0fdf4;border:1px solid rgba(22,163,74,0.2);border-radius:12px;padding:12px 14px;font-size:13px;color:#16a34a;margin-bottom:12px;display:none;font-family:var(--font)}
+.prov-only{display:none}
+.auth-footer{font-size:12px;color:#aaa;text-align:center;margin-top:16px;line-height:1.6}
+.auth-footer a{color:#888;text-decoration:underline}
+.dash-wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+.dash-head{background:linear-gradient(135deg,var(--skydark),var(--sky));color:#fff;border-radius:var(--r);padding:22px;margin-bottom:18px}
+.dash-avatar{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;border:2px solid rgba(255,255,255,0.3);color:#fff;font-family:var(--font);flex-shrink:0}
+.dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.dash-stat{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;box-shadow:var(--shadow)}
+.dash-stat-num{font-size:22px;font-weight:800;color:var(--sky);display:block;font-family:var(--font)}
+.dash-stat-lbl{font-size:11px;color:var(--ink3);margin-top:2px;font-family:var(--font)}
+.dash-section{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.dash-section h3{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);font-family:var(--font)}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;font-family:var(--font)}
+.brow:last-child{border-bottom:none}
+.sbadge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--font)}
+.s-pending{background:rgba(14,165,233,0.1);color:var(--sky2)}
+.s-confirmed{background:rgba(22,163,74,0.1);color:#16a34a}
+.s-done{background:var(--skylt);color:var(--sky2)}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── BOOKING STATUS TRACKER ── */
+.bk-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.bk-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.bk-card-title{font-size:14px;font-weight:800;color:var(--ink)}
+.bk-card-ref{font-size:11px;color:var(--ink3);margin-top:2px}
+.bk-tracker{display:flex;align-items:center;gap:0;margin:10px 0}
+.bk-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.bk-step-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--ink3);z-index:1;transition:all .3s}
+.bk-step-dot.done{background:#16a34a;border-color:#16a34a;color:#fff}
+.bk-step-dot.active{background:var(--sky);border-color:var(--sky);color:#fff;box-shadow:0 0 0 4px rgba(14,165,233,.15)}
+.bk-step-label{font-size:10px;color:var(--ink3);margin-top:4px;font-weight:600;text-align:center}
+.bk-step-label.active{color:var(--sky);font-weight:800}
+.bk-step-label.done{color:#16a34a;font-weight:700}
+.bk-line{flex:1;height:2px;background:var(--border);margin-top:-14px;z-index:0}
+.bk-line.done{background:#16a34a}
+.bk-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.bk-provider-accept{background:#16a34a;color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.bk-mark-done{background:var(--sky);color:#fff;border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.bk-cancel{background:#fee2e2;color:#dc2626;border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+
+/* ── FAVOURITES ── */
+.fav-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fav-card{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.fav-icon{font-size:22px;flex-shrink:0}
+.fav-name{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-type{font-size:11px;color:var(--ink3)}
+.fav-rm{background:none;border:none;color:#dc2626;cursor:pointer;font-size:14px;margin-left:auto;flex-shrink:0}
+
+/* ── REFERRAL ── */
+.ref-box{background:linear-gradient(135deg,#0c4a6e,#0369a1);border-radius:10px;padding:16px;color:#fff;margin-bottom:14px}
+.ref-code{background:rgba(255,255,255,.15);border:1px dashed rgba(255,255,255,.4);border-radius:8px;padding:10px 14px;font-size:18px;font-weight:900;letter-spacing:3px;text-align:center;margin:10px 0;cursor:pointer;font-family:monospace}
+.ref-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ref-stat{background:rgba(255,255,255,.1);border-radius:8px;padding:10px;text-align:center}
+.ref-stat-n{font-size:20px;font-weight:900}
+.ref-stat-l{font-size:11px;opacity:.7}
+
+/* ── REVIEW PROMPT ── */
+.review-prompt{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #fbbf24;border-radius:10px;padding:14px;margin-bottom:10px}
+.review-prompt h4{font-size:14px;font-weight:800;color:#92400e;margin-bottom:4px}
+.review-prompt p{font-size:12px;color:#78350f;margin-bottom:10px}
+.star-row{display:flex;gap:6px;margin-bottom:10px}
+.star-btn{font-size:24px;cursor:pointer;opacity:.4;transition:opacity .15s;background:none;border:none;padding:0}
+.star-btn.active{opacity:1}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;max-width:100%;overflow-x:hidden}
+html{max-width:100%;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;Register today &mdash; clients and providers welcome</div>
+ <div class="announce-item"><a class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" target="_blank">Join WhatsApp Community</a></div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="nav-link" href="loans.html">Loans</a>
+ <a class="nav-link" href="transport.html">Transport</a>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown" id="campusDD">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link active" href="accounts.html">Account</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="ratings.html">Ratings</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?type=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link active" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="accounts.html?type=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+
+<div class="page-header">
+ <div class="page-header-inner">
+ <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Account</div>
+ <h1 id="pgTitle">My Account</h1>
+ <p id="pgSub">Sign in or register to manage your bookings and profile.</p>
+ </div>
+</div>
+
+<!-- AUTH -->
+<div id="authSec">
+ <div class="auth-wrap">
+ <div class="auth-card">
+ <div class="auth-header">
+ <div class="auth-logo">CAMPUSFLOW</div>
+ <h2 id="authTitle">Sign in</h2>
+ <p id="authSub">New user? <a href="#" onclick="goTab('register');return false">Create an account</a></p>
+ </div>
+ <div class="auth-tabs">
+ <button class="auth-tab active" id="tLogin" onclick="goTab('login')" type="button">Sign In</button>
+ <button class="auth-tab" id="tReg" onclick="goTab('register')" type="button">Register</button>
+ </div>
+ <div class="auth-body">
+
+ <!-- LOGIN -->
+ <div class="auth-form active" id="fLogin">
+ <div class="err-msg" id="lErr"></div>
+ <div class="ok-msg" id="lOk"></div>
+ <div style="display:flex;flex-direction:column;gap:14px">
+ <div class="fg">
+ <label>Email Address</label>
+ <input type="email" id="lEmail" placeholder="you@campus.ac.zm" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()"/>
+ </div>
+ <div class="fg">
+ <label>Password</label>
+ <input type="password" id="lPass" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+ </div>
+ <p style="font-size:13px;color:#888;margin:-4px 0 0;font-family:var(--font)"><a href="#" style="color:#888">Forgot password?</a></p>
+ <button class="btn btn-primary" id="lBtn" onclick="doLogin()" type="button">Login</button>
+ </div>
+ <div class="auth-divider">or</div>
+ <div style="display:flex;justify-content:center;margin-bottom:4px">
+  <div class="g-signin2" data-onsuccess="onGoogleSignIn" data-theme="dark" data-width="340" data-longtitle="true"></div>
+ </div>
+ <p class="auth-footer" style="margin-top:20px">By signing in with an account, you agree to CampusFlow's<br/><a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+ </div>
+
+ <!-- REGISTER -->
+ <div class="auth-form" id="fReg">
+ <div class="err-msg" id="rErr"></div>
+ <div class="ok-msg" id="rOk"></div>
+ <div style="font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:10px;font-family:var(--font)">I want to:</div>
+ <div class="type-row">
+ <div class="type-btn sel" id="tClient" onclick="setType('client')">
+ <span class="type-icon"></span>
+ <span class="type-name">Book Services</span>
+ <span class="type-desc">I am a client</span>
+ </div>
+ <div class="type-btn" id="tProv" onclick="setType('provider')">
+ <span class="type-icon"></span>
+ <span class="type-name">Offer Services</span>
+ <span class="type-desc">I am a provider</span>
+ </div>
+ </div>
+ <div class="fgrid">
+ <div class="fg"><label>First Name *</label><input type="text" id="rFn" placeholder="Jane" autocomplete="given-name"/></div>
+ <div class="fg"><label>Last Name *</label><input type="text" id="rLn" placeholder="Doe" autocomplete="family-name"/></div>
+ <div class="fg"><label>Email *</label><input type="email" id="rEmail" placeholder="you@campus.ac.zm" autocomplete="email"/></div>
+ <div class="fg"><label>Phone / WhatsApp *</label><input type="tel" id="rPhone" placeholder="+260 97 000 0000" autocomplete="tel"/></div>
+ <div class="fg full"><label>University / Campus *</label>
+ <select id="rUni">
+ <option value="">Select your campus...</option>
+ <optgroup label="Zambia"><option>Eden - Great East Campus</option><option>Eden - Barlastone Campus</option><option>UNZA</option><option>CBU</option><option>Mulungushi University</option><option>Cavendish University</option><option>NIPA</option></optgroup>
+ <optgroup label="Zimbabwe"><option>University of Zimbabwe</option><option>NUST, Bulawayo</option><option>MSU, Gweru</option><option>Great Zimbabwe University</option><option>HIT Harare</option></optgroup>
+ <optgroup label="South Africa"><option>University of Johannesburg</option><option>Wits University</option><option>UCT</option><option>UNISA</option><option>TUT</option><option>UKZN</option><option>Stellenbosch University</option></optgroup>
+ </select>
+ </div>
+ <div class="fg"><label>Password * (min 6 chars)</label><input type="password" id="rPass" placeholder="Create a password" autocomplete="new-password"/></div>
+ <div class="fg"><label>Confirm Password *</label><input type="password" id="rPass2" placeholder="Repeat password" autocomplete="new-password"/></div>
+ <div class="fg full prov-only" id="pfSvc"><label>Services you offer *</label><input type="text" id="rSvc" placeholder="e.g. Phone Repair, Tutoring, Cleaning"/></div>
+ <div class="fg full prov-only" id="pfRates"><label>Your rates</label><textarea id="rRates" placeholder="e.g. Phone repair: $8, Tutoring/hr: $10"></textarea></div>
+ <div class="fg full prov-only" id="pfBio"><label>Short bio</label><textarea id="rBio" placeholder="Tell clients about yourself..."></textarea></div>
+ <div class="fg full">
+ <label>Profile Photo <span style="font-weight:400;color:var(--ink3)">(optional &mdash; visible to everyone)</span></label>
+ <div style="display:flex;align-items:center;gap:14px;margin-top:6px">
+ <div id="photoPreviewRing" style="width:64px;height:64px;border-radius:50%;background:var(--skylt);border:2px dashed var(--sky);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('photoFileInput').click()"></div>
+ <div style="flex:1">
+ <input type="file" id="photoFileInput" accept="image/*" style="display:none" onchange="handleProfilePhoto(this)"/>
+ <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('photoFileInput').click()">Choose Photo</button>
+ <div id="photoUploadStatus" style="font-size:12px;color:var(--ink3);margin-top:4px">Click to upload your profile picture</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" id="rBtn" onclick="doReg()" type="button" style="margin-top:16px">Create Account</button>
+ <div class="auth-divider" style="margin:16px 0">or sign up with</div>
+ <div style="display:flex;justify-content:center;margin-bottom:12px">
+  <div class="g-signin2" data-onsuccess="onGoogleSignIn" data-theme="dark" data-width="340" data-longtitle="true"></div>
+ </div>
+ <p style="text-align:center;font-size:13px;color:var(--ink3);margin-top:12px;font-family:var(--font)">Already registered? <a href="#" onclick="goTab('login');return false" style="color:var(--sky);font-weight:700">Sign in</a></p>
+ </div>
+
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashSec" style="display:none">
+ <div class="dash-wrap">
+ <!-- CLIENT -->
+ <div id="cDash" style="display:none">
+ <div class="dash-head">
+ <div class="dash-avatar" id="cAv" onclick="triggerAvatarUpload()" title="Click to change photo" style="cursor:pointer;position:relative;overflow:hidden;">JD<input type="file" id="cAvFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2" onchange="uploadAvatarFromDash(this)"/></div>
+ <div style="flex:1">
+ <div style="font-size:20px;font-weight:700;font-family:var(--font);color:#fff" id="cNm">Jane Doe</div>
+ <div style="font-size:13px;opacity:.8;font-family:var(--font);color:#fff">Client &mdash; <span id="cUni">Campus</span></div>
+ </div>
+ <button class="btn btn-ghost btn-sm" onclick="doLogout()" type="button" style="flex-shrink:0">Sign Out</button>
+ </div>
+ <div class="dash-stats">
+ <div class="dash-stat"><span class="dash-stat-num" id="cs1">0</span><span class="dash-stat-lbl">Bookings</span></div>
+ <div class="dash-stat"><span class="dash-stat-num" id="cs2">New</span><span class="dash-stat-lbl">Rating</span></div>
+ <div class="dash-stat"><span class="dash-stat-num" id="cs3">0</span><span class="dash-stat-lbl">Active</span></div>
+ </div>
+ <!-- REVIEW PROMPTS -->
+ <div id="reviewPrompts"></div>
+
+ <!-- MY BOOKINGS with status tracker -->
+ <div class="dash-section">
+ <h3>My Bookings</h3>
+ <div id="cBkgs"><p style="font-size:13px;color:var(--ink3)">No bookings yet. <a href="services.html" style="color:var(--sky);font-weight:700">Book a service</a></p></div>
+ </div>
+
+ <!-- FAVOURITES -->
+ <div class="dash-section">
+ <h3>&#9825; Saved Favourites</h3>
+ <div id="cFavs"><p style="font-size:13px;color:var(--ink3)">Nothing saved yet. Tap &#9825; on any provider or boarding house to save them.</p></div>
+ </div>
+
+ <!-- REFERRAL -->
+ <div class="ref-box">
+ <div style="font-size:15px;font-weight:800"> Invite Friends — Earn Rewards</div>
+ <div style="font-size:12px;opacity:.8;margin-top:4px">Share your code. For every friend who signs up and books a service you both get a discount on your next booking.</div>
+ <div class="ref-code" id="refCode" onclick="copyRefCode()">CF-XXXXXX</div>
+ <div style="font-size:11px;opacity:.6;text-align:center;margin-bottom:4px">Tap to copy</div>
+ <div class="ref-stats">
+ <div class="ref-stat"><div class="ref-stat-n" id="refCount">0</div><div class="ref-stat-l">Friends Invited</div></div>
+ <div class="ref-stat"><div class="ref-stat-n" id="refEarned">$0</div><div class="ref-stat-l">Rewards Earned</div></div>
+ </div>
+ <button class="btn btn-primary btn-sm btn-full" style="margin-top:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)" onclick="shareRefCode()"> Share via WhatsApp</button>
+ </div>
+
+ <div class="act-grid">
+ <a class="btn btn-primary" href="services.html">Book a Service</a>
+ <a class="btn btn-dark" href="chat.html">Live Chat</a>
+ <a class="btn btn-ghost" href="marketplace.html">Marketplace</a>
+ <a class="btn btn-ghost" href="boardinghouse.html">Boarding Houses</a>
+ <a class="btn btn-ghost" href="support.html">Support</a>
+ <button class="btn btn-red" onclick="doLogout()" type="button">Sign Out</button>
+ </div>
+ </div>
+ <!-- PROVIDER -->
+ <div id="pDash" style="display:none">
+ <div class="dash-head" style="background:linear-gradient(135deg,#15803d,#16a34a)">
+ <div class="dash-avatar" id="pAv" onclick="triggerAvatarUpload()" title="Click to change photo" style="cursor:pointer;position:relative;overflow:hidden;">MB<input type="file" id="pAvFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2" onchange="uploadAvatarFromDash(this)"/></div>
+ <div style="flex:1">
+ <div style="font-size:20px;font-weight:700;font-family:var(--font);color:#fff" id="pNm">Provider</div>
+ <div style="font-size:13px;opacity:.8;font-family:var(--font);color:#fff">Provider &mdash; <span id="pUni">Campus</span></div>
+ </div>
+ <button class="btn btn-ghost btn-sm" onclick="doLogout()" type="button" style="flex-shrink:0">Sign Out</button>
+ </div>
+ <div class="dash-stats">
+ <div class="dash-stat"><span class="dash-stat-num" id="ps1">0</span><span class="dash-stat-lbl">Jobs</span></div>
+ <div class="dash-stat"><span class="dash-stat-num" id="ps2">New</span><span class="dash-stat-lbl">Rating</span></div>
+ <div class="dash-stat"><span class="dash-stat-num" id="ps3">Pending</span><span class="dash-stat-lbl">Status</span></div>
+ </div>
+ <div class="dash-section"><h3>My Services</h3><div id="pSvcs"></div><a class="btn btn-primary btn-sm" href="list.html" style="margin-top:10px;display:inline-flex">Update Listing</a></div>
+
+ <!-- PROVIDER INCOMING BOOKINGS with accept/done actions -->
+ <div class="dash-section">
+ <h3>Incoming Bookings <span id="pBkgBadge" style="background:#0ea5e9;color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:800;display:none">0 new</span></h3>
+ <div id="pBkgs"><p style="font-size:13px;color:var(--ink3)">No bookings yet. Share your profile link to get clients!</p></div>
+ </div>
+
+ <!-- PROVIDER EARNINGS -->
+ <div class="dash-section">
+ <h3> My Earnings</h3>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+ <div class="dash-stat"><span class="dash-stat-num" id="peTotal" style="color:#16a34a">$0</span><span class="dash-stat-lbl">Total Earned</span></div>
+ <div class="dash-stat"><span class="dash-stat-num" id="peMonth">$0</span><span class="dash-stat-lbl">This Month</span></div>
+ <div class="dash-stat"><span class="dash-stat-num" id="peJobs">0</span><span class="dash-stat-lbl">Jobs Done</span></div>
+ </div>
+ </div>
+
+ <!-- PROVIDER FAVOURITES -->
+ <div class="dash-section">
+ <h3>&#9825; Saved Favourites</h3>
+ <div id="pFavs"><p style="font-size:13px;color:var(--ink3)">Nothing saved yet. Tap &#9825; on any provider or boarding house.</p></div>
+ </div>
+
+ <!-- PROVIDER REFERRAL -->
+ <div class="ref-box">
+ <div style="font-size:15px;font-weight:800"> Invite Students — Grow Your Client Base</div>
+ <div style="font-size:12px;opacity:.8;margin-top:4px">Share your referral code. Every student who signs up using your code and books your service — you both get a reward.</div>
+ <div class="ref-code" id="pRefCode" onclick="copyRefCode('pRefCode')">CF-XXXXXX</div>
+ <div style="font-size:11px;opacity:.6;text-align:center;margin-bottom:4px">Tap to copy</div>
+ <div class="ref-stats">
+ <div class="ref-stat"><div class="ref-stat-n" id="pRefCount">0</div><div class="ref-stat-l">Clients Referred</div></div>
+ <div class="ref-stat"><div class="ref-stat-n" id="pRefEarned">$0</div><div class="ref-stat-l">Bonus Earned</div></div>
+ </div>
+ <button class="btn btn-primary btn-sm btn-full" style="margin-top:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)" onclick="shareRefCode('pRefCode')"> Share via WhatsApp</button>
+ </div>
+
+ <div class="act-grid">
+ <a class="btn btn-primary" href="chat.html">Chat with Clients</a>
+ <a class="btn btn-dark" href="list.html">Update Listing</a>
+ <a class="btn btn-ghost" href="ratings.html">My Ratings</a>
+ <a class="btn btn-ghost" href="boardinghouse.html">Boarding Houses</a>
+ <a class="btn btn-ghost" href="support.html">Support</a>
+ <button class="btn btn-red" onclick="doLogout()" style="grid-column:1/-1" type="button">Sign Out</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Student-powered services across Zambia, Zimbabwe and South Africa.</p></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a><a href="loans.html">Loans</a><a href="transport.html">Transport</a></div>
+ <div class="foot-col"><h4>Account</h4><a href="accounts.html">My Account</a><a href="accounts.html?type=provider">Become a Provider</a><a href="chat.html">Live Chat</a><a href="ratings.html">Ratings</a></div>
+ <div class="foot-col"><h4>Contact</h4><a href="mailto:couragemazinyane@gmail.com">couragemazinyane@gmail.com</a><a href="tel:+263776528585">+263 776 528 585</a><a href="tel:+260773207954">+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>&copy; 2026 CampusFlow</span><span>USD &middot; ZMW &middot; ZAR</span></div>
+ </div>
+</footer>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/shared.js"></script>
+<script>
+var acctType = 'client';
+var _currentUser = null;
+
+/* ══════════════════════════════════
+ BOOKING STATUS TRACKER
+══════════════════════════════════ */
+var STATUS_STEPS = ['pending','confirmed','in-progress','done'];
+var STATUS_LABELS = ['Booked','Confirmed','In Progress','Complete'];
+var STATUS_ICONS = ['','','️',''];
+
+function renderBookingCard(b, isProvider) {
+ var stepIdx = STATUS_STEPS.indexOf(b.status);
+ if (stepIdx < 0) stepIdx = 0;
+ var stepsHTML = '';
+ STATUS_STEPS.forEach(function(s, i) {
+ var cls = i < stepIdx ? 'done' : i === stepIdx ? 'active' : '';
+ stepsHTML += '<div class="bk-step">';
+ stepsHTML += '<div class="bk-step-dot ' + cls + '">' + STATUS_ICONS[i] + '</div>';
+ stepsHTML += '<div class="bk-step-label ' + cls + '">' + STATUS_LABELS[i] + '</div>';
+ stepsHTML += '</div>';
+ if (i < STATUS_STEPS.length - 1) {
+ stepsHTML += '<div class="bk-line ' + (i < stepIdx ? 'done' : '') + '"></div>';
+ }
+ });
+
+ var actions = '';
+ if (isProvider) {
+ if (b.status === 'pending') {
+ actions += '<button class="bk-provider-accept" data-id="' + b.id + '" data-status="confirmed" onclick="handleBkBtn(this)"> Accept Job</button>';
+ actions += '<button class="bk-cancel" data-id="' + b.id + '" data-status="cancelled" onclick="handleBkBtn(this)"> Decline</button>';
+ } else if (b.status === 'confirmed') {
+ actions += '<button class="bk-mark-done" data-id="' + b.id + '" data-status="in-progress" onclick="handleBkBtn(this)">️ Start Job</button>';
+ } else if (b.status === 'in-progress') {
+ actions += '<button class="bk-provider-accept" data-id="' + b.id + '" data-status="done" onclick="handleBkBtn(this)"> Mark as Done</button>';
+ }
+ } else {
+ if (b.status === 'done') {
+ var prov = (b.provider || '').replace(/"/g, '');
+ actions += '<button class="bk-provider-accept" data-id="' + b.id + '" data-provider="' + prov + '" onclick="handleReviewBtn(this)">⭐ Leave a Review</button>';
+ }
+ }
+
+ return '<div class="bk-card" id="bk-' + b.id + '">' +
+ '<div class="bk-card-head">' +
+ '<div><div class="bk-card-title">' + b.service + '</div>' +
+ '<div class="bk-card-ref">' + (isProvider ? ' ' + b.client_name : ' ' + b.provider) + ' &middot; ' + (b.date||'') + ' &middot; ' + b.reference + '</div></div>' +
+ '<span class="sbadge s-' + (b.status==='in-progress'?'confirmed':b.status) + '">' + b.status + '</span>' +
+ '</div>' +
+ '<div class="bk-tracker">' + stepsHTML + '</div>' +
+ (actions ? '<div class="bk-actions">' + actions + '</div>' : '') +
+ '</div>';
+}
+
+/* Data-attribute button handlers — no inline quote hell */
+function handleBkBtn(btn) {
+ var id = btn.getAttribute('data-id');
+ var status = btn.getAttribute('data-status');
+ if (id && status) updateBookingStatus(id, status);
+}
+function handleReviewBtn(btn) {
+ var id = btn.getAttribute('data-id');
+ var prov = btn.getAttribute('data-provider');
+ if (id) triggerReview(id, prov || '');
+}
+
+async function updateBookingStatus(bookingId, newStatus) {
+ if (!window._pb) { if(window.CF) CF.toast('Not connected','error'); return; }
+ try {
+ await _pb.collection('bookings').update(bookingId, { status: newStatus });
+ // Update the card in place
+ var card = document.getElementById('bk-' + bookingId);
+ if (card) {
+ var b = { id: bookingId, status: newStatus };
+ // Re-fetch to get full data
+ var res = await _pb.collection('bookings').getOne(bookingId);
+ if (res && res.id) {
+ var isProvider = _currentUser && _currentUser.account_type === 'provider';
+ card.outerHTML = renderBookingCard(res, isProvider);
+ }
+ }
+ if (newStatus === 'done') {
+ if(window.CF) CF.toast(' Job marked as done! Client will be prompted to review.', 'success');
+ } else if (newStatus === 'confirmed') {
+ if(window.CF) CF.toast(' Job accepted! Client has been notified.', 'success');
+ } else {
+ if(window.CF) CF.toast('Status updated to ' + newStatus, 'success');
+ }
+ } catch(e) {
+ if(window.CF) CF.toast('Could not update status. Try again.', 'error');
+ }
+}
+
+/* ══════════════════════════════════
+ POST-JOB REVIEW TRIGGER
+══════════════════════════════════ */
+function triggerReview(bookingId, providerName) {
+ var el = document.getElementById('reviewPrompts');
+ if (!el) return;
+ // Check if already reviewed
+ var reviewed = JSON.parse(localStorage.getItem('cf_reviewed') || '[]');
+ if (reviewed.includes(bookingId)) { if(window.CF) CF.toast('You already reviewed this job', ''); return; }
+
+ var safeId = (bookingId || '').replace(/"/g,'');
+ var safeProv = (providerName || '').replace(/"/g,'');
+ el.innerHTML = '<div class="review-prompt">' +
+ '<h4>⭐ How was ' + safeProv + '?</h4>' +
+ '<p>Rate your experience to help other students on CampusFlow</p>' +
+ '<div class="star-row" id="starRow_' + safeId + '">' +
+ [1,2,3,4,5].map(function(n) {
+ return '<button class="star-btn" data-booking="' + safeId + '" data-n="' + n + '" onclick="handleStarBtn(this)">⭐</button>';
+ }).join('') +
+ '</div>' +
+ '<textarea id="reviewText_' + safeId + '" placeholder="Tell others about your experience (optional)..." style="width:100%;border:1px solid #fbbf24;border-radius:7px;padding:8px;font-size:13px;font-family:inherit;resize:none;height:60px;box-sizing:border-box;background:#fffbeb"></textarea>' +
+ '<button class="bk-provider-accept" data-booking="' + safeId + '" data-provider="' + safeProv + '" style="margin-top:8px;width:100%" onclick="handleSubmitReview(this)">Submit Review</button>' +
+ '</div>';
+ el.scrollIntoView({ behavior: 'smooth' });
+}
+
+var _selectedStars = {};
+function setStars(bookingId, n) {
+ _selectedStars[bookingId] = n;
+ var row = document.getElementById('starRow_' + bookingId);
+ if (!row) return;
+ row.querySelectorAll('.star-btn').forEach(function(btn) {
+ btn.classList.toggle('active', parseInt(btn.dataset.n) <= n);
+ });
+}
+function handleStarBtn(btn) {
+ var bookingId = btn.getAttribute('data-booking');
+ var n = parseInt(btn.getAttribute('data-n'));
+ setStars(bookingId, n);
+}
+function handleSubmitReview(btn) {
+ var bookingId = btn.getAttribute('data-booking');
+ var providerName = btn.getAttribute('data-provider');
+ submitReview(bookingId, providerName);
+}
+
+async function submitReview(bookingId, providerName) {
+ var stars = _selectedStars[bookingId] || 0;
+ if (!stars) { if(window.CF) CF.toast('Please select a star rating', 'error'); return; }
+ var text = (document.getElementById('reviewText_' + bookingId) || {}).value || '';
+ var sess = JSON.parse(localStorage.getItem('cf_session') || 'null');
+ var raterName = sess ? sess.email.split('@')[0] : 'Student';
+
+ try {
+ if (window._pb) {
+ await _pb.collection('ratings').create({
+ rater_id: sess ? sess.id : null,
+ rater_name: raterName,
+ rated_name: providerName,
+ type: 'provider',
+ stars: stars,
+ review: text,
+ booking_ref: bookingId,
+ low_alert: stars <= 2,
+ created: new Date().toISOString()
+ });
+ }
+ // Mark as reviewed in localStorage
+ var reviewed = JSON.parse(localStorage.getItem('cf_reviewed') || '[]');
+ reviewed.push(bookingId);
+ localStorage.setItem('cf_reviewed', JSON.stringify(reviewed));
+ document.getElementById('reviewPrompts').innerHTML = '';
+ if(window.CF) CF.toast('⭐ Review submitted! Thank you.', 'success');
+ } catch(e) {
+ if(window.CF) CF.toast('Review saved locally.', 'success');
+ }
+}
+
+/* ══════════════════════════════════
+ SAVED FAVOURITES
+══════════════════════════════════ */
+function loadFavourites() {
+ var favs = JSON.parse(localStorage.getItem('cf_favourites') || '[]');
+ var empty = '<p style="font-size:13px;color:var(--ink3)">Nothing saved yet. Tap &#9825; on any provider or boarding house to save them.</p>';
+ var html = favs.length ? '<div class="fav-grid">' + favs.map(function(f) {
+ var icon = f.type === 'provider' ? '' : '';
+ return '<div class="fav-card">' +
+ '<div class="fav-icon">' + icon + '</div>' +
+ '<div style="flex:1;min-width:0"><div class="fav-name">' + f.name + '</div><div class="fav-type">' + f.type + '</div></div>' +
+ '<button class="fav-rm" data-id="' + f.id + '" onclick="handleRemoveFav(this)"></button>' +
+ '</div>';
+ }).join('') + '</div>' : empty;
+ // Update both client and provider favs elements
+ var cEl = document.getElementById('cFavs');
+ var pEl = document.getElementById('pFavs');
+ if (cEl) cEl.innerHTML = html;
+ if (pEl) pEl.innerHTML = html;
+}
+
+function handleRemoveFav(btn) {
+ removeFavourite(btn.getAttribute('data-id'));
+}
+function removeFavourite(id) {
+ var favs = JSON.parse(localStorage.getItem('cf_favourites') || '[]');
+ favs = favs.filter(function(f) { return f.id !== id; });
+ localStorage.setItem('cf_favourites', JSON.stringify(favs));
+ loadFavourites();
+ if(window.CF) CF.toast('Removed from favourites', '');
+}
+
+// Global function so providers/BH pages can call this
+window.addFavourite = function(id, name, type) {
+ var favs = JSON.parse(localStorage.getItem('cf_favourites') || '[]');
+ if (favs.find(function(f) { return f.id === id; })) {
+ if(window.CF) CF.toast('Already in favourites', ''); return;
+ }
+ favs.push({ id: id, name: name, type: type, savedAt: new Date().toISOString() });
+ localStorage.setItem('cf_favourites', JSON.stringify(favs));
+ if(window.CF) CF.toast(' Saved to favourites!', 'success');
+};
+
+/* ══════════════════════════════════
+ REFERRAL SYSTEM
+══════════════════════════════════ */
+function initReferral(userId) {
+ // Generate deterministic referral code from user ID or email
+ var raw = (userId || 'GUEST').toString().replace(/[^A-Z0-9]/gi,'').toUpperCase();
+ var code = 'CF-' + (raw.length >= 6 ? raw.slice(0,6) : raw.padEnd(6,'0'));
+ var el = document.getElementById('refCode');
+ if (el) el.textContent = code;
+ var pEl = document.getElementById('pRefCode');
+ if (pEl) pEl.textContent = code;
+ // Load referral stats
+ var stats = JSON.parse(localStorage.getItem('cf_ref_stats_' + userId) || '{"count":0,"earned":0}');
+ var rc = document.getElementById('refCount');
+ var re = document.getElementById('refEarned');
+ if (rc) rc.textContent = stats.count;
+ if (re) re.textContent = '$' + stats.earned;
+ // Check if arrived via referral
+ var urlCode = new URLSearchParams(window.location.search).get('ref');
+ if (urlCode && urlCode !== code) {
+ localStorage.setItem('cf_arrived_via_ref', urlCode);
+ }
+}
+
+function copyRefCode(elId) {
+ var id = elId || 'refCode';
+ var code = (document.getElementById(id) || {}).textContent || '';
+ if (navigator.clipboard) {
+ navigator.clipboard.writeText('Join CampusFlow using my code ' + code + ': https://campus-flow.online/?ref=' + code);
+ }
+ if(window.CF) CF.toast(' Referral link copied!', 'success');
+}
+
+function shareRefCode(elId) {
+ var id = elId || 'refCode';
+ var code = (document.getElementById(id) || {}).textContent || '';
+ var msg = encodeURIComponent('Hey! Join me on CampusFlow — the student services platform for ZM, ZW & SA. Use my referral code *' + code + '* when you sign up: https://campus-flow.online/?ref=' + code);
+ window.open('https://wa.me/?text=' + msg, '_blank');
+}
+
+/* ══════════════════════════════════
+ PROVIDER EARNINGS CALC
+══════════════════════════════════ */
+function loadProviderEarnings(bookings) {
+ var done = bookings.filter(function(b) { return b.status === 'done'; });
+ var total = done.reduce(function(sum, b) { return sum + (parseFloat(b.budget) || 0); }, 0);
+ var now = new Date();
+ var thisMonth = done.filter(function(b) {
+ var d = new Date(b.created);
+ return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+ });
+ var monthTotal = thisMonth.reduce(function(sum, b) { return sum + (parseFloat(b.budget) || 0); }, 0);
+ var pe = document.getElementById('peTotal');
+ var pm = document.getElementById('peMonth');
+ var pj = document.getElementById('peJobs');
+ if (pe) pe.textContent = '$' + total.toFixed(0);
+ if (pm) pm.textContent = '$' + monthTotal.toFixed(0);
+ if (pj) pj.textContent = done.length;
+}
+var _profilePhotoUrl = ''; // holds URL during registration
+
+/* ── PROFILE PHOTO UPLOAD (registration) ── */
+function handleProfilePhoto(input) {
+ if (!input.files[0]) return;
+ var status = document.getElementById('photoUploadStatus');
+ var ring = document.getElementById('photoPreviewRing');
+ status.textContent = 'Uploading...';
+ status.style.color = 'var(--sky)';
+ if (window.CF_IMG) {
+ CF_IMG.upload(input.files[0], function(p) {
+ status.textContent = p + '% uploaded...';
+ }).then(function(url) {
+ _profilePhotoUrl = url;
+ ring.innerHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>';
+ status.textContent = ' Photo uploaded successfully';
+ status.style.color = '#16a34a';
+ }).catch(function() {
+ status.textContent = 'Upload failed. You can add a photo later.';
+ status.style.color = '#dc2626';
+ });
+ } else {
+ // Fallback: show local preview, upload after Cloudinary loads
+ var reader = new FileReader();
+ reader.onload = function(e) {
+ ring.innerHTML = '<img src="' + e.target.result + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>';
+ status.textContent = 'Preview set (uploading on submit...)';
+ };
+ reader.readAsDataURL(input.files[0]);
+ // Store file for later upload
+ _pendingPhotoFile = input.files[0];
+ }
+}
+var _pendingPhotoFile = null;
+
+/* ── AVATAR UPLOAD FROM DASHBOARD ── */
+async function uploadAvatarFromDash(input) {
+ if (!input.files[0]) return;
+ var file = input.files[0];
+ if (!window.CF_IMG) { if(window.CF) CF.toast('Image uploader not ready yet', 'error'); return; }
+ if(window.CF) CF.toast('Uploading photo...', '');
+ try {
+ var url = await CF_IMG.upload(file);
+ // Update avatar display
+ var cAv = document.getElementById('cAv');
+ var pAv = document.getElementById('pAv');
+ var avatarHTML = '<img src="' + url + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>';
+ if (cAv) cAv.innerHTML = avatarHTML + '<input type="file" id="cAvFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2" onchange="uploadAvatarFromDash(this)"/>';
+ if (pAv) pAv.innerHTML = avatarHTML + '<input type="file" id="pAvFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2" onchange="uploadAvatarFromDash(this)"/>';
+ // Save to Supabase profile
+ var sess = JSON.parse(localStorage.getItem('cf_session') || 'null');
+ if (sess && sess.id && window._pb) {
+ await _pb.collection('profiles').update(sess.profileId||sess.id, {photo_url:url}).catch(()=>{});
+ }
+ // Save to localStorage too
+ if (sess && sess.email) {
+ var localUser = JSON.parse(localStorage.getItem('cf_u_' + sess.email) || 'null');
+ if (localUser) { localUser.photo_url = url; localStorage.setItem('cf_u_' + sess.email, JSON.stringify(localUser)); }
+ }
+ if(window.CF) CF.toast('Profile photo updated — visible to everyone!', 'success');
+ } catch(e) {
+ if(window.CF) CF.toast('Upload failed. Try again.', 'error');
+ }
+}
+
+function goTab(t){
+ ['fLogin','fReg'].forEach(function(f){document.getElementById(f).classList.remove('active');});
+ ['tLogin','tReg'].forEach(function(b){document.getElementById(b).classList.remove('active');});
+ document.getElementById(t==='login'?'fLogin':'fReg').classList.add('active');
+ document.getElementById(t==='login'?'tLogin':'tReg').classList.add('active');
+ var title = document.getElementById('authTitle');
+ var sub = document.getElementById('authSub');
+ if(title) title.textContent = t==='login' ? 'Sign in' : 'Create account';
+ if(sub) sub.innerHTML = t==='login'
+ ? 'New user? <a href="#" onclick="goTab(\'register\');return false">Create an account</a>'
+ : 'Already have one? <a href="#" onclick="goTab(\'login\');return false">Sign in</a>';
+ clearAll();
+}
+
+function setType(t){
+ acctType=t;
+ document.getElementById('tClient').classList.toggle('sel',t==='client');
+ document.getElementById('tProv').classList.toggle('sel',t==='provider');
+ ['pfSvc','pfRates','pfBio'].forEach(function(id){
+ var el=document.getElementById(id);
+ if(el) el.style.display=t==='provider'?'flex':'none';
+ });
+}
+
+function showErr(id,m){var e=document.getElementById(id);if(e){e.textContent=m;e.style.display='block';}}
+function showOk(id,m){var e=document.getElementById(id);if(e){e.textContent=m;e.style.display='block';}}
+function clearAll(){['lErr','lOk','rErr','rOk'].forEach(function(id){var e=document.getElementById(id);if(e){e.style.display='none';e.textContent='';}});}
+function setBtn(id,txt,dis){var b=document.getElementById(id);if(b){b.textContent=txt;b.disabled=dis;}}
+function restoreBtn(id,txt){setTimeout(function(){setBtn(id,txt,false);},300);}
+
+/* ═══════════════════════════════════════
+   GOOGLE SIGN-IN HANDLER
+   ═══════════════════════════════════════ */
+// Called by platform.js g-signin2 button
+function onGoogleSignIn(googleUser) {
+  var profile   = googleUser.getBasicProfile();
+  var email     = profile.getEmail();
+  var firstName = profile.getGivenName() || profile.getName().split(' ')[0] || '';
+  var lastName  = profile.getFamilyName() || '';
+  var photoUrl  = profile.getImageUrl() || '';
+  var googleId  = profile.getId();
+  var name      = profile.getName() || firstName;
+
+  if (!email) { CF.toast('Could not get email from Google. Try again.', 'error'); return; }
+
+  // Show loading
+  var lBtn = document.getElementById('lBtn');
+  if (lBtn) { lBtn.textContent = 'Signing in with Google...'; lBtn.disabled = true; }
+
+  function finishGoogleLogin(userData) {
+    saveSession(email, userData.id || googleId, userData.account_type || 'client', {
+      first_name: firstName, name: firstName,
+      university: userData.university || '',
+      country: userData.country || 'Zambia',
+      photo_url: photoUrl
+    });
+    showDash(Object.assign(userData, { first_name: firstName, photo_url: photoUrl }));
+    if (lBtn) { lBtn.textContent = 'Sign In'; lBtn.disabled = false; }
+    if (window.CF) CF.toast('Welcome, ' + firstName + '!', 'success');
+  }
+
+  function createGoogleAccount() {
+    // Register new user via PocketBase using Google details
+    var tempPw = 'G_' + googleId + '_CF';
+    _pb.collection('users').create({
+      email: email,
+      password: tempPw,
+      passwordConfirm: tempPw,
+      name: name
+    }).then(function(user) {
+      var refCode = 'CF-' + Math.random().toString(36).substr(2,6).toUpperCase();
+      return _pb.collection('profiles').create({
+        user_id: user.id, email: email,
+        first_name: firstName, last_name: lastName,
+        photo_url: photoUrl, account_type: 'client',
+        referral_code: refCode, approved: true
+      }).then(function(profile) {
+        return _pb.collection('users').authWithPassword(email, tempPw).then(function() {
+          finishGoogleLogin({ id: user.id, account_type: 'client', university: '' });
+        });
+      });
+    }).catch(function(err) {
+      // Account may already exist — try signing in
+      if (err.message && err.message.toLowerCase().includes('already')) {
+        tryGoogleSignIn();
+      } else {
+        if (window.CF) CF.toast('Google sign-in failed. Try email login instead.', 'error');
+        if (lBtn) { lBtn.textContent = 'Sign In'; lBtn.disabled = false; }
+      }
+    });
+  }
+
+  function tryGoogleSignIn() {
+    // Try to find existing account
+    _pb.collection('profiles').getFirstListItem('email="' + email + '"').then(function(profile) {
+      // User exists — sign them in with their stored Google temp password
+      var tempPw = 'G_' + googleId + '_CF';
+      return _pb.collection('users').authWithPassword(email, tempPw).then(function() {
+        finishGoogleLogin({
+          id: profile.user_id,
+          account_type: profile.account_type || 'client',
+          university: profile.university || ''
+        });
+      });
+    }).catch(function() {
+      // Profile not found at all — create new account
+      createGoogleAccount();
+    });
+  }
+
+  if (window._pb) {
+    tryGoogleSignIn();
+  } else {
+    // Offline fallback — save locally
+    var localUser = {
+      id: 'google_' + googleId,
+      first_name: firstName, last_name: lastName,
+      email: email, photo_url: photoUrl,
+      account_type: 'client', university: ''
+    };
+    localStorage.setItem('cf_u_' + email, JSON.stringify(localUser));
+    finishGoogleLogin(localUser);
+  }
+}
+
+/* Google Sign-Out */
+function doGoogleSignOut() {
+  if (window.gapi && gapi.auth2) {
+    try {
+      var auth2 = gapi.auth2.getAuthInstance();
+      if (auth2) auth2.signOut();
+    } catch(e) {}
+  }
+}
+
+function doLogin(){
+ clearAll();
+ var em=document.getElementById('lEmail').value.trim();
+ var pw=document.getElementById('lPass').value;
+ if(!em){showErr('lErr','Please enter your email.');return;}
+ if(!pw){showErr('lErr','Please enter your password.');return;}
+ setBtn('lBtn','Signing in...',true);
+
+ function fromLocal(){
+ var s=JSON.parse(localStorage.getItem('cf_u_'+em)||'null');
+ restoreBtn('lBtn','Sign In');
+ if(!s||s.pw!==pw){showErr('lErr','Email or password incorrect. Try registering first.');return;}
+ saveSession(em,s.id||em,s.account_type||'client');
+ showDash(s);
+ if(window.CF)CF.toast('Welcome back, '+s.first_name+'!','success');
+ }
+
+ function tryPB(){
+ if(!window._pb){fromLocal();return;}
+ _pb.collection('users').authWithPassword(em,pw).then(function(authData){
+ var uid = authData.record.id;
+ localStorage.setItem('pb_auth',JSON.stringify({token:_pb.authStore.token,model:_pb.authStore.model}));
+ // Get profile
+ return _pb.collection('profiles').getFirstListItem('user_id="'+uid+'"');
+ }).then(function(profile){
+ restoreBtn('lBtn','Sign In');
+ var user = {
+ id: profile.user_id, profileId: profile.id,
+ first_name: profile.first_name, last_name: profile.last_name,
+ email: profile.email, phone: profile.phone,
+ university: profile.university, account_type: profile.account_type,
+ services: profile.services, rating: profile.rating, pw: pw
+ };
+ localStorage.setItem('cf_u_'+em, JSON.stringify(user));
+ saveSession(em, profile.user_id, profile.account_type, {
+  first_name: profile.first_name||'', name: profile.first_name||'',
+  university: profile.university||'', country: profile.country||'Zambia',
+  photo_url: profile.photo_url||''
+ });
+ showDash(user);
+ if(window.CF)CF.toast('Welcome back!','success');
+ }).catch(function(err){
+ restoreBtn('lBtn','Sign In');
+ if(err.status===400||err.status===403){
+ showErr('lErr','Email or password incorrect.');
+ } else {
+ fromLocal();
+ }
+ });
+ }
+
+ if(window._pb){tryPB();}
+ else{setTimeout(function(){if(window._pb)tryPB();else fromLocal();},2000);}
+}
+
+function doReg(){
+ clearAll();
+ var fn=document.getElementById('rFn').value.trim();
+ var ln=document.getElementById('rLn').value.trim();
+ var em=document.getElementById('rEmail').value.trim();
+ var ph=document.getElementById('rPhone').value.trim();
+ var un=document.getElementById('rUni').value;
+ var pw=document.getElementById('rPass').value;
+ var pw2=document.getElementById('rPass2').value;
+ if(!fn){showErr('rErr','Please enter your first name.');return;}
+ if(!em){showErr('rErr','Please enter your email address.');return;}
+ if(!ph){showErr('rErr','Please enter your phone number.');return;}
+ if(!un){showErr('rErr','Please select your university.');return;}
+ if(!pw){showErr('rErr','Please create a password.');return;}
+ if(pw.length<6){showErr('rErr','Password must be at least 6 characters.');return;}
+ if(pw!==pw2){showErr('rErr','Passwords do not match.');return;}
+ if(acctType==='provider'){
+ var svc=document.getElementById('rSvc').value.trim();
+ if(!svc){showErr('rErr','Please enter the services you offer.');return;}
+ }
+ setBtn('rBtn','Creating account...',true);
+
+ var userData={
+ id:'local_'+Date.now(),
+ first_name:fn,last_name:ln,email:em,phone:ph,
+ university:un,account_type:acctType,pw:pw,
+ services:acctType==='provider'?(document.getElementById('rSvc').value):'',
+ rates:acctType==='provider'?(document.getElementById('rRates').value):'',
+ bio:acctType==='provider'?(document.getElementById('rBio').value):'',
+ rating:0,created:new Date().toISOString()
+ };
+
+ function saveLocal(){
+ localStorage.setItem('cf_u_'+em,JSON.stringify(userData));
+ saveSession(em,userData.id,acctType);
+ restoreBtn('rBtn','Create Account');
+ showOk('rOk','Account created! Welcome to CampusFlow.');
+ setTimeout(function(){showDash(userData);if(window.CF)CF.toast('Welcome, '+fn+'!','success');},700);
+ }
+
+ function tryPocketBase(){
+ if(!window._pb){saveLocal();return;}
+ // Step 1: Create auth user
+ _pb.collection('users').create({
+ email:em, password:pw, passwordConfirm:pw, name:fn+' '+ln
+ }).then(function(user){
+ userData.id = user.id;
+ // Step 2: Create profile record
+ return _pb.collection('profiles').create({
+ user_id:user.id, email:em, first_name:fn, last_name:ln,
+ phone:ph, university:un, account_type:acctType,
+ services:userData.services, rates:userData.rates, bio:userData.bio,
+ rating:0, approved:acctType!=='provider',
+ referral_code:'CF-'+Math.random().toString(36).substr(2,6).toUpperCase()
+ });
+ }).then(function(profile){
+ // Step 3: Sign in automatically
+ return _pb.collection('users').authWithPassword(em,pw);
+ }).then(function(authData){
+ userData.id = authData.record.id;
+ localStorage.setItem('pb_auth',JSON.stringify({token:_pb.authStore.token,model:_pb.authStore.model}));
+ saveLocal();
+ }).catch(function(err){
+ restoreBtn('rBtn','Create Account');
+ if(err.message&&err.message.toLowerCase().includes('already')){
+ showErr('rErr','This email is already registered. Please sign in.');
+ } else {
+ // Save locally as fallback
+ saveLocal();
+ }
+ });
+ }
+
+ if(window._pb){tryPocketBase();}
+ else{setTimeout(function(){if(window._pb)tryPocketBase();else saveLocal();},2000);}
+}
+
+function doLogout(){
+ localStorage.removeItem('cf_session');
+ if(window._pb){ try{_pb.authStore.clear();}catch(e){} }
+ // Also sign out of Google if signed in via Google
+ doGoogleSignOut();
+ document.getElementById('authSec').style.display='block';
+ document.getElementById('dashSec').style.display='none';
+ if(window.CF)CF.toast('Signed out.','success');
+}
+
+function saveSession(email,id,type,extra){
+ // Write full bridge so marketplace/chat/ratings can read it
+ var sess = Object.assign({
+   email: email, id: id, account_type: type, type: type,
+   first_name: '', name: '', university: '', country: 'Zambia', photo_url: ''
+ }, extra || {});
+ localStorage.setItem('cf_session', JSON.stringify(sess));
+}
+
+function showDash(u){
+ document.getElementById('authSec').style.display='none';
+ document.getElementById('dashSec').style.display='block';
+ var t=u.account_type||'client';
+ var fn=u.first_name||u.firstName||'User';
+ var ln=u.last_name||u.lastName||'';
+ var init=(fn[0]+(ln[0]||'')).toUpperCase();
+ var uni=u.university||'Campus';
+ var photoUrl=u.photo_url||u.photoUrl||'';
+ var avatarInner = photoUrl
+ ? '<img src="'+photoUrl+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;"/>'
+ : init;
+ if(t==='provider'){
+ document.getElementById('cDash').style.display='none';
+ document.getElementById('pDash').style.display='block';
+ document.getElementById('pAv').innerHTML=avatarInner+'<input type="file" id="pAvFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2" onchange="uploadAvatarFromDash(this)"/>';
+ document.getElementById('pNm').textContent=fn+' '+ln;
+ document.getElementById('pUni').textContent=uni;
+ var svc=u.services||'';
+ document.getElementById('pSvcs').innerHTML=svc?svc.split(',').map(function(s){return'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+s.trim()+'</span><span style="color:var(--green);font-weight:700">Active</span></div>';}).join('')+'' :'<p style="font-size:13px;color:var(--ink3)">No services yet. <a href="list.html" style="color:var(--sky);font-weight:700">Add your services</a></p>';
+ } else {
+ document.getElementById('pDash').style.display='none';
+ document.getElementById('cDash').style.display='block';
+ document.getElementById('cAv').innerHTML=avatarInner+'<input type="file" id="cAvFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2" onchange="uploadAvatarFromDash(this)"/>';
+ document.getElementById('cNm').textContent=fn+' '+ln;
+ document.getElementById('cUni').textContent=uni;
+ loadBookings(u);
+ }
+ // Init referral for all users
+ initReferral(u.id || u.email);
+ _currentUser = u;
+}
+
+function loadBookings(u){
+ if(!window._pb||!u.id||u.id.toString().startsWith('local_'))return;
+ var isProvider = u.account_type === 'provider';
+ var query = isProvider
+ ? _pb.collection('bookings').getList(1,20,{filter:'provider="'+(u.first_name||'')+' '+(u.last_name||'')+'"',sort:'-created'})
+ : _pb.collection('bookings').getList(1,20,{filter:'client_id="'+u.id+'"',sort:'-created'});
+
+ query.then(function(r){
+ var bkgs = (r && r.items) || (r && r.data) || [];
+ if (isProvider) {
+ // Provider view
+ var pending = bkgs.filter(function(b){ return b.status==='pending'; });
+ var badge = document.getElementById('pBkgBadge');
+ if (badge && pending.length) { badge.textContent = pending.length + ' new'; badge.style.display = 'inline'; }
+ document.getElementById('ps1').textContent = bkgs.length;
+ var el = document.getElementById('pBkgs');
+ el.innerHTML = bkgs.length
+ ? bkgs.slice(0,8).map(function(b){ return renderBookingCard(b, true); }).join('')
+ : '<p style="font-size:13px;color:var(--ink3)">No bookings yet. Share your profile to get clients!</p>';
+ loadProviderEarnings(bkgs);
+ // Real-time subscription for new bookings
+ subscribeProviderBookings(u);
+ } else {
+ // Client view
+ document.getElementById('cs1').textContent = bkgs.length;
+ document.getElementById('cs3').textContent = bkgs.filter(function(b){ return b.status==='pending'; }).length;
+ var el = document.getElementById('cBkgs');
+ el.innerHTML = bkgs.length
+ ? bkgs.slice(0,8).map(function(b){ return renderBookingCard(b, false); }).join('')
+ : '<p style="font-size:13px;color:var(--ink3)">No bookings yet. <a href="services.html" style="color:var(--sky);font-weight:700">Book a service</a></p>';
+ // Check for done bookings needing review
+ var needReview = bkgs.filter(function(b){
+ var reviewed = JSON.parse(localStorage.getItem('cf_reviewed')||'[]');
+ return b.status === 'done' && !reviewed.includes(b.id);
+ });
+ if (needReview.length) triggerReview(needReview[0].id, needReview[0].provider);
+ }
+ loadFavourites();
+ }).catch(function(){
+ loadFavourites();
+ });
+}
+
+function subscribeProviderBookings(u) {
+ if (!window._pb) return;
+ try {
+ _pb.collection('bookings').subscribe('*', function(e) {
+ if (e.action !== 'create') return;
+ var b = e.record;
+ var provName = ((u.first_name||'') + ' ' + (u.last_name||'')).trim();
+ if (b.provider && b.provider.toLowerCase().includes(provName.toLowerCase())) {
+ var el = document.getElementById('pBkgs');
+ if (el) el.insertAdjacentHTML('afterbegin', renderBookingCard(b, true));
+ var badge = document.getElementById('pBkgBadge');
+ if (badge) { badge.style.display = 'inline'; badge.textContent = 'New booking!'; }
+ if(window.CF) CF.toast(' New booking from ' + b.client_name + '!', 'success');
+ }
+ })
+ .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings' }, function(payload) {
+ var b = payload.new;
+ var card = document.getElementById('bk-' + b.id);
+ if (card) {
+ var isProvider = u.account_type === 'provider';
+ card.outerHTML = renderBookingCard(b, isProvider);
+ }
+ })
+ .subscribe();
+ } catch(e) {}
+}
+
+function checkSession(){
+ // 1. Try localStorage first (works offline / fast)
+ var s = JSON.parse(localStorage.getItem('cf_session') || 'null');
+ if(s && s.email){
+ var u = JSON.parse(localStorage.getItem('cf_u_' + s.email) || 'null');
+ if(u){ showDash(u); return; }
+ }
+
+ // 2. Fall back to Supabase getUser
+ if(window._pb){
+ var pbUser = _pb.authStore.model;
+ if (pbUser) {
+ (function(){
+ var uid = pbUser.id;
+ _pb.collection('profiles').getFirstListItem('user_id="'+uid+'"').catch(function(){return null;}).then(function(p){
+ if(p && p.id){
+ var email = p.email || pbUser.email;
+ saveSession(email, uid, (p && p.account_type) || 'client');
+ localStorage.setItem('cf_u_' + email, JSON.stringify(p));
+ showDash(p);
+ }
+ }).catch(function(){});
+ })();
+ }
+ }
+}
+
+function initAuth(){
+ if(!window._pb){ return; }
+ var pbModel = _pb.authStore.model;
+ if(pbModel && _pb.authStore.isValid){
+ var uid = pbModel.id;
+ _pb.collection('profiles').getFirstListItem('user_id="'+uid+'"')
+ .then(function(p){
+ if(p && p.id){
+ var email = p.email || pbModel.email;
+ saveSession(email, uid, (p && p.account_type) || 'client');
+ localStorage.setItem('cf_u_' + email, JSON.stringify(p));
+ showDash(p);
+ }
+ })
+ .catch(function(){
+ // Not in profiles yet — show auth screen
+ document.getElementById('authSec').style.display = 'block';
+ document.getElementById('dashSec').style.display = 'none';
+ });
+ }
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+ // Nav hamburger
+ var hb = document.getElementById('hamburger');
+ var mm = document.getElementById('mobileMenu');
+ var mc = document.getElementById('mobileClose');
+ if(hb) hb.onclick = function(){ mm.classList.toggle('open'); };
+ if(mc) mc.onclick = function(){ mm.classList.remove('open'); };
+ // Currency buttons
+ document.querySelectorAll('.cur-btn').forEach(function(b){
+ b.addEventListener('click', function(){ if(window.CF) CF.setCurrency(b.dataset.cur); });
+ if(window.CF) b.classList.toggle('active', b.dataset.cur === CF.currency);
+ });
+ // Campus Life dropdown
+ var dd = document.getElementById('campusDD');
+ if(dd){
+ dd.querySelector('button').addEventListener('click', function(e){
+ e.stopPropagation();
+ dd.classList.toggle('open');
+ });
+ document.addEventListener('click', function(){ dd.classList.remove('open'); });
+ }
+ var p = new URLSearchParams(window.location.search);
+ if(p.get('type') === 'provider' || p.get('register') === 'provider'){
+ goTab('register'); setType('provider');
+ document.getElementById('pgTitle').textContent = 'Become a Provider';
+ document.getElementById('pgSub').textContent = 'Register to offer your services and start earning on campus.';
+ }
+
+ // Check localStorage immediately (instant, no network needed)
+ var s = JSON.parse(localStorage.getItem('cf_session') || 'null');
+ if(s && s.email){
+ var u = JSON.parse(localStorage.getItem('cf_u_' + s.email) || 'null');
+ if(u){ showDash(u); }
+ }
+
+ // Init shared features
+ if(window.CF){
+ CF.initAnnounce && CF.initAnnounce();
+ CF.fetchRate && CF.fetchRate();
+ document.querySelectorAll('.cur-btn').forEach(function(b){
+ b.classList.toggle('active', b.dataset.cur === CF.currency);
+ });
+ }
+
+ // Then wire up the proper Supabase auth listener
+ DB.ready(function(){
+ initAuth();
+ // Also do a one-time check in case onAuthStateChange already fired
+ checkSession();
+ });
+});
+</script>
+<script>if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+<script src="/campusflow-widget.js" defer></script></body>
+</html>

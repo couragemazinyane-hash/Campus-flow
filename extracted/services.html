@@ -1,0 +1,654 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><!-- Performance --><meta name="viewport" content="width=device-width,initial-scale=1.0"/><link rel="preconnect" href="https://api.cloudinary.com"/><link rel="preconnect" href="https://cdn.jsdelivr.net"/><link rel="dns-prefetch" href="https://api.resend.com"/><!-- PWA — installable on phone home screen --><link rel="manifest" href="manifest.json"/><meta name="theme-color" content="#0c4a6e"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script><meta name="theme-color" content="#0ea5e9"/><title>CampusFlow &mdash; Book a Service</title><link rel="stylesheet" href="css/style.css"/><link rel="stylesheet" href="css/theme.css"/><style>
+/* ── STEP PANELS ── */
+.step-panel { display:none; animation: fadeUp 0.25s ease; }
+.step-panel.active { display:block; }
+
+/* ── SERVICE CARDS (Step 1) ── */
+.svc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+.svc-card {
+ background:#0c4a6e; border:1.5px solid #1a6a9e; border-radius:10px;
+ padding:16px 14px; cursor:pointer; transition:all .18s; text-align:center;
+}
+.svc-card:hover { border-color:#e07b00; transform:translateY(-3px); box-shadow:0 6px 20px rgba(224,123,0,0.25); }
+.svc-card.sel { border-color:#e07b00; background:rgba(224,123,0,0.18); box-shadow:0 0 0 3px rgba(224,123,0,0.25); }
+.svc-icon { font-size:26px; margin-bottom:8px; }
+.svc-name { font-size:13px; font-weight:700; color:#f0f8ff; margin-bottom:4px; font-family:var(--font); }
+.svc-desc { font-size:11px; color:#bfdbfe; line-height:1.4; margin-bottom:6px; font-family:var(--font); }
+.svc-price { font-size:12px; font-weight:700; color:#e07b00; font-family:var(--font); }
+
+/* ── CAMPUS PICKER (Step 2) ── */
+.country-tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.ctab {
+ padding:9px 18px; border-radius:8px; font-size:14px; font-weight:700;
+ cursor:pointer; border:1.5px solid #1a6a9e; background:#0a3d5c;
+ color:#bfdbfe; font-family:var(--font); transition:all .15s;
+}
+.ctab:hover { border-color:#e07b00; color:#f0f8ff; }
+.ctab.active { background:#e07b00; border-color:#e07b00; color:#fff; }
+.uni-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+.uni-card {
+ background:#0a3d5c; border:1.5px solid #1a6a9e; border-radius:8px;
+ padding:12px 14px; cursor:pointer; transition:all .15s;
+}
+.uni-card:hover { border-color:#7dd3fc; }
+.uni-card.sel { border-color:#e07b00; background:rgba(224,123,0,0.15); }
+.uni-name { font-size:13px; font-weight:700; color:#f0f8ff; font-family:var(--font); margin-bottom:2px; }
+.uni-region { font-size:11px; color:#7dd3fc; font-family:var(--font); }
+
+/* ── PROVIDER CARDS (Step 3) ── */
+.prov-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; margin-bottom:16px; }
+.p3-card {
+ background:#0c4a6e; border:1.5px solid #1a6a9e; border-radius:10px;
+ overflow:hidden; transition:all .15s; cursor:pointer;
+}
+.p3-card:hover { border-color:#7dd3fc; transform:translateY(-2px); box-shadow:0 6px 20px rgba(14,165,233,0.2); }
+.p3-card.sel { border-color:#e07b00; box-shadow:0 0 0 3px rgba(224,123,0,0.2); }
+.p3-head { background:linear-gradient(135deg,#083344,#0ea5e9); padding:14px; position:relative; }
+.p3-avatar { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.2); border:2px solid rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; color:#fff; margin-bottom:8px; font-family:var(--font); }
+.p3-name { font-size:14px; font-weight:700; color:#fff; font-family:var(--font); }
+.p3-uni { font-size:11px; color:rgba(255,255,255,0.75); font-family:var(--font); }
+.p3-badge { position:absolute; top:10px; right:10px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); border-radius:20px; padding:2px 8px; font-size:11px; font-weight:700; color:#fff; }
+.p3-body { padding:14px; }
+.p3-tags { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+.p3-row { display:flex; align-items:center; gap:7px; font-size:12px; color:#bfdbfe; margin-bottom:5px; font-family:var(--font); }
+.p3-rate-box { background:#0a3d5c; border:1px solid #1a6a9e; border-radius:7px; padding:10px 12px; margin-bottom:12px; }
+.p3-rate-title { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#7dd3fc; margin-bottom:6px; font-family:var(--font); }
+.p3-rate-row { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px solid #1a6a9e; font-family:var(--font); }
+.p3-rate-row:last-child { border-bottom:none; }
+.p3-rate-n { color:#bfdbfe; }
+.p3-rate-p { font-weight:700; color:#e07b00; }
+.p3-avail { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; margin-bottom:10px; }
+.avail-yes { background:rgba(22,163,74,0.2); color:#4ade80; border:1px solid rgba(22,163,74,0.3); }
+.avail-busy { background:rgba(224,123,0,0.2); color:#e07b00; border:1px solid rgba(224,123,0,0.3); }
+.p3-btns { display:flex; gap:7px; }
+
+/* ── DETAILS FORM (Step 4) ── */
+.detail-section { background:#0a3d5c; border:1px solid #1a6a9e; border-radius:10px; padding:18px; margin-bottom:14px; }
+.detail-section h3 { font-size:14px; font-weight:700; color:#e07b00; margin-bottom:14px; font-family:var(--font); display:flex; align-items:center; gap:7px; }
+.detail-section .fg label { color:#bfdbfe !important; }
+.detail-section input, .detail-section select, .detail-section textarea {
+ background:#083344 !important; border-color:#1a6a9e !important; color:#f0f8ff !important;
+}
+.detail-section input::placeholder, .detail-section textarea::placeholder { color:#7dd3fc !important; }
+.selected-summary {
+ background:rgba(224,123,0,0.12); border:1.5px solid rgba(224,123,0,0.3);
+ border-radius:10px; padding:14px 16px; margin-bottom:16px;
+ display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+}
+.sum-pill { background:rgba(224,123,0,0.2); border:1px solid rgba(224,123,0,0.35); border-radius:20px; padding:4px 12px; font-size:12px; font-weight:700; color:#e07b00; font-family:var(--font); }
+
+/* ── PAYMENT (Step 5) ── */
+.review-table { background:#0a3d5c; border:1px solid #1a6a9e; border-radius:10px; overflow:hidden; margin-bottom:18px; }
+.review-row { display:flex; justify-content:space-between; align-items:flex-start; padding:11px 16px; border-bottom:1px solid #1a6a9e; font-family:var(--font); }
+.review-row:last-child { border-bottom:none; }
+.review-key { font-size:13px; color:#bfdbfe; min-width:130px; }
+.review-val { font-size:13px; font-weight:700; color:#f0f8ff; text-align:right; }
+.pay-methods { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.pay-card {
+ background:#0a3d5c; border:1.5px solid #1a6a9e; border-radius:10px;
+ padding:14px; cursor:pointer; transition:all .15s;
+ display:flex; align-items:flex-start; gap:10px;
+}
+.pay-card:hover { border-color:#7dd3fc; }
+.pay-card.sel { border-color:#e07b00; background:rgba(224,123,0,0.12); }
+.pay-card input { accent-color:#e07b00; flex-shrink:0; margin-top:3px; }
+.pay-card-name { font-size:14px; font-weight:700; color:#f0f8ff; font-family:var(--font); }
+.pay-card-desc { font-size:12px; color:#bfdbfe; margin-top:2px; font-family:var(--font); }
+.momo-box { display:none; background:#083344; border:1px solid #1a6a9e; border-radius:8px; padding:14px; margin-top:8px; grid-column:1/-1; }
+.momo-box .fg label { color:#bfdbfe !important; }
+.momo-box input, .momo-box select { background:#0a3d5c !important; border-color:#2280b8 !important; color:#f0f8ff !important; }
+.pay-timing { display:flex; gap:10px; margin-bottom:16px; }
+.timing-card {
+ flex:1; background:#0a3d5c; border:1.5px solid #1a6a9e; border-radius:10px;
+ padding:14px; cursor:pointer; transition:all .15s; text-align:center;
+}
+.timing-card:hover { border-color:#7dd3fc; }
+.timing-card.sel { border-color:#e07b00; background:rgba(224,123,0,0.12); }
+.timing-icon { font-size:22px; margin-bottom:6px; }
+.timing-name { font-size:13px; font-weight:700; color:#f0f8ff; font-family:var(--font); margin-bottom:3px; }
+.timing-desc { font-size:11px; color:#bfdbfe; font-family:var(--font); line-height:1.45; }
+
+/* ── CONFIRMATION ── */
+.confirm-box { text-align:center; padding:32px 16px; }
+.confirm-icon { width:72px; height:72px; background:rgba(22,163,74,0.15); border:2px solid #16a34a; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 16px; }
+.confirm-notif { background:rgba(14,165,233,0.15); border:1px solid rgba(14,165,233,0.3); border-radius:8px; padding:12px 16px; max-width:420px; margin:0 auto 16px; font-size:13px; color:#7dd3fc; display:flex; gap:8px; align-items:center; font-family:var(--font); }
+.live-indicator { width:8px; height:8px; background:#4ade80; border-radius:50%; flex-shrink:0; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:none;} }
+
+/* ── PNAV ── */
+.pnav { display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding-top:14px; border-top:1px solid #1a6a9e; flex-wrap:wrap; gap:10px; }
+.step-status { font-size:13px; color:#7dd3fc; font-family:var(--font); }
+
+@media(max-width:600px){ .pay-methods{grid-template-columns:1fr;} .pay-timing{flex-direction:column;} .svc-grid{grid-template-columns:repeat(2,1fr);} }
+</style><style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+ input,select,textarea{font-size:16px!important}
+ .fgrid{grid-template-columns:1fr!important}
+ .hero-btns{flex-direction:column;gap:10px}
+ .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+ .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+ .modal-overlay{align-items:flex-end}
+ .page-wrap{padding-left:14px;padding-right:14px}
+ .dash-wrap{padding-left:12px;padding-right:12px}
+ .auth-wrap{padding:14px}
+ .act-grid{grid-template-columns:1fr 1fr}
+ .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+ footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style></head><body><!-- ANNOUNCE BAR --><div class="announce-bar"><div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div><div class="announce-item">All services under $20 &mdash; Click any card to book instantly</div><div class="announce-item"><a class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" target="_blank">Join WhatsApp Community &rsaquo;</a></div><div class="announce-item">Providers set their own rates &mdash; negotiate in chat</div></div><!-- NAV --><nav><div class="nav-inner"><a class="logo" href="index.html">Campus<span>Flow</span></a><div class="nav-links"><a class="nav-link" href="index.html">Home</a><a class="nav-link active" href="services.html">Services</a><a class="nav-link" href="marketplace.html">Marketplace</a><a class="nav-link" href="providers.html">Providers</a><a class="nav-link" href="boardinghouse.html">Boarding Houses</a><a class="nav-link" href="loans.html">Loans</a><a class="nav-link" href="transport.html">Transport</a><a class="nav-link" href="exchange.html">Rates</a><div class="nav-dropdown" id="campusDD"><button class="nav-link" type="button">Campus Life </button><div class="nav-dropdown-menu"><a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a><a class="dropdown-item" href="providers.html?uni=UNZA"><strong>UNZA</strong><span>University of Zambia, Lusaka</span></a><a class="dropdown-item" href="providers.html?uni=CBU"><strong>CBU</strong><span>Copperbelt University, Kitwe</span></a><a class="dropdown-item" href="providers.html?uni=MU"><strong>Mulungushi University</strong><span>Kabwe, Zambia</span></a><a class="dropdown-item" href="providers.html?uni=UZ"><strong>University of Zimbabwe</strong><span>Harare</span></a><a class="dropdown-item" href="providers.html?uni=NUST"><strong>NUST</strong><span>Bulawayo, Zimbabwe</span></a><a class="dropdown-item" href="providers.html?uni=UJ"><strong>Univ. of Johannesburg</strong><span>Gauteng, South Africa</span></a><a class="dropdown-item" href="providers.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a></div></div><a class="nav-link" href="accounts.html">Account</a>
+  <a class="nav-link" href="reviews.html">Reviews</a><a class="nav-link" href="chat.html">Live Chat</a><a class="nav-link" href="support.html">Support</a><a class="nav-link" href="advertise.html">Advertise</a><a class="nav-link" href="list.html">List Service</a><a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a></div><div class="nav-right"><div class="currency-toggle"><button class="cur-btn" data-cur="USD">USD</button><button class="cur-btn" data-cur="ZMW">ZMW</button><button class="cur-btn" data-cur="ZAR">ZAR</button></div><button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button></div></div></nav><!-- MOBILE MENU --><div class="mobile-menu" id="mobileMenu"><button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button><div class="mobile-section">Main</div><a class="mobile-link active" href="services.html">Services</a><a class="mobile-link" href="marketplace.html">Marketplace</a><a class="mobile-link" href="providers.html">Providers</a><a class="mobile-link" href="boardinghouse.html">Boarding Houses</a><a class="mobile-link" href="loans.html">Loans</a><a class="mobile-link" href="transport.html">Transport</a><a class="mobile-link" href="exchange.html">Rates</a><div class="mobile-section">Campus Life</div><a class="mobile-link" href="eden.html">Eden University</a><a class="mobile-link" href="providers.html?uni=UNZA">UNZA</a><a class="mobile-link" href="providers.html?uni=CBU">CBU</a><a class="mobile-link" href="providers.html">All Campuses</a><div class="mobile-section">More</div><a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="reviews.html">Reviews</a><a class="mobile-link" href="chat.html">Live Chat</a><a class="mobile-link" href="support.html">Support</a><div style="padding:16px"><a class="btn btn-dark btn-full" href="#step1">Book a Service</a></div></div><!-- PAGE HEADER --><div class="page-header"><div class="page-header-inner"><div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Services</div><h1>Book Trusted Help.</h1><p>All services under $20 &mdash; pay in USD, ZMW or ZAR. Click a service card to start. Providers set their own rates and you can negotiate directly in chat.</p></div></div><div class="page-wrap" style="max-width:980px" id="step1"><!-- ═══════════════════════════════════
+ STEPS BAR
+ ═══════════════════════════════════ --><div class="steps-bar" id="stepsBar"><div class="step-tab active" id="st1" onclick="goStep(1)"><div class="step-num">1</div><span>Service</span></div><div class="step-tab" id="st2" onclick="goStep(2)"><div class="step-num">2</div><span>Campus</span></div><div class="step-tab" id="st3" onclick="goStep(3)"><div class="step-num">3</div><span>Providers</span></div><div class="step-tab" id="st4" onclick="goStep(4)"><div class="step-num">4</div><span>Details</span></div><div class="step-tab" id="st5" onclick="goStep(5)"><div class="step-num">5</div><span>Payment</span></div></div><!-- ═══════════════════════════════════
+ STEP 1 — SERVICE SELECTION
+ ═══════════════════════════════════ --><div class="step-panel active" id="panel1"><div style="background:#0c4a6e;border:1.5px solid #1a6a9e;border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px"><div><div class="sec-label" style="color:#e07b00">Step 1 of 5</div><h2 style="font-size:18px;font-weight:700;color:#f0f8ff;font-family:var(--font)">What do you need?</h2><p style="font-size:13px;color:#bfdbfe;font-family:var(--font)">Click a service card &mdash; you move to Step 2 automatically. All prices under $20.</p></div><div id="step1selectedBadge" style="display:none"><div style="background:rgba(224,123,0,0.2);border:1.5px solid #e07b00;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;color:#e07b00;font-family:var(--font)">
+ Selected: <span id="selectedSvcName"></span></div></div></div><div class="svc-grid" id="svcGrid"></div><div class="pnav"><span class="step-status" id="step1status">No service selected yet</span><button class="btn btn-primary" onclick="if(bState.svc)goStep(2);else CF.toast('Please select a service first.','error')" type="button">Next &rsaquo;</button></div></div></div><!-- ═══════════════════════════════════
+ STEP 2 — CAMPUS SELECTION
+ ═══════════════════════════════════ --><div class="step-panel" id="panel2"><div style="background:#0c4a6e;border:1.5px solid #1a6a9e;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><div class="sec-label" style="color:#e07b00">Step 2 of 5</div><h2 style="font-size:18px;font-weight:700;color:#f0f8ff;font-family:var(--font);margin-bottom:4px">Where are you?</h2><p style="font-size:13px;color:#bfdbfe;font-family:var(--font);margin-bottom:18px">Select your country and campus so we match you with nearby providers.</p><div id="step2summary" style="display:none" class="selected-summary"><span class="sum-pill" id="s2svc"></span><span style="font-size:13px;color:#bfdbfe;font-family:var(--font)">&#8594; Now select your campus</span></div><div class="country-tabs" id="countryTabs"><button class="ctab" onclick="selectCountry('Zambia',this)" type="button"> Zambia</button><button class="ctab" onclick="selectCountry('Zimbabwe',this)" type="button"> Zimbabwe</button><button class="ctab" onclick="selectCountry('South Africa',this)" type="button"> South Africa</button></div><div id="uniContainer" style="display:none"><div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7dd3fc;margin-bottom:10px;font-family:var(--font)" id="uniRegionLabel">Select your university</div><div class="uni-grid" id="uniGrid"></div></div><div class="pnav"><button class="btn btn-ghost" onclick="goStep(1)" type="button">&lsaquo; Back</button><div style="display:flex;align-items:center;gap:10px"><span class="step-status" id="step2status">No campus selected</span><button class="btn btn-primary" onclick="if(bState.uni)goStep(3);else CF.toast('Please select a campus first.','error')" type="button">See Providers &rsaquo;</button></div></div></div></div><!-- ═══════════════════════════════════
+ STEP 3 — PROVIDER SELECTION
+ ═══════════════════════════════════ --><div class="step-panel" id="panel3"><div style="background:#0c4a6e;border:1.5px solid #1a6a9e;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><div class="sec-label" style="color:#e07b00">Step 3 of 5</div><h2 style="font-size:18px;font-weight:700;color:#f0f8ff;font-family:var(--font);margin-bottom:4px">Choose your provider.</h2><p style="font-size:13px;color:#bfdbfe;font-family:var(--font);margin-bottom:14px">Real students at your campus. Compare rates, ratings and availability. Click a card or press Select to continue.</p><div class="selected-summary" id="step3summary"><span class="sum-pill" id="s3svc"></span><span class="sum-pill" id="s3uni"></span></div><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px"><div style="font-size:13px;color:#7dd3fc;font-family:var(--font)" id="provCount">Showing all providers</div><div style="display:flex;gap:6px;flex-wrap:wrap" id="provFilters"><button class="sort-btn active" onclick="filterProvs('All',this)" type="button">All</button><button class="sort-btn" onclick="filterProvs('available',this)" type="button">Available Now</button><button class="sort-btn" onclick="filterProvs('rating',this)" type="button">Highest Rated</button><button class="sort-btn" onclick="filterProvs('price',this)" type="button">Lowest Price</button></div></div><div class="prov-grid" id="provGrid"></div><div class="pnav"><button class="btn btn-ghost" onclick="goStep(2)" type="button">&lsaquo; Back</button><div style="display:flex;align-items:center;gap:10px"><span class="step-status" id="step3status">No provider selected</span><button class="btn btn-primary" onclick="if(bState.prov)goStep(4);else CF.toast('Please select a provider first.','error')" type="button">Continue &rsaquo;</button></div></div></div></div><!-- ═══════════════════════════════════
+ STEP 4 — YOUR DETAILS
+ ═══════════════════════════════════ --><div class="step-panel" id="panel4"><div style="background:#0c4a6e;border:1.5px solid #1a6a9e;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><div class="sec-label" style="color:#e07b00">Step 4 of 5</div><h2 style="font-size:18px;font-weight:700;color:#f0f8ff;font-family:var(--font);margin-bottom:4px">Your details.</h2><p style="font-size:13px;color:#bfdbfe;font-family:var(--font);margin-bottom:14px">Fill in your details so your provider can reach you. You can also negotiate a custom rate in chat after booking.</p><div class="selected-summary" id="step4summary"><span class="sum-pill" id="s4svc"></span><span class="sum-pill" id="s4prov"></span><span class="sum-pill" id="s4uni"></span></div><!-- Personal Info --><div class="detail-section"><h3> Personal Information</h3><div class="fgrid"><div class="fg"><label>First Name *</label><input type="text" id="b-fn" placeholder="Jane"/></div><div class="fg"><label>Last Name *</label><input type="text" id="b-ln" placeholder="Doe"/></div><div class="fg"><label>Email *</label><input type="email" id="b-em" placeholder="you@campus.ac.zm"/></div><div class="fg"><label>Phone / WhatsApp *</label><input type="tel" id="b-ph" placeholder="+260 97 000 0000"/></div><div class="fg"><label>Student ID (optional)</label><input type="text" id="b-sid" placeholder="Your registration number"/></div><div class="fg"><label>Year of Study</label><select id="b-year"><option value="">Select year...</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Postgraduate</option><option>Staff / Other</option></select></div></div></div><!-- Location --><div class="detail-section"><h3> Location on Campus</h3><div class="fgrid"><div class="fg full"><label>Room / Block / Building *</label><input type="text" id="b-addr" placeholder="e.g. Block C, Room 214, Kafue Hall"/></div><div class="fg full"><label>Nearest landmark on campus</label><input type="text" id="b-land" placeholder="e.g. Opposite the library, next to admin block"/></div><div class="fg"><label>Entry / Gate instructions</label><input type="text" id="b-gate" placeholder="e.g. Gate 2, ask for student ID"/></div><div class="fg"><label>Best way to reach your location</label><select id="b-reach"><option>Come directly to my room / block</option><option>Meet me at reception first</option><option>I will come to you</option><option>I will guide you on WhatsApp</option></select></div></div></div><!-- Scheduling --><div class="detail-section"><h3> Scheduling</h3><div class="fgrid"><div class="fg"><label>Date needed *</label><input type="date" id="b-date"/></div><div class="fg"><label>Preferred time *</label><select id="b-time"><option>Morning (7AM &ndash; 12PM)</option><option>Afternoon (12PM &ndash; 5PM)</option><option>Evening (5PM &ndash; 9PM)</option><option>Flexible / Anytime</option><option>Urgent &mdash; ASAP</option></select></div><div class="fg"><label>How often?</label><select id="b-freq"><option>One-time only</option><option>Weekly</option><option>Bi-weekly (every 2 weeks)</option><option>Monthly</option><option>Daily (Mon &ndash; Fri)</option></select></div><div class="fg"><label>Duration needed</label><select id="b-dur"><option>Under 1 hour</option><option>1 &ndash; 2 hours</option><option>Half day (3 &ndash; 4 hours)</option><option>Full day</option><option>Depends on scope</option></select></div></div></div><!-- Special Instructions --><div class="detail-section"><h3> Notes &amp; Custom Rate</h3><div class="fgrid"><div class="fg full"><label>Special instructions / access codes</label><textarea id="b-note" rows="3" placeholder="Anything extra your provider needs to know — access codes, allergies, specific areas to clean, equipment needed..."></textarea></div><div class="fg"><label>Your budget / preferred rate</label><input type="text" id="b-budget" placeholder="e.g. $8 or K180,000 &mdash; provider will confirm in chat"/></div><div class="fg"><label>How did you hear about CampusFlow?</label><select id="b-source"><option>WhatsApp / friend referral</option><option>Campus noticeboard</option><option>Social media</option><option>Flyer on campus</option><option>Other</option></select></div></div></div><div class="pnav"><button class="btn btn-ghost" onclick="goStep(3)" type="button">&lsaquo; Back</button><button class="btn btn-primary btn-lg" onclick="validateAndGoStep5()" type="button">Review &amp; Pay &rsaquo;</button></div></div></div><!-- ═══════════════════════════════════
+ STEP 5 — PAYMENT & CONFIRM
+ ═══════════════════════════════════ --><div class="step-panel" id="panel5"><div style="background:#0c4a6e;border:1.5px solid #1a6a9e;border-radius:10px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><div class="sec-label" style="color:#e07b00">Step 5 of 5</div><h2 style="font-size:18px;font-weight:700;color:#f0f8ff;font-family:var(--font);margin-bottom:4px">Review &amp; Payment.</h2><p style="font-size:13px;color:#bfdbfe;font-family:var(--font);margin-bottom:18px">Check everything below then confirm your booking.</p><!-- BOOKING SUMMARY --><div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#e07b00;margin-bottom:10px;font-family:var(--font)">Booking Summary</div><div class="review-table" id="reviewTable"></div><!-- PAYMENT METHOD --><div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#e07b00;margin-bottom:10px;font-family:var(--font)">Payment Method</div><div class="pay-methods" id="payMethods"><label class="pay-card sel" onclick="selPayCard(this,'cash_usd');hideMomo()"><input type="radio" name="pM" value="cash_usd" checked/><div><div class="pay-card-name"> Cash USD</div><div class="pay-card-desc">US dollars directly to your provider</div></div></label><label class="pay-card" onclick="selPayCard(this,'cash_zmw');hideMomo()"><input type="radio" name="pM" value="cash_zmw"/><div><div class="pay-card-name"> Cash Kwacha (ZMW)</div><div class="pay-card-desc">Zambian Kwacha &mdash; current rate: <strong class="live-zmw">K27,000</strong>/USD</div></div></label><label class="pay-card" onclick="selPayCard(this,'cash_zar');hideMomo()"><input type="radio" name="pM" value="cash_zar"/><div><div class="pay-card-name"> Cash Rands (ZAR)</div><div class="pay-card-desc">South African Rands &mdash; rate: <strong class="live-zar">R18.50</strong>/USD</div></div></label><label class="pay-card" onclick="selPayCard(this,'momo');showMomo()"><input type="radio" name="pM" value="momo"/><div><div class="pay-card-name"> Mobile Money</div><div class="pay-card-desc">Airtel Money, MTN MoMo, EcoCash</div></div></label><label class="pay-card" onclick="selPayCard(this,'bank');hideMomo()"><input type="radio" name="pM" value="bank"/><div><div class="pay-card-name"> Bank Transfer</div><div class="pay-card-desc">Transfer to provider bank account</div></div></label><label class="pay-card" onclick="selPayCard(this,'wallet');hideMomo()"><input type="radio" name="pM" value="wallet"/><div><div class="pay-card-name"> CampusFlow Wallet</div><div class="pay-card-desc">Pay from your account balance</div></div></label><!-- MOMO FIELDS --><div class="momo-box" id="momoBox"><div style="font-size:13px;font-weight:700;color:#7dd3fc;margin-bottom:12px;font-family:var(--font)">Mobile Money Details</div><div class="fgrid"><div class="fg"><label>Account Name *</label><input type="text" id="momoName" placeholder="Full name on account"/></div><div class="fg"><label>Mobile Money Number *</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div><div class="fg full"><label>Network</label><select id="momoNet"><option>Airtel Money (Zambia)</option><option>MTN MoMo (Zambia)</option><option>EcoCash (Zimbabwe)</option><option>InnBucks (Zimbabwe)</option><option>MTN MoMo (South Africa)</option><option>Capitec Pay (South Africa)</option></select></div></div><div style="background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.25);border-radius:7px;padding:10px;margin-top:10px;font-size:12px;color:#7dd3fc;font-family:var(--font)"><strong>How it works:</strong> A payment request will be sent to your mobile number. You will receive a prompt on your phone to approve the payment. The provider is notified immediately once payment is confirmed.
+ </div></div></div><!-- PAYMENT TIMING --><div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#e07b00;margin-bottom:10px;font-family:var(--font)">When to Pay</div><div class="pay-timing"><div class="timing-card sel" id="timingNow" onclick="selTiming('now')"><div class="timing-icon"></div><div class="timing-name">Pay Now</div><div class="timing-desc">Payment confirmed upfront. Provider is notified immediately and your booking is secured.</div></div><div class="timing-card" id="timingAfter" onclick="selTiming('after')"><div class="timing-icon">&#10003;</div><div class="timing-name">Pay After Service</div><div class="timing-desc">Pay once the service is completed or item received. Agreed between you and your provider.</div></div></div><!-- TERMS NOTE --><div style="background:rgba(224,123,0,0.08);border:1px solid rgba(224,123,0,0.2);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:#bfdbfe;line-height:1.65;font-family:var(--font)"><strong style="color:#e07b00">Before you confirm:</strong> By booking you agree to pay the agreed rate and treat your provider respectfully. Prices shown are starting rates &mdash; you can negotiate the final price directly in chat. CampusFlow facilitates the connection but is not responsible for the transaction between you and your provider. Low ratings on either side are reviewed by CampusFlow admin.
+ </div><div class="pnav"><button class="btn btn-ghost" onclick="goStep(4)" type="button">&lsaquo; Back to Details</button><button class="btn btn-primary btn-lg" onclick="confirmBooking()" type="button" id="confirmBtn">&#10003; Confirm Booking</button></div></div></div><!-- ═══════════════════════════════════
+ CONFIRMATION
+ ═══════════════════════════════════ --><div class="step-panel" id="panelDone"><div style="background:#0c4a6e;border:1.5px solid #16a34a;border-radius:10px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.2)"><div class="confirm-box"><div class="confirm-icon">&#10003;</div><h2 style="font-size:22px;font-weight:800;color:#f0f8ff;margin-bottom:8px;font-family:var(--font)">Booking Confirmed!</h2><p style="font-size:14px;color:#bfdbfe;max-width:380px;margin:0 auto 16px;line-height:1.65;font-family:var(--font)">Your provider has been notified and will WhatsApp you within 15 minutes. You can also contact them directly now.</p><div class="confirm-notif" id="doneNotif"><span class="live-indicator"></span><span id="doneNotifText">Provider notified &mdash; awaiting confirmation</span></div><div style="background:#0a3d5c;border:1px solid #1a6a9e;border-radius:10px;padding:14px;max-width:420px;margin:0 auto 20px;text-align:left" id="doneReceipt"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary btn-lg" onclick="bookAnother()" type="button">Book Another Service</button><a class="btn" style="background:#e07b00;color:#fff" id="chatProviderBtn" href="chat.html">Chat with Provider</a><a class="btn btn-ghost" href="ratings.html">Rate Provider Later</a></div></div></div></div></div><!-- end page-wrap --><!-- FOOTER --><footer><div class="foot-inner"><div class="foot-grid"><div><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Student-powered services across Zambia, Zimbabwe and South Africa.</p><div style="margin-top:10px"><a class="wa-btn cf-wa" href="#" style="font-size:12px;padding:7px 12px">Join WhatsApp Community</a></div><div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.42);line-height:1.8">Thanno Rollins &mdash; Founder<br/>couragemazinyane@gmail.com<br/>+263 776 528 585 | +260 773 207 954</div></div><div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a><a href="loans.html">Loans</a><a href="transport.html">Transport</a><a href="exchange.html">Exchange Rates</a></div><div class="foot-col"><h4>Campus Life</h4><a href="eden.html">Eden University</a><a href="providers.html?uni=UNZA">UNZA</a><a href="providers.html?uni=CBU">CBU</a><a href="providers.html?uni=UZ">Univ. of Zimbabwe</a><a href="providers.html">All Campuses</a></div><div class="foot-col"><h4>Community</h4><a href="accounts.html">My Account</a><a href="chat.html">Live Chat</a><a href="support.html">Support</a><a href="ratings.html">Ratings</a></div><div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a href="mailto:couragemazinyane@gmail.com">couragemazinyane@gmail.com</a><a href="tel:+263776528585">+263 776 528 585</a><a href="tel:+260773207954">+260 773 207 954</a></div></div><div class="foot-bottom"><span>&copy; 2026 CampusFlow &mdash; ZM &bull; ZW &bull; SA</span><span>USD &middot; ZMW &middot; ZAR</span></div></div></footer><script src="css/pocketbase.js"></script><script src="css/cloudinary.js"></script><script src="css/resend.js"></script><script src="css/shared.js"></script><script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+var SVCS = [
+ {n:'Room Cleaning', icon:'', d:'Full room clean, mop, dust, surfaces, bathroom.', min:3, max:15},
+ {n:'Phone Repair', icon:'', d:'Screen, charging port, software, battery.', min:5, max:18},
+ {n:'Laptop Repair', icon:'', d:'Virus removal, OS reinstall, hardware fixes.', min:8, max:20},
+ {n:'Buy & Sell Gadgets',icon:'', d:'Phones, laptops, accessories, cables.', min:1, max:10},
+ {n:'Laundry & Wash', icon:'', d:'Wash, dry, fold, iron. Pickup &amp; delivery.', min:3, max:10},
+ {n:'Grocery & Errands', icon:'', d:'Shoprite, pharmacy, stationery, anything.', min:2, max:8},
+ {n:'Moving Help', icon:'', d:'Packing, carrying, dorm-to-dorm moves.', min:5, max:20},
+ {n:'Lawn & Garden', icon:'', d:'Mowing, planting, compound clean-up.', min:3, max:12},
+ {n:'Tutoring', icon:'', d:'1-on-1 tutoring, exam prep, assignments, coding.', min:5, max:20},
+ {n:'Food & Meals', icon:'', d:'Home-cooked meals, delivery, meal prep.', min:2, max:10},
+ {n:'Haircut & Grooming',icon:'', d:'Cuts, braids, locs, styles in your block.', min:3, max:12},
+ {n:'Photography', icon:'', d:'Events, portraits, ID photos, graduation.', min:10, max:20},
+ {n:'Design & Print', icon:'', d:'Posters, CVs, logos, banners, T-shirts.', min:4, max:18},
+ {n:'Boarding House', icon:'', d:'Find a verified student room near campus.', min:0, max:0},
+ {n:'Soft Loan', icon:'', d:'0% interest peer-to-peer loan between students.', min:0, max:0},
+ {n:'Custom Service', icon:'&#10024;', d:'Describe anything and we will match you.', min:0, max:0},
+];
+
+var UNIS = {
+ Zambia: [
+ {name:'Eden Univ. &mdash; Great East', region:'Lusaka', note:'Main campus &bull; Most providers'},
+ {name:'Eden Univ. &mdash; Barlastone', region:'Lusaka', note:'Evening campus'},
+ {name:'UNZA', region:'Lusaka', note:'University of Zambia'},
+ {name:'Cavendish University', region:'Lusaka', note:'Private university'},
+ {name:'NIPA', region:'Lusaka', note:'Management &amp; Public Admin'},
+ {name:'CBU', region:'Copperbelt', note:'Copperbelt University, Kitwe'},
+ {name:'Copperstone University', region:'Copperbelt', note:'Kitwe'},
+ {name:'Mulungushi University', region:'Central', note:'Kabwe'},
+ {name:'Univ. of Eastern Zambia', region:'Eastern', note:'Chipata'},
+ {name:'Zambia Open University', region:'National', note:'Distance learning'},
+ ],
+ Zimbabwe: [
+ {name:'University of Zimbabwe', region:'Harare', note:'UZ &mdash; main campus'},
+ {name:'Harare Institute of Technology', region:'Harare', note:'HIT'},
+ {name:'Zimbabwe Open University', region:'National', note:'Distance learning'},
+ {name:'NUST', region:'Bulawayo', note:'National Univ. of Sci. &amp; Tech.'},
+ {name:'Lupane State University', region:'Bulawayo', note:'Lupane'},
+ {name:'Midlands State University', region:'Midlands', note:'Gweru'},
+ {name:'Great Zimbabwe University', region:'Masvingo', note:'GZU'},
+ {name:'Bindura University', region:'Manicaland', note:'Science Education'},
+ ],
+ 'South Africa': [
+ {name:'University of Johannesburg', region:'Gauteng', note:'UJ &mdash; multiple campuses'},
+ {name:'Wits University', region:'Gauteng', note:'Johannesburg'},
+ {name:'TUT', region:'Gauteng', note:'Tshwane University of Technology'},
+ {name:'UNISA', region:'Gauteng', note:'Distance learning'},
+ {name:'UCT', region:'Western Cape', note:'Cape Town'},
+ {name:'Stellenbosch University', region:'Western Cape', note:'Stellenbosch'},
+ {name:'CPUT', region:'Western Cape', note:'Cape Peninsula Univ. of Tech.'},
+ {name:'UKZN', region:'KZN', note:'University of KwaZulu-Natal'},
+ {name:'DUT', region:'KZN', note:'Durban University of Technology'},
+ {name:'Nelson Mandela University', region:'Eastern Cape', note:'Port Elizabeth'},
+ {name:'Walter Sisulu University', region:'Eastern Cape', note:'Mthatha'},
+ {name:'University of Limpopo', region:'Limpopo', note:'Polokwane'},
+ {name:'University of Venda', region:'Limpopo', note:'Thohoyandou'},
+ ],
+};
+
+var PROVS = [
+ {name:'Mutale Banda', uni:'Eden &mdash; Great East', rating:4.9, reviews:43, tags:['Phone Repair','Laptop','Gadgets'], min:5, max:18, wa:'260971234567', init:'MB', avail:true, bio:'Fixed 80+ devices on campus. Same-day turnaround.', joined:'Jan 2024', jobs:43},
+ {name:'Chanda Mwale', uni:'UNZA', rating:4.8, reviews:61, tags:['Cleaning','Laundry','Ironing'], min:3, max:12, wa:'260962345678', init:'CM', avail:true, bio:'Reliable and thorough. Trusted by 60+ students.', joined:'Mar 2024', jobs:61},
+ {name:'Lweendo Phiri', uni:'CBU', rating:4.9, reviews:29, tags:['Tutoring','CV Writing','Research'], min:5, max:20, wa:'260953456789', init:'LP', avail:false, bio:"Dean's list student. Helped 30+ students improve grades.", joined:'Feb 2024', jobs:29},
+ {name:'Tino Moyo', uni:'UZ &mdash; Harare', rating:4.7, reviews:18, tags:['Tutoring','Research','Law'], min:5, max:18, wa:'263771234567', init:'TM', avail:true, bio:'Top law student. Research help and academic writing.', joined:'Apr 2024', jobs:18},
+ {name:'Nsofwa Zimba', uni:'Eden &mdash; Barlastone', rating:4.8, reviews:37, tags:['Haircut','Braids','Grooming'], min:3, max:12, wa:'260956789012', init:'NZ', avail:true, bio:'Professional cuts and styles at campus prices. Fully equipped.',joined:'Jan 2024', jobs:37},
+ {name:'Bupe Tembo', uni:'Mulungushi Uni', rating:4.7, reviews:18, tags:['Photography','Design','Print'], min:10, max:20, wa:'260974567890', init:'BT', avail:false, bio:'Events, portraits, logos, banners. Professional equipment.', joined:'May 2024', jobs:18},
+ {name:'Rutendo Dube', uni:'NUST &mdash; Bulawayo', rating:4.6, reviews:22, tags:['Cleaning','Moving','Errands'], min:2, max:10, wa:'263772345678', init:'RD', avail:true, bio:'Fast and reliable. Handles cleaning, errands and moves.', joined:'Jun 2024', jobs:22},
+ {name:'Kgomotso M.', uni:'Univ. of Johannesburg', rating:4.7, reviews:15, tags:['Cleaning','Laundry','Ironing'], min:3, max:12, wa:'27791234567', init:'KM', avail:true, bio:'Trusted cleaning provider at UJ. Brings own supplies.', joined:'Jul 2024', jobs:15},
+];
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+var bState = {svc:'', svcMin:0, svcMax:0, country:'', uni:'', prov:'', provWa:'', provRating:0, payMethod:'cash_usd', payTiming:'now'};
+var currentStep = 1;
+
+// ════════════════════════════════════════
+// STEP NAVIGATION
+// ════════════════════════════════════════
+function goStep(n) {
+ // Update tabs
+ for (var i = 1; i <= 5; i++) {
+ var t = document.getElementById('st' + i);
+ if (!t) continue;
+ t.classList.remove('active','done');
+ if (i < n) t.classList.add('done');
+ else if (i === n) t.classList.add('active');
+ }
+ // Show panel
+ ['panel1','panel2','panel3','panel4','panel5','panelDone'].forEach(function(id) {
+ var el = document.getElementById(id);
+ if (el) el.classList.remove('active');
+ });
+ var target = n <= 5 ? 'panel' + n : 'panelDone';
+ var panel = document.getElementById(target);
+ if (panel) panel.classList.add('active');
+ currentStep = n;
+
+ // Update summaries
+ if (n === 2) updateStep2Summary();
+ if (n === 3) { updateStep3Summary(); renderProviders(); }
+ if (n === 4) updateStep4Summary();
+ if (n === 5) buildReview();
+
+ document.getElementById('stepsBar').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// ════════════════════════════════════════
+// STEP 1: SERVICE SELECTION
+// ════════════════════════════════════════
+function renderServices() {
+ var g = document.getElementById('svcGrid');
+ if (!g) return;
+ g.innerHTML = SVCS.map(function(s, i) {
+ var priceText = s.min === 0 ? 'Free / Custom' : (CF.fmtRange(s.min, s.max));
+ return '<div class="svc-card' + (bState.svc === s.n ? ' sel' : '') + '" onclick="selectSvc(' + i + ')">' +
+ '<div class="svc-icon">' + s.icon + '</div>' +
+ '<div class="svc-name">' + s.n + '</div>' +
+ '<div class="svc-desc">' + s.d + '</div>' +
+ '<div class="svc-price">' + priceText + '</div>' +
+ '</div>';
+ }).join('');
+}
+
+function selectSvc(i) {
+ var s = SVCS[i];
+ bState.svc = s.n; bState.svcMin = s.min; bState.svcMax = s.max;
+ // Visual update
+ document.querySelectorAll('.svc-card').forEach(function(c) { c.classList.remove('sel'); });
+ document.querySelectorAll('.svc-card')[i].classList.add('sel');
+ // Update badge
+ document.getElementById('step1selectedBadge').style.display = 'block';
+ document.getElementById('selectedSvcName').textContent = s.n;
+ document.getElementById('step1status').textContent = s.n + ' selected ';
+ CF.toast(s.n + ' selected!', 'success');
+ // Auto advance after short delay
+ setTimeout(function() { goStep(2); }, 400);
+}
+
+// ════════════════════════════════════════
+// STEP 2: CAMPUS SELECTION
+// ════════════════════════════════════════
+function updateStep2Summary() {
+ var el = document.getElementById('step2summary');
+ if (!el) return;
+ if (bState.svc) {
+ el.style.display = 'flex';
+ document.getElementById('s2svc').textContent = bState.svc;
+ }
+}
+
+function selectCountry(country, btn) {
+ bState.country = country; bState.uni = '';
+ document.querySelectorAll('.ctab').forEach(function(b) { b.classList.remove('active'); });
+ btn.classList.add('active');
+ var unis = UNIS[country] || [];
+ document.getElementById('uniRegionLabel').textContent = 'Select your university in ' + country;
+ document.getElementById('uniContainer').style.display = 'block';
+ var grid = document.getElementById('uniGrid');
+ grid.innerHTML = unis.map(function(u, i) {
+ return '<div class="uni-card" data-uname="' + u.name.replace(/"/g,"'") + '" onclick="selectUni(this.dataset.uname,this)">' +
+ '<div class="uni-name">' + u.name + '</div>' +
+ '<div class="uni-region">' + u.region + ' &mdash; ' + u.note + '</div>' +
+ '</div>';
+ }).join('');
+ document.getElementById('step2status').textContent = country + ' selected — now pick a campus';
+}
+
+function selectUni(name, el) {
+ bState.uni = name;
+ document.querySelectorAll('.uni-card').forEach(function(c) { c.classList.remove('sel'); });
+ el.classList.add('sel');
+ document.getElementById('step2status').textContent = name + ' selected ';
+ CF.toast(name + ' selected!', 'success');
+ setTimeout(function() { goStep(3); }, 400);
+}
+
+// ════════════════════════════════════════
+// STEP 3: PROVIDER SELECTION
+// ════════════════════════════════════════
+function updateStep3Summary() {
+ if (bState.svc) document.getElementById('s3svc').textContent = bState.svc;
+ if (bState.uni) document.getElementById('s3uni').textContent = bState.uni;
+}
+
+var filteredProvs = PROVS.slice();
+
+function renderProviders() {
+ var g = document.getElementById('provGrid');
+ if (!g) return;
+
+ // Load real providers from PocketBase first
+ if (window._pb && bState.svc) {
+ _pb.collection('profiles').getList(1, 50, {
+ filter: 'account_type="provider" && approved=true && services~"' + bState.svc.replace(/"/g,'') + '"',
+ sort: '-rating'
+ }).then(function(res) {
+ var pbProviders = (res.items || []).map(function(p) {
+ return {
+ name: (p.first_name || '') + ' ' + (p.last_name || ''),
+ uni: p.university || 'Campus',
+ rating: p.rating || 4.5,
+ reviews: p.reviews || 0,
+ tags: (p.services || bState.svc).split(',').map(function(s){return s.trim();}).slice(0,3),
+ min: 3, max: 20,
+ wa: (p.phone || p.whatsapp || '').replace(/[^0-9]/g,''),
+ init: ((p.first_name||'?')[0] + (p.last_name||'?')[0]).toUpperCase(),
+ avail: p.available !== false,
+ bio: p.bio || 'Verified CampusFlow provider.',
+ joined: new Date(p.created).getFullYear() + '',
+ jobs: p.reviews || 0,
+ photo: p.photo_url || ''
+ };
+ });
+ if (pbProviders.length) {
+ // Prepend real providers to PROVS list
+ filteredProvs = pbProviders.concat(PROVS.filter(function(p) {
+ return !pbProviders.find(function(r) { return r.name === p.name; });
+ }));
+ renderProviderGrid();
+ return;
+ }
+ filteredProvs = PROVS.slice();
+ renderProviderGrid();
+ }).catch(function() {
+ filteredProvs = PROVS.slice();
+ renderProviderGrid();
+ });
+ return; // wait for async
+ }
+ filteredProvs = PROVS.slice();
+ renderProviderGrid();
+}
+
+function renderProviderGrid() {
+ var g = document.getElementById('provGrid');
+ if (!g) return;
+ var list = filteredProvs.length ? filteredProvs : PROVS;
+ document.getElementById('provCount').textContent = 'Showing ' + list.length + ' provider' + (list.length !== 1 ? 's' : '');
+ g.innerHTML = list.map(function(p, i) {
+ var idx = PROVS.indexOf(p);
+ return '<div class="p3-card' + (bState.prov === p.name ? ' sel' : '') + '" id="pc' + idx + '" onclick="selectProv(' + idx + ')">' +
+ '<div class="p3-head">' +
+ '<div class="p3-avatar">' + p.init + '</div>' +
+ '<div class="p3-name">' + p.name + '</div>' +
+ '<div class="p3-uni">' + p.uni + '</div>' +
+ '<div class="p3-badge"> ' + p.rating + '</div>' +
+ '</div>' +
+ '<div class="p3-body">' +
+ '<div class="p3-tags">' + p.tags.map(function(t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</div>' +
+ '<span class="p3-avail ' + (p.avail ? 'avail-yes' : 'avail-busy') + '">' + (p.avail ? ' Available Now' : ' Busy &mdash; bookings open') + '</span>' +
+ '<div class="p3-row">&#11088; ' + p.rating + ' rating &mdash; ' + p.reviews + ' reviews &mdash; ' + p.jobs + ' jobs done</div>' +
+ '<div class="p3-row"> ' + p.bio + '</div>' +
+ '<div class="p3-row"> Member since ' + p.joined + '</div>' +
+ '<div class="p3-rate-box">' +
+ '<div class="p3-rate-title">Rates</div>' +
+ p.tags.slice(0,3).map(function(t, ti) {
+ var r = p.min + (ti * Math.round((p.max - p.min) / 3));
+ return '<div class="p3-rate-row"><span class="p3-rate-n">' + t + '</span><span class="p3-rate-p" data-usd="' + r + '">' + CF.fmt(r) + '</span></div>';
+ }).join('') +
+ '</div>' +
+ '<div class="p3-btns">' +
+ '<a class="btn btn-ghost btn-sm" style="flex:1" href="https://wa.me/' + p.wa + '" target="_blank" onclick="event.stopPropagation()">WhatsApp</a>' +
+ '<a class="btn btn-ghost btn-sm" style="flex:1" href="chat.html?provider=' + encodeURIComponent(p.name) + '" onclick="event.stopPropagation()"> Chat</a>' +
+ '<button class="btn btn-primary btn-sm" style="flex:1;background:#e07b00;border:none" onclick="event.stopPropagation();selectProv(' + idx + ')" type="button">Select &rsaquo;</button>' +
+ '</div>' +
+ '</div>' +
+ '</div>';
+ }).join('');
+ CF.updateAllPrices();
+}
+
+function selectProv(i) {
+ var p = PROVS[i];
+ bState.prov = p.name; bState.provWa = p.wa; bState.provRating = p.rating;
+ document.querySelectorAll('.p3-card').forEach(function(c) { c.classList.remove('sel'); });
+ var el = document.getElementById('pc' + i);
+ if (el) el.classList.add('sel');
+ document.getElementById('step3status').textContent = p.name + ' selected ';
+ CF.toast(p.name + ' selected!', 'success');
+ setTimeout(function() { goStep(4); }, 400);
+}
+
+function filterProvs(type, btn) {
+ document.querySelectorAll('#provFilters .sort-btn').forEach(function(b) { b.classList.remove('active'); });
+ btn.classList.add('active');
+ if (type === 'All') filteredProvs = PROVS.slice();
+ else if (type==='available') filteredProvs = PROVS.filter(function(p) { return p.avail; });
+ else if (type==='rating') filteredProvs = PROVS.slice().sort(function(a,b) { return b.rating - a.rating; });
+ else if (type==='price') filteredProvs = PROVS.slice().sort(function(a,b) { return a.min - b.min; });
+ renderProviders();
+}
+
+// ════════════════════════════════════════
+// STEP 4: DETAILS
+// ════════════════════════════════════════
+function updateStep4Summary() {
+ if (bState.svc) document.getElementById('s4svc').textContent = bState.svc;
+ if (bState.prov) document.getElementById('s4prov').textContent = bState.prov;
+ if (bState.uni) document.getElementById('s4uni').textContent = bState.uni;
+ // Set minimum date to today
+ var today = new Date().toISOString().split('T')[0];
+ var dateEl = document.getElementById('b-date');
+ if (dateEl && !dateEl.value) dateEl.min = today;
+}
+
+function validateAndGoStep5() {
+ var fn = document.getElementById('b-fn').value.trim();
+ var ph = document.getElementById('b-ph').value.trim();
+ var addr = document.getElementById('b-addr').value.trim();
+ var date = document.getElementById('b-date').value;
+ if (!fn) { CF.toast('Please enter your first name.', 'error'); return; }
+ if (!ph) { CF.toast('Please enter your phone / WhatsApp number.', 'error'); return; }
+ if (!addr) { CF.toast('Please enter your room / block / building.', 'error'); return; }
+ if (!date) { CF.toast('Please select a date.', 'error'); return; }
+ goStep(5);
+}
+
+// ════════════════════════════════════════
+// STEP 5: REVIEW & PAYMENT
+// ════════════════════════════════════════
+function buildReview() {
+ var g = function(id) { var el = document.getElementById(id); return el ? (el.value || '—') : '—'; };
+ var price = bState.svcMin === 0 ? 'Free / Custom (negotiate in chat)' : (CF.fmtRange(bState.svcMin, bState.svcMax) + ' — negotiate in chat');
+ var rows = [
+ ['Service', bState.svc || '—'],
+ ['Provider', bState.prov + ' &nbsp; ' + bState.provRating],
+ ['Campus', bState.uni || '—'],
+ ['Name', g('b-fn') + ' ' + g('b-ln')],
+ ['Contact', g('b-ph')],
+ ['Email', g('b-em')],
+ ['Location', g('b-addr')],
+ ['Landmark', g('b-land')],
+ ['Date', g('b-date')],
+ ['Time', g('b-time')],
+ ['Frequency', g('b-freq')],
+ ['Duration', g('b-dur')],
+ ['Budget / Rate', g('b-budget') || 'To negotiate in chat'],
+ ['Notes', g('b-note') || 'None'],
+ ['Price range', price],
+ ];
+ var el = document.getElementById('reviewTable');
+ if (el) el.innerHTML = rows.map(function(r, i) {
+ return '<div class="review-row" style="background:' + (i%2===0?'#0a3d5c':'#083344') + '">' +
+ '<span class="review-key">' + r[0] + '</span>' +
+ '<span class="review-val">' + r[1] + '</span>' +
+ '</div>';
+ }).join('');
+}
+
+function selPayCard(el, val) {
+ document.querySelectorAll('.pay-card').forEach(function(c) { c.classList.remove('sel'); });
+ el.classList.add('sel');
+ bState.payMethod = val;
+}
+function showMomo() { document.getElementById('momoBox').style.display = 'grid'; }
+function hideMomo() { document.getElementById('momoBox').style.display = 'none'; }
+function selTiming(t) {
+ bState.payTiming = t;
+ document.getElementById('timingNow').classList.toggle('sel', t === 'now');
+ document.getElementById('timingAfter').classList.toggle('sel', t === 'after');
+}
+
+function confirmBooking() {
+ if (bState.payMethod === 'momo') {
+ var num = document.getElementById('momoNum').value.trim();
+ var nm = document.getElementById('momoName').value.trim();
+ if (!num || !nm) { CF.toast('Please enter your mobile money name and number.', 'error'); return; }
+ }
+ var btn = document.getElementById('confirmBtn');
+ btn.textContent = 'Confirming...';
+ btn.disabled = true;
+
+ var ref = 'CF-' + Date.now().toString().slice(-6);
+ var bookingData = {
+ name: document.getElementById('b-fn').value.trim() + ' ' + (document.getElementById('b-ln')||{value:''}).value.trim(),
+ phone: document.getElementById('b-ph').value.trim(),
+ email: document.getElementById('b-em') ? document.getElementById('b-em').value.trim() : '',
+ service: bState.svc,
+ provider: bState.prov,
+ providerWa: bState.provWa,
+ uni: bState.uni,
+ location: document.getElementById('b-addr') ? document.getElementById('b-addr').value.trim() : '',
+ date: document.getElementById('b-date').value,
+ time: document.getElementById('b-time') ? document.getElementById('b-time').value : '',
+ notes: document.getElementById('b-note') ? document.getElementById('b-note').value : '',
+ budget: document.getElementById('b-budget') ? document.getElementById('b-budget').value : '',
+ payMethod: bState.payMethod,
+ payTiming: bState.payTiming,
+ };
+
+ function finishBooking(savedRef) {
+ var methodLabels = {cash_usd:'Cash USD', cash_zmw:'Cash Kwacha', cash_zar:'Cash Rands', momo:'Mobile Money', bank:'Bank Transfer', wallet:'CampusFlow Wallet'};
+ var receipt = document.getElementById('doneReceipt');
+ if (receipt) {
+ receipt.innerHTML = [
+ ['Reference', savedRef],
+ ['Service', bState.svc],
+ ['Provider', bState.prov],
+ ['Campus', bState.uni],
+ ['Date', bookingData.date],
+ ['Time', bookingData.time],
+ ['Payment', methodLabels[bState.payMethod] + ' — ' + (bState.payTiming === 'now' ? 'Pay Now' : 'Pay After Service')],
+ ].map(function(r) {
+ return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1a6a9e;font-size:13px;">' +
+ '<span style="color:#bfdbfe">' + r[0] + '</span>' +
+ '<span style="font-weight:700;color:#f0f8ff">' + r[1] + '</span>' +
+ '</div>';
+ }).join('');
+ }
+ document.getElementById('doneNotifText').textContent = bState.prov + ' has been notified for ' + bState.svc + '. They will WhatsApp you within 15 minutes.';
+ btn.textContent = ' Confirm Booking';
+ btn.disabled = false;
+ goStep(6);
+ CF.toast('Booking confirmed! Provider notified.', 'success');
+ if (bState.provWa) {
+ setTimeout(function() {
+ var msg = encodeURIComponent('Hi ' + bState.prov + '! I just booked via CampusFlow for ' + bState.svc + ' on ' + bookingData.date + '. Reference: ' + savedRef + '. Please confirm!');
+ window.open('https://wa.me/' + bState.provWa + '?text=' + msg, '_blank');
+ }, 1200);
+ }
+ }
+
+ // Save to PocketBase first
+ if (window.DB && window._pb) {
+ DB.createBooking(bookingData).then(function(saved) {
+ finishBooking(saved.reference || ref);
+ }).catch(function(e) {
+ console.warn('Booking save error:', e);
+ finishBooking(ref); // still complete the booking locally
+ });
+ } else {
+ setTimeout(function() { finishBooking(ref); }, 800);
+ }
+}
+
+function bookAnother() {
+ bState = {svc:'', svcMin:0, svcMax:0, country:'', uni:'', prov:'', provWa:'', provRating:0, payMethod:'cash_usd', payTiming:'now'};
+ filteredProvs = PROVS.slice();
+ var btn = document.getElementById('confirmBtn');
+ if (btn) { btn.textContent = ' Confirm Booking'; btn.disabled = false; }
+ renderServices();
+ goStep(1);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DB !== 'undefined') DB.initPrivacyBanner();
+ renderServices();
+ CF.onCurrencyChange = function() { renderServices(); renderProviders(); };
+});
+window.addEventListener('load', renderServices);
+</script><!-- Service Worker registration for speed + offline --><script>
+ if('serviceWorker' in navigator){
+ window.addEventListener('load', function(){
+ navigator.serviceWorker.register('/sw.js')
+ .then(function(){ console.log('SW registered'); })
+ .catch(function(e){ console.log('SW error:', e); });
+ });
+ }
+ </script><script>
+/* Button safety net — runs on every page */
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DB !== 'undefined') DB.initPrivacyBanner();
+ // Any button that calls an async function gets auto-recovery
+ document.querySelectorAll('.btn').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ var b = this;
+ if (b.tagName === 'BUTTON') {
+ setTimeout(function() { b.disabled = false; }, 6000);
+ }
+ });
+ });
+});
+</script><script src="/campusflow-widget.js" defer></script></body></html>

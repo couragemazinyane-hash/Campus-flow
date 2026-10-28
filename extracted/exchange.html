@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow — Exchange Rates</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* ── EXCHANGE HERO ── */
+.ex-hero {
+ background: #0f0f0f; border-radius: 24px;
+ padding: 40px 32px; margin-bottom: 28px;
+ display: flex; flex-direction: column; gap: 20px;
+}
+.ex-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #0ea5e9; }
+.ex-hero-title { font-size: 15px; color: #888; font-family: var(--font); }
+.ex-hero-rate { font-size: 3.8rem; font-weight: 900; color: #fff; line-height: 1; font-family: var(--font); }
+.ex-hero-rate span { font-size: 1.2rem; font-weight: 500; color: #666; }
+.ex-hero-change { font-size: 13px; font-weight: 700; color: #22c55e; }
+.ex-hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #2a2a2a; border-radius: 16px; overflow: hidden; margin-top: 8px; }
+.ex-stat-box { background: #1a1a1a; padding: 18px 14px; }
+.ex-stat-label { font-size: 11px; color: #666; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+.ex-stat-val { font-size: 20px; font-weight: 900; color: #fff; font-family: var(--font); }
+.ex-stat-sub { font-size: 11px; color: #666; margin-top: 2px; }
+
+/* ── RATE GRID ── */
+.rate-card { background: #fff; border: 1.5px solid #ebebeb; border-radius: 20px; padding: 28px; margin-bottom: 24px; }
+.rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 14px; margin-bottom: 24px; }
+.rate-box {
+ background: #0f0f0f; border: 1.5px solid #1a1a1a; border-radius: 16px;
+ padding: 20px; text-align: center; transition: border-color .2s, transform .2s;
+}
+.rate-box:hover { border-color: #0ea5e9; transform: translateY(-2px); }
+.rb-pair { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #666; margin-bottom: 10px; }
+.rb-rate { font-size: 1.6rem; font-weight: 900; color: #fff; font-family: var(--font); }
+.rb-change { font-size: 11px; font-weight: 700; margin-top: 6px; }
+.up { color: #22c55e; } .dn { color: #ef4444; }
+
+/* ── CALCULATOR ── */
+.calc-card { background: #fff; border: 1.5px solid #ebebeb; border-radius: 20px; padding: 28px; margin-bottom: 24px; }
+.calc-card select, .calc-card input {
+ border-radius: 12px; border: 1.5px solid #ebebeb; padding: 12px 14px;
+ font-size: 15px; font-family: var(--font); outline: none; transition: border-color .2s;
+}
+.calc-card select:focus, .calc-card input:focus { border-color: #0a0a0a; }
+.ex-result {
+ background: #0f0f0f; border-radius: 16px;
+ padding: 28px; text-align: center; margin: 18px 0;
+}
+.ex-big { font-size: 3rem; font-weight: 900; color: #fff; font-family: var(--font); }
+.ex-sub { font-size: .85rem; color: #888; margin-top: 6px; }
+.ex-result-meta { display: flex; gap: 20px; justify-content: center; margin-top: 16px; }
+.ex-meta-item { text-align: center; }
+.ex-meta-label { font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+.ex-meta-val { font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px; }
+
+/* ── PRICE TABLE ── */
+.price-table { background: #fff; border: 1.5px solid #ebebeb; border-radius: 16px; overflow: hidden; }
+.pt-header { display: grid; grid-template-columns: 2fr 1fr 1fr; background: #0f0f0f; color: #888; padding: 12px 18px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.pt-row { display: grid; grid-template-columns: 2fr 1fr 1fr; padding: 14px 18px; border-bottom: 1px solid #f4f4f5; font-size: .85rem; align-items: center; transition: background .15s; }
+.pt-row:last-child { border-bottom: none; }
+.pt-row:hover { background: #f8fafc; }
+.pt-svc { font-weight: 600; color: #0a0a0a; }
+.pt-usd { color: #0ea5e9; font-weight: 700; }
+.pt-zmw { color: #16a34a; font-weight: 700; }
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp; 1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities live</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" target="_blank">Join WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Boarding houses available &mdash; <a href="boardinghouse.html">Find &amp; List rooms</a></div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="nav-link" href="loans.html">Loans</a>
+ <a class="nav-link" href="transport.html">Transport</a>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>UNZA</strong><span>University of Zambia</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>CBU</strong><span>Copperbelt University</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>University of Zimbabwe</strong><span>Harare</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>All Campuses &rsaquo;</strong><span>Browse all universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="list.html">List / Advertise</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn active" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Exchange Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="list.html">List / Advertise</a>
+ <a class="mobile-link cf-wa" href="#">Join WhatsApp Community</a>
+ <div style="padding:16px;margin-top:8px"><a class="btn btn-primary btn-full" href="services.html">Book a Service</a></div>
+</div>
+
+
+<div class="container" style="padding-top:24px">
+ <!-- DARK HERO DASHBOARD -->
+ <div class="ex-hero">
+ <div>
+ <div class="ex-hero-eyebrow"> LIVE EXCHANGE RATES</div>
+ <div class="ex-hero-title" style="margin-top:6px">Your Money. Finally Yours.</div>
+ </div>
+ <div>
+ <div class="ex-hero-rate" id="heroRate">K27,000 <span>ZMW</span></div>
+ <div style="font-size:14px;color:#888;margin-top:6px">1 USD = <span id="heroRateSub">K27,000</span> · Updated <span id="lastUpdated">just now</span></div>
+ <div class="ex-hero-change" style="margin-top:8px">↑ +12.4% vs last quarter</div>
+ </div>
+ <div class="ex-hero-stats">
+ <div class="ex-stat-box">
+ <div class="ex-stat-label">USD/ZMW</div>
+ <div class="ex-stat-val live-zmw">K27,000</div>
+ <div class="ex-stat-sub">Zambia</div>
+ </div>
+ <div class="ex-stat-box">
+ <div class="ex-stat-label">USD/ZAR</div>
+ <div class="ex-stat-val live-zar">R18.50</div>
+ <div class="ex-stat-sub">South Africa</div>
+ </div>
+ <div class="ex-stat-box">
+ <div class="ex-stat-label">USD/ZWL</div>
+ <div class="ex-stat-val" id="heroZwl">3,600</div>
+ <div class="ex-stat-sub">Zimbabwe</div>
+ </div>
+ <div class="ex-stat-box">
+ <div class="ex-stat-label">Last Update</div>
+ <div class="ex-stat-val" style="font-size:14px" id="heroUpdate">Live</div>
+ <div class="ex-stat-sub">Hourly refresh</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- LIVE RATES GRID -->
+ <div class="rate-card">
+ <h3 style="font-weight:900;margin-bottom:16px;font-family:var(--font);color:#0a0a0a">Live Rates</h3>
+ <div class="rate-grid" id="rateGrid"></div>
+ <p style="font-size:.75rem;color:#888;margin-top:8px">️ Rates are indicative and updated hourly. Always confirm with your bank or mobile money provider.</p>
+ </div>
+
+ <!-- CALCULATOR -->
+ <div class="calc-card">
+ <h3 style="font-family:'Syne',sans-serif;font-weight:800;margin-bottom:4px">Currency Calculator</h3>
+ <p style="font-size:.85rem;color:var(--ink2);margin-bottom:4px">Convert any amount instantly. Auto-detects your country.</p>
+ <div id="ipNote" style="font-size:11px;color:var(--sky3);margin-bottom:14px">Detecting your location…</div>
+ <div class="fgrid">
+ <div class="fg"><label>Amount</label><input type="number" id="calcAmt" value="10" min="0" step="0.01" oninput="calcEx()"/></div>
+ <div class="fg"><label>From</label>
+ <select id="calcFrom" onchange="calcEx()">
+ <option value="USD">USD ($)</option>
+ <option value="ZMW">ZMW (K)</option>
+ <option value="ZAR">ZAR (R)</option>
+ <option value="ZIG">ZIG (Zimbabwe Gold)</option>
+ </select>
+ </div>
+ <div class="fg"><label>To</label>
+ <select id="calcTo" onchange="calcEx()">
+ <option value="ZMW">ZMW (K)</option>
+ <option value="USD">USD ($)</option>
+ <option value="ZAR">ZAR (R)</option>
+ <option value="ZIG">ZIG (Zimbabwe Gold)</option>
+ </select>
+ </div>
+ <div class="fg" style="display:flex;align-items:flex-end"><button class="btn btn-ghost btn-full" onclick="swapCurrencies()">⇄ Swap</button></div>
+ </div>
+ <div class="ex-result">
+ <div class="ex-big" id="exResult">K270,000</div>
+ <div class="ex-sub" id="exSubtitle">10 USD = K270,000 ZMW at current rate</div>
+ </div>
+ </div>
+
+ <!-- SERVICE PRICE TABLE -->
+ <h3 style="font-family:'Syne',sans-serif;font-weight:800;margin-bottom:8px">All Service Prices</h3>
+ <p style="font-size:.85rem;color:var(--ink2);margin-bottom:16px">Every CampusFlow service — capped at $10 — shown in both currencies.</p>
+ <div class="price-table">
+ <div class="pt-header" style="grid-template-columns:2fr 1fr 1fr 1fr"><span>Service</span><span>USD</span><span>ZMW</span><span>ZAR</span></div>
+ <div id="priceTableBody"></div>
+ </div>
+</div>
+
+<footer>
+ <div class="foot-grid">
+ <div class="foot-brand"><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Live currency tools for campus students.</p></div>
+ <div class="foot-col"><h4>Tools</h4><a href="exchange.html">Calculator</a><a href="exchange.html">Live Rates</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a>+263 776 528 585</a><a>+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>© 2026 CampusFlow</span><span>Rates are indicative only</span></div>
+</footer>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+const SERVICES_EX = [
+ [' Room Cleaning',5],[' Phone Repair',8],[' Laptop Repair',9],[' Gadget Commission',2],
+ [' Laundry per bag',4],[' Grocery Errands',3],[' Moving Help',7],[' Lawn & Garden',4],
+ [' Tutoring / hr',8],[' Food Delivery',2],[' Haircut',4],[' Photography',9],
+ [' Design / Logo',6],[' Bike Taxi',2],[' Marketplace Fee',2],[' Bus (internal)',3],
+];
+
+const RATES_DATA = [
+ {pair:'USD / ZMW',base:1,fn:()=>CF.USD_ZMW,change:'+0.3%',dir:'up'},
+ {pair:'ZMW / USD',base:1,fn:()=>(1/CF.USD_ZMW).toFixed(6),change:'-0.1%',dir:'dn'},
+ {pair:'USD / ZAR',base:1,fn:()=>CF.USD_ZAR.toFixed(2),change:'+0.2%',dir:'up'},
+ {pair:'ZAR / USD',base:1,fn:()=>(1/CF.USD_ZAR).toFixed(4),change:'-0.2%',dir:'dn'},
+ {pair:'USD / ZIG',base:1,fn:()=>13.5,change:'+0.8%',dir:'up'},
+ {pair:'ZIG / USD',base:1,fn:()=>(1/13.5).toFixed(4),change:'-0.8%',dir:'dn'},
+ {pair:'ZMW / ZIG',base:1,fn:()=>(13.5/CF.USD_ZMW).toFixed(5),change:'+0.5%',dir:'up'},
+ {pair:'$10 in ZMW',base:10,fn:()=>(10*CF.USD_ZMW).toLocaleString(),change:'',dir:'up'},
+];
+
+function renderRateGrid() {
+ document.getElementById('rateGrid').innerHTML = RATES_DATA.map(r=>`
+ <div class="rate-box" style="cursor:default">
+ <div class="rb-pair">${r.pair}</div>
+ <div class="rb-rate">${r.fn()}</div>
+ ${r.change?`<div class="rb-change ${r.dir}">${r.dir==='up'?'▲':'▼'} ${r.change}</div>`:''}
+ </div>
+ `).join('');
+ document.getElementById('heroRate').textContent = 'K'+CF.USD_ZMW.toLocaleString();
+ document.getElementById('heroRateSub').textContent = 'K'+CF.USD_ZMW.toLocaleString();
+}
+
+const SYM = {USD:'$',ZMW:'K',ZAR:'R',ZIG:'ZIG '};
+function fmtCur(v,c){
+ if(isNaN(v)) return SYM[c]+'0';
+ if(v>=1000) return SYM[c]+v.toLocaleString(undefined,{maximumFractionDigits:2});
+ if(v>=1) return SYM[c]+v.toFixed(2);
+ return SYM[c]+v.toFixed(6);
+}
+
+function calcEx() {
+ const amt = parseFloat(document.getElementById('calcAmt').value)||0;
+ const from = document.getElementById('calcFrom').value;
+ const to = document.getElementById('calcTo').value;
+ const ZIG_USD = 1/13.5;
+ let result = amt;
+
+ if(from===to){result=amt;}
+ else if(from==='USD'&&to==='ZMW'){result=amt*CF.USD_ZMW;}
+ else if(from==='ZMW'&&to==='USD'){result=amt/CF.USD_ZMW;}
+ else if(from==='USD'&&to==='ZAR'){result=amt*CF.USD_ZAR;}
+ else if(from==='ZAR'&&to==='USD'){result=amt/CF.USD_ZAR;}
+ else if(from==='ZMW'&&to==='ZAR'){result=(amt/CF.USD_ZMW)*CF.USD_ZAR;}
+ else if(from==='ZAR'&&to==='ZMW'){result=(amt/CF.USD_ZAR)*CF.USD_ZMW;}
+ else if(from==='USD'&&to==='ZIG'){result=amt*13.5;}
+ else if(from==='ZIG'&&to==='USD'){result=amt*ZIG_USD;}
+ else if(from==='ZMW'&&to==='ZIG'){result=amt/CF.USD_ZMW*13.5;}
+ else if(from==='ZIG'&&to==='ZMW'){result=amt*ZIG_USD*CF.USD_ZMW;}
+ else if(from==='ZAR'&&to==='ZIG'){result=(amt/CF.USD_ZAR)*13.5;}
+ else if(from==='ZIG'&&to==='ZAR'){result=amt*ZIG_USD*CF.USD_ZAR;}
+
+ document.getElementById('exResult').textContent = fmtCur(result,to);
+ document.getElementById('exSubtitle').textContent = `${fmtCur(amt,from)} = ${fmtCur(result,to)} at live rate`;
+}
+
+function swapCurrencies() {
+ const f=document.getElementById('calcFrom');
+ const t=document.getElementById('calcTo');
+ const tmp=f.value; f.value=t.value; t.value=tmp;
+ calcEx();
+}
+
+// IP auto-detection for currency focus
+fetch('https://ipapi.co/json/')
+ .then(r=>r.json())
+ .then(d=>{
+ const note = document.getElementById('ipNote');
+ const country = d.country_code;
+ const from = document.getElementById('calcFrom');
+ const to = document.getElementById('calcTo');
+ if(country==='ZM'){from.value='ZMW';to.value='USD';note.textContent=' Detected: Zambia — showing ZMW ↔ USD';}
+ else if(country==='ZW'){from.value='ZIG';to.value='USD';note.textContent=' Detected: Zimbabwe — showing ZIG ↔ USD';}
+ else if(country==='ZA'){from.value='ZAR';to.value='USD';note.textContent=' Detected: South Africa — showing ZAR ↔ USD';}
+ else{note.textContent=' Detected: '+d.country_name+' — showing USD';from.value='USD';to.value='ZMW';}
+ calcEx();
+ })
+ .catch(()=>{
+ document.getElementById('ipNote').textContent='';
+ calcEx();
+ });
+
+function renderPriceTable() {
+ document.getElementById('priceTableBody').innerHTML = SERVICES_EX.map(([svc,usd])=>`
+ <div class="pt-row" style="grid-template-columns:2fr 1fr 1fr 1fr">
+ <span class="pt-svc">${svc}</span>
+ <span class="pt-usd">$${usd}</span>
+ <span class="pt-zmw">K${(usd*CF.USD_ZMW).toLocaleString()}</span>
+ <span style="color:#e07b00;font-weight:700">R${(usd*CF.USD_ZAR).toFixed(0)}</span>
+ </div>
+ `).join('');
+}
+
+CF.onCurrencyChange = () => { renderRateGrid(); renderPriceTable(); calcEx(); };
+renderRateGrid();
+renderPriceTable();
+calcEx();
+setInterval(()=>{ CF.fetchRate(); document.getElementById('lastUpdated').textContent='just now'; }, 60000);
+</script>
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:440px">
+ <div class="modal-header"><h2>Payment Details</h2><button class="modal-close" onclick="document.getElementById('paymentModal').classList.remove('open')">&#10005;</button></div>
+ <div class="modal-body">
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Payment Method</div>
+ <label class="pay-option selected" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_usd" checked/><div><div class="pay-option-label">Cash USD</div><div class="pay-option-desc">Pay in US dollars</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_zmw"/><div><div class="pay-option-label">Cash Kwacha (ZMW)</div><div class="pay-option-desc">Pay in Zambian Kwacha</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='block'"><input type="radio" name="payMethod" value="momo"/><div><div class="pay-option-label">Mobile Money</div><div class="pay-option-desc">Airtel Money, MTN MoMo, EcoCash</div></div></label>
+ <div id="momoFields" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Account Name</label><input type="text" id="momoName" placeholder="Full name on account"/></div>
+ <div class="fg"><label>Mobile Money Number</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Network</label><select id="momoNetwork"><option>Airtel Money (ZM)</option><option>MTN MoMo (ZM)</option><option>EcoCash (ZW)</option><option>MTN MoMo (SA)</option></select></div>
+ </div>
+ <div style="background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:6px;padding:10px;margin-top:10px;font-size:12px;color:var(--sky2)"><strong>How it works:</strong> A payment request will be sent to your mobile money number. You will receive a prompt on your phone to approve payment.</div>
+ </div>
+ </div>
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">When to Pay</div>
+ <label class="pay-option" style="border-color:var(--sky);background:var(--skylt)"><input type="radio" name="payTiming" value="now" checked/><div><div class="pay-option-label">Pay Now</div><div class="pay-option-desc">Payment confirmed upfront</div></div></label>
+ <label class="pay-option"><input type="radio" name="payTiming" value="after"/><div><div class="pay-option-label">Pay on Delivery / After Service</div><div class="pay-option-desc">Pay once service is completed or item received</div></div></label>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" id="payConfirmBtn">Confirm Payment Method</button>
+ </div>
+ </div>
+</div>
+
+ <!-- Service Worker registration for speed + offline -->
+ <script>
+ if('serviceWorker' in navigator){
+ window.addEventListener('load', function(){
+ navigator.serviceWorker.register('/sw.js')
+ .then(function(){ console.log('SW registered'); })
+ .catch(function(e){ console.log('SW error:', e); });
+ });
+ }
+ </script>
+<script src="/campusflow-widget.js" defer></script></body>
+</html>

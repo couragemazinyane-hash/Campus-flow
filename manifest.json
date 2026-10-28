@@ -1,0 +1,32 @@
+{
+  "name": "CampusFlow",
+  "short_name": "CampusFlow",
+  "description": "Student services platform across Zambia, Zimbabwe and South Africa",
+  "start_url": "https://campus-flow.online/",
+  "scope": "https://campus-flow.online/",
+  "display": "standalone",
+  "background_color": "#0c4a6e",
+  "theme_color": "#0c4a6e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/0c4a6e/ffffff?text=CF",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/0c4a6e/ffffff?text=CF",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "education",
+    "lifestyle",
+    "utilities"
+  ],
+  "lang": "en",
+  "dir": "ltr"
+}

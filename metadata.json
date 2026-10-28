@@ -1,0 +1,7 @@
+{
+  "name": "CampusFlow",
+  "description": "Student services platform for booking services, shopping the marketplace, soft loans, finding boarding houses, and cross-border transport across Zambia, Zimbabwe, and South Africa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

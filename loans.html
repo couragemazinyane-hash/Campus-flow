@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow — Loans & Soft Loans</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* ── HOW IT WORKS ── */
+.how-section{padding:60px 0;text-align:center}
+.how-label{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0ea5e9;margin-bottom:12px}
+.how-title{font-size:28px;font-weight:900;color:#0a0a0a;margin-bottom:8px;font-family:var(--font)}
+.how-sub{color:#888;font-size:15px;margin-bottom:40px}
+.how-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:800px;margin:0 auto}
+.how-step{background:#fff;border:1.5px solid #ebebeb;border-radius:20px;overflow:hidden;transition:transform .2s,box-shadow .2s;text-align:left}
+.how-step:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.08)}
+.how-step-img{height:160px;background:#f4f4f5;display:flex;align-items:center;justify-content:center;font-size:56px;border-radius:16px;margin:16px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe)}
+.how-step-body{padding:0 20px 20px}
+.how-step-num{font-size:13px;font-weight:700;color:#0ea5e9;margin-bottom:6px}
+.how-step-title{font-size:16px;font-weight:800;color:#0a0a0a;margin-bottom:6px;font-family:var(--font)}
+.how-step-desc{font-size:13px;color:#888;line-height:1.6}
+
+/* ── PRICING / LOAN CARDS ── */
+.pricing-section{background:#0f0f0f;border-radius:24px;padding:48px 32px;margin:40px 0}
+.pricing-label{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#0ea5e9;text-align:center;margin-bottom:12px}
+.pricing-title{font-size:28px;font-weight:900;color:#fff;text-align:center;margin-bottom:8px;font-family:var(--font)}
+.pricing-sub{color:#888;font-size:15px;text-align:center;margin-bottom:40px}
+.loan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.loan-card{background:#1a1a1a;border:1.5px solid #2a2a2a;border-radius:20px;padding:28px;transition:transform .2s,border-color .2s;position:relative}
+.loan-card:hover{transform:translateY(-3px);border-color:#0ea5e9}
+.loan-card.featured{border-color:#0ea5e9;background:#0a1628}
+.loan-card.featured::before{content:'RECOMMENDED';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#0ea5e9,#38bdf8);color:#fff;font-size:10px;font-weight:800;letter-spacing:2px;padding:4px 16px;border-radius:100px}
+.loan-type{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#666;margin-bottom:12px}
+.loan-name{font-size:20px;font-weight:900;color:#fff;margin-bottom:4px;font-family:var(--font)}
+.loan-rate-big{font-size:38px;font-weight:900;color:#fff;line-height:1;margin:16px 0 4px;font-family:var(--font)}
+.loan-rate-big span{font-size:15px;font-weight:500;color:#888}
+.loan-period{font-size:13px;color:#888;margin-bottom:20px}
+.loan-cta{width:100%;padding:14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;border:none;font-family:var(--font);transition:all .2s;margin-bottom:20px}
+.loan-cta-default{background:#2a2a2a;color:#fff}
+.loan-cta-default:hover{background:#333}
+.loan-cta-featured{background:#0ea5e9;color:#fff}
+.loan-cta-featured:hover{background:#0284c7}
+.loan-features{display:flex;flex-direction:column;gap:10px}
+.lf-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#aaa}
+.lf-item::before{content:'';color:#0ea5e9;font-weight:900;flex-shrink:0}
+
+/* ── CALCULATOR ── */
+.calc-card{background:#fff;border:1.5px solid #ebebeb;border-radius:20px;padding:28px;margin-top:40px}
+.calc-result{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:1.5px solid #bae6fd;border-radius:16px;padding:24px;text-align:center;margin:20px 0}
+.calc-amount{font-size:2.8rem;font-weight:900;color:#0284c7;font-family:var(--font)}
+.calc-sub{font-size:.85rem;color:#888;margin-top:4px}
+
+/* ── APPLY FORM ── */
+.apply-panel{background:#fff;border:1.5px solid #ebebeb;border-radius:20px;padding:28px;margin-top:24px}
+.apply-panel input,.apply-panel select,.apply-panel textarea{border-radius:12px;border:1.5px solid #ebebeb;padding:12px 14px;font-size:14px;transition:border-color .2s}
+.apply-panel input:focus,.apply-panel select:focus,.apply-panel textarea:focus{border-color:#0a0a0a;outline:none}
+
+/* SOFT STEPS */
+.soft-explain{background:#f8fafc;border:1.5px solid #ebebeb;border-radius:20px;padding:28px;margin-top:24px}
+.soft-explain h3{font-weight:900;color:#0a0a0a;margin-bottom:8px;font-family:var(--font)}
+.soft-explain p{font-size:.88rem;color:#888;line-height:1.65}
+.soft-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.soft-step{background:#fff;border-radius:14px;padding:16px;border:1.5px solid #ebebeb}
+.soft-step .snum{font-size:1.8rem;font-weight:900;color:#e0f2fe;margin-bottom:6px;font-family:var(--font)}
+.soft-step .stitle{font-weight:800;font-size:.9rem;color:#0a0a0a;margin-bottom:3px}
+.soft-step .sdesc{font-size:.78rem;color:#888;line-height:1.5}
+
+/* HISTORY */
+.loan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp; 1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities live</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" class="cf-wa" href="https://chat.whatsapp.com/Bl8Gj6OKGdo5UcsGz3nbCw?mode=gi_t" target="_blank">Join WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Boarding houses available &mdash; <a href="boardinghouse.html">Find &amp; List rooms</a></div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="nav-link" href="loans.html">Loans</a>
+ <a class="nav-link" href="transport.html">Transport</a>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>UNZA</strong><span>University of Zambia</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>CBU</strong><span>Copperbelt University</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>University of Zimbabwe</strong><span>Harare</span></a>
+ <a class="dropdown-item" href="providers.html"><strong>All Campuses &rsaquo;</strong><span>Browse all universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="list.html">List / Advertise</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn active" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Exchange Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link cf-wa" href="#">Join WhatsApp Community</a>
+ <div style="padding:16px;margin-top:8px"><a class="btn btn-primary btn-full" href="services.html">Book a Service</a></div>
+</div>
+
+
+<div class="page-hero">
+ <p class="eyebrow">Loans & Finance</p>
+ <h1>Student Loans &amp;<br/>Soft Loans</h1>
+ <p>Peer-to-peer soft loans, emergency funds, and micro-credit — designed for student life. No bank required. No hidden charges.</p>
+ <div class="hero-tags">
+ <span class="htag"> 0% Soft Loans</span>
+ <span class="htag"> Emergency Funds</span>
+ <span class="htag"> Peer Lending</span>
+ <span class="htag">🇿🇲 ZMW &amp; USD</span>
+ <span class="htag">🇿🇼 Zimbabwe too</span>
+ <span class="htag">No bank needed</span>
+ </div>
+</div>
+
+<div class="container">
+
+ <!-- HOW IT WORKS -->
+ <div class="how-section">
+ <p class="how-label">HOW TO GET STARTED</p>
+ <h2 class="how-title">Simple. Transparent. Fast.</h2>
+ <p class="how-sub">Get financial support in under 3 minutes with our streamlined process.</p>
+ <div class="how-steps">
+ <div class="how-step">
+ <div class="how-step-img"></div>
+ <div class="how-step-body">
+ <div class="how-step-num">1</div>
+ <div class="how-step-title">Create your account</div>
+ <div class="how-step-desc">Register on CampusFlow with your student email and verify your campus.</div>
+ </div>
+ </div>
+ <div class="how-step">
+ <div class="how-step-img"></div>
+ <div class="how-step-body">
+ <div class="how-step-num">2</div>
+ <div class="how-step-title">Choose your loan</div>
+ <div class="how-step-desc">Pick the loan type that matches your need and fill in the quick form.</div>
+ </div>
+ </div>
+ <div class="how-step">
+ <div class="how-step-img"></div>
+ <div class="how-step-body">
+ <div class="how-step-num">3</div>
+ <div class="how-step-title">Get funded fast</div>
+ <div class="how-step-desc">A lender contacts you on WhatsApp and transfers funds same day.</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- DARK PRICING SECTION -->
+ <div class="pricing-section">
+ <p class="pricing-label">PLANS &amp; PRICING</p>
+ <h2 class="pricing-title">Loans That Work For You</h2>
+ <p class="pricing-sub">Choose the right support for your situation.</p>
+ <div class="loan-grid">
+ <!-- Soft Loan -->
+ <div class="loan-card">
+ <div class="loan-type">Most Popular</div>
+ <div class="loan-name">Soft Loan</div>
+ <div class="loan-rate-big">$0<span>/fee</span></div>
+ <div class="loan-period">0% interest · Up to $50 · 30 days</div>
+ <button class="loan-cta loan-cta-default" onclick="selectLoan('Soft Loan',50,0,30)">Apply Now →</button>
+ <div class="loan-features" id="sl-min">
+ <div class="lf-item">Zero interest, zero fees</div>
+ <div class="lf-item">Student lends to student</div>
+ <div class="lf-item">WhatsApp agreement</div>
+ <div class="lf-item">No credit check needed</div>
+ </div>
+ </div>
+ <!-- Emergency Fund -->
+ <div class="loan-card featured">
+ <div class="loan-type">Fast Access</div>
+ <div class="loan-name">Emergency Fund</div>
+ <div class="loan-rate-big">5%<span>/flat</span></div>
+ <div class="loan-period">Same-day · Up to $30 · 7 days</div>
+ <button class="loan-cta loan-cta-featured" id="ef-min" onclick="selectLoan('Emergency Fund',30,5,7)">Apply Now →</button>
+ <div class="loan-features">
+ <div class="lf-item">Same-day disbursement</div>
+ <div class="lf-item">For urgent needs — food, fees, transport</div>
+ <div class="lf-item">Mobile money or cash</div>
+ <div class="lf-item">1 campus guarantor required</div>
+ </div>
+ </div>
+ <!-- Study Loan -->
+ <div class="loan-card">
+ <div class="loan-type">Academic</div>
+ <div class="loan-name">Study Loan</div>
+ <div class="loan-rate-big">10%<span>/90d</span></div>
+ <div class="loan-period">Low rate · Up to $100 · 90 days</div>
+ <button class="loan-cta loan-cta-default" id="stl-min" onclick="selectLoan('Study Loan',100,10,90)">Apply Now →</button>
+ <div class="loan-features">
+ <div class="lf-item">For textbooks, printing, stationery</div>
+ <div class="lf-item">Repayable in instalments</div>
+ <div class="lf-item">Needs proof of enrollment</div>
+ <div class="lf-item">Zambia &amp; Zimbabwe</div>
+ </div>
+ </div>
+
+ <!-- Lend Money -->
+ <div class="loan-card">
+ <div class="loan-header" style="background:linear-gradient(135deg,#4a1d96,#7c3aed)">
+ <div class="loan-type">Earn Interest</div>
+ <div class="loan-name">Lend to Students</div>
+ <div class="loan-rate">Earn 5–15% return</div>
+ </div>
+ <div class="loan-body">
+ <div class="loan-amounts">
+ <div class="la-box"><div class="la-label">Min Lend</div><div class="la-val" id="lend-min">$5</div></div>
+ <div class="la-box"><div class="la-label">Max Lend</div><div class="la-val">$200</div></div>
+ </div>
+ <div class="loan-features">
+ <div class="lf-item"><span class="lf-icon"></span>Earn 5–15% on your idle cash</div>
+ <div class="lf-item"><span class="lf-icon"></span>Support fellow campus students</div>
+ <div class="lf-item"><span class="lf-icon"></span>You control who you lend to</div>
+ <div class="lf-item"><span class="lf-icon"></span>WhatsApp-based agreements</div>
+ <div class="lf-item"><span class="lf-icon"></span>Build your campus reputation</div>
+ </div>
+ <button class="btn btn-full" style="background:#7c3aed;color:#fff" onclick="selectLoan('Lender Registration',200,15,30)">Register as Lender</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- SOFT LOAN EXPLAINER -->
+ <div class="soft-explain">
+ <h3> How Soft Loans Work</h3>
+ <p>CampusFlow soft loans are informal peer-to-peer agreements between students. No banks, no interest, just trust — backed by campus reputation and WhatsApp records.</p>
+ <div class="soft-steps">
+ <div class="soft-step"><div class="snum">01</div><div class="stitle">Apply below</div><div class="sdesc">Fill in how much you need and why. Be honest — it helps lenders decide.</div></div>
+ <div class="soft-step"><div class="snum">02</div><div class="stitle">Get matched</div><div class="sdesc">A lender on campus confirms via WhatsApp within a few hours.</div></div>
+ <div class="soft-step"><div class="snum">03</div><div class="stitle">Receive funds</div><div class="sdesc">Cash or mobile money. Same day or next morning.</div></div>
+ <div class="soft-step"><div class="snum">04</div><div class="stitle">Repay on time</div><div class="sdesc">Within 30 days. Build your reputation for larger future loans.</div></div>
+ </div>
+ </div>
+
+ <!-- LOAN CALCULATOR -->
+ <div class="calc-card">
+ <h3 style="font-family:'Syne',sans-serif;font-weight:800;margin-bottom:6px">Loan Calculator</h3>
+ <p style="font-size:.85rem;color:var(--ink2);margin-bottom:20px">Drag the slider to choose an amount — repayment updates live.</p>
+ <div class="fgrid">
+ <div class="fg full">
+ <label>Loan Amount — <strong id="sliderAmt" style="color:var(--sky)">$10</strong></label>
+ <input type="range" id="calcSlider" min="2" max="200" value="10" step="1"
+ style="width:100%;accent-color:var(--sky);cursor:pointer;margin:8px 0"
+ oninput="document.getElementById('calcAmt').value=this.value;document.getElementById('sliderAmt').textContent='$'+this.value;calcLoan()"/>
+ </div>
+ <div class="fg"><label>Or type amount (USD)</label><input type="number" id="calcAmt" value="10" min="1" max="200" oninput="document.getElementById('calcSlider').value=this.value||10;document.getElementById('sliderAmt').textContent='$'+(this.value||10);calcLoan()"/></div>
+ <div class="fg"><label>Loan Type</label>
+ <select id="calcType" onchange="calcLoan()">
+ <option value="0,30">Soft Loan — 0%, 30 days</option>
+ <option value="5,7">Emergency Fund — 5%, 7 days</option>
+ <option value="10,90">Study Loan — 10%, 90 days</option>
+ </select>
+ </div>
+ </div>
+ <div class="calc-result">
+ <div class="calc-amount" id="calcTotal">$10.00</div>
+ <div class="calc-sub" id="calcBreakdown">Principal: $10 · Interest: $0 · Total: $10 · Repay within 30 days</div>
+ </div>
+ <p style="font-size:.75rem;color:var(--ink2);text-align:center">️ Estimate only. Confirm terms with your lender directly.</p>
+ </div>
+
+ <!-- APPLY FORM -->
+ <div class="apply-panel" id="apply">
+ <h3 style="font-family:'Syne',sans-serif;font-weight:800;margin-bottom:6px">Apply for a Loan</h3>
+ <p style="font-size:.85rem;color:var(--ink2);margin-bottom:24px">Fill in your details. A lender will reach out on WhatsApp within hours.</p>
+ <div class="fgrid">
+ <div class="fg"><label>Full Name</label><input type="text" id="a-name" placeholder="Your full name"/></div>
+ <div class="fg"><label>Student ID</label><input type="text" id="a-id" placeholder="Reg number"/></div>
+ <div class="fg"><label>University</label>
+ <select id="a-uni"><option>Eden University</option><option>UNZA</option><option>CBU</option><option>Mulungushi University</option><option>Zambia Open University</option><option>Cavendish University</option><option>UZ — Zimbabwe</option><option>NUST — Zimbabwe</option><option>Other</option></select>
+ </div>
+ <div class="fg"><label>WhatsApp Number</label><input type="tel" id="a-phone" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Loan Type</label>
+ <select id="a-type"><option>Soft Loan (0%, 30 days)</option><option>Emergency Fund (5%, 7 days)</option><option>Study Loan (10%, 90 days)</option><option>Lender Registration</option></select>
+ </div>
+ <div class="fg"><label>Amount Needed (USD)</label><input type="number" id="a-amount" placeholder="e.g. 20" min="1" max="200"/></div>
+ <div class="fg full"><label>Reason for loan</label><textarea id="a-reason" placeholder="e.g. Need money for semester exam registration fee. Will repay at month-end when allowance comes in."></textarea></div>
+ <div class="fg"><label>Guarantor name (campus friend)</label><input type="text" id="a-guarantor" placeholder="Someone who vouches for you"/></div>
+ <div class="fg"><label>Repayment method</label>
+ <select id="a-repay"><option>Cash</option><option>Airtel Money</option><option>MTN Mobile Money</option><option>Bank Transfer</option><option>EcoCash (Zimbabwe)</option></select>
+ </div>
+ </div>
+ <div style="margin-top:20px">
+ <button class="btn btn-primary btn-full" style="padding:14px" onclick="submitLoanApp()">Submit Loan Application →</button>
+ </div>
+ </div>
+</div>
+
+<footer>
+ <div class="foot-grid">
+ <div class="foot-brand"><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Student finance across Zambia and Zimbabwe.</p></div>
+ <div class="foot-col"><h4>Loans</h4><a href="#apply">Apply Now</a><a href="loans.html">Loan Types</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a><a href="transport.html">Transport</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a>+263 776 528 585</a><a>+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>© 2026 CampusFlow</span><span>Peer lending · No formal banking</span></div>
+</footer>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+function calcLoan() {
+ const amt = parseFloat(document.getElementById('calcAmt').value) || 0;
+ const [rate, days] = document.getElementById('calcType').value.split(',').map(Number);
+ const interest = amt * rate / 100;
+ const total = amt + interest;
+ document.getElementById('calcTotal').textContent = CF.fmt(total, 2).replace('$','') === total.toFixed(2) ? CF.fmt(total,2) : CF.fmt(total,2);
+ document.getElementById('calcBreakdown').textContent = `Principal: ${CF.fmt(amt,2)} · Interest: ${CF.fmt(interest,2)} · Total: ${CF.fmt(total,2)} · Repay within ${days} days`;
+}
+
+function selectLoan(type, max, rate, days) {
+ document.getElementById('a-type').value = type.includes('Soft')?'Soft Loan (0%, 30 days)':type.includes('Emergency')?'Emergency Fund (5%, 7 days)':type.includes('Study')?'Study Loan (10%, 90 days)':'Lender Registration';
+ document.getElementById('apply').scrollIntoView({behavior:'smooth'});
+}
+
+function submitLoanApp() {
+ var name = document.getElementById('a-name') ? document.getElementById('a-name').value.trim() : '';
+ var phone = document.getElementById('a-phone') ? document.getElementById('a-phone').value.trim() : '';
+ var uni = document.getElementById('a-uni') ? document.getElementById('a-uni').value.trim() : '';
+ var amount = document.getElementById('a-amount') ? document.getElementById('a-amount').value.trim() : '';
+ var type = document.getElementById('a-type') ? document.getElementById('a-type').value : 'soft';
+ var reason = document.getElementById('a-reason') ? document.getElementById('a-reason').value.trim() : '';
+
+ if (!name) { CF.toast('Please enter your name.','error'); return; }
+ if (!phone) { CF.toast('Please enter your phone number.','error'); return; }
+
+ var btn = document.querySelector('[onclick="submitLoanApp()"]');
+ if (btn) { btn.disabled = true; btn.textContent = 'Submitting...'; }
+
+ // Save to PocketBase support_messages (acts as loan applications)
+ var loanData = {
+ user_name: name,
+ user_email: '',
+ category: 'loan_application',
+ message: 'LOAN APPLICATION\nName: '+name+'\nAmount: '+amount+'\nReason: '+reason+'\nUniversity: '+university+'\nPhone: '+phone,
+
+ resolved: false
+ };
+
+ function done() {
+ if (btn) { btn.disabled = false; btn.textContent = 'Submit Loan Application →'; }
+ CF.toast('Application submitted! A lender will contact you on WhatsApp within a few hours.','success');
+ // Send WhatsApp notification
+ var msg = 'Hi CampusFlow! I would like to apply for a loan. Name: '+name+' | Amount: '+(amount||'To discuss')+' | Type: '+type;
+
+
+
+ setTimeout(function(){
+ window.open('https://wa.me/263776528585?text='+encodeURIComponent(msg),'_blank');
+ }, 1000);
+ }
+
+ if (window._pb) {
+ _pb.collection('support_messages').create(loanData)
+ .then(done)
+ .catch(function(){ done(); }); // still show success even if DB fails
+ } else {
+ done();
+ }
+}
+
+CF.onCurrencyChange = calcLoan;
+calcLoan();
+</script>
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:440px">
+ <div class="modal-header"><h2>Payment Details</h2><button class="modal-close" onclick="document.getElementById('paymentModal').classList.remove('open')">&#10005;</button></div>
+ <div class="modal-body">
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Payment Method</div>
+ <label class="pay-option selected" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_usd" checked/><div><div class="pay-option-label">Cash USD</div><div class="pay-option-desc">Pay in US dollars</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_zmw"/><div><div class="pay-option-label">Cash Kwacha (ZMW)</div><div class="pay-option-desc">Pay in Zambian Kwacha</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='block'"><input type="radio" name="payMethod" value="momo"/><div><div class="pay-option-label">Mobile Money</div><div class="pay-option-desc">Airtel Money, MTN MoMo, EcoCash</div></div></label>
+ <div id="momoFields" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Account Name</label><input type="text" id="momoName" placeholder="Full name on account"/></div>
+ <div class="fg"><label>Mobile Money Number</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Network</label><select id="momoNetwork"><option>Airtel Money (ZM)</option><option>MTN MoMo (ZM)</option><option>EcoCash (ZW)</option><option>MTN MoMo (SA)</option></select></div>
+ </div>
+ <div style="background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:6px;padding:10px;margin-top:10px;font-size:12px;color:var(--sky2)"><strong>How it works:</strong> A payment request will be sent to your mobile money number. You will receive a prompt on your phone to approve payment.</div>
+ </div>
+ </div>
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">When to Pay</div>
+ <label class="pay-option" style="border-color:var(--sky);background:var(--skylt)"><input type="radio" name="payTiming" value="now" checked/><div><div class="pay-option-label">Pay Now</div><div class="pay-option-desc">Payment confirmed upfront</div></div></label>
+ <label class="pay-option"><input type="radio" name="payTiming" value="after"/><div><div class="pay-option-label">Pay on Delivery / After Service</div><div class="pay-option-desc">Pay once service is completed or item received</div></div></label>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" id="payConfirmBtn">Confirm Payment Method</button>
+ </div>
+ </div>
+</div>
+
+ <!-- Service Worker registration for speed + offline -->
+ <script>
+ if('serviceWorker' in navigator){
+ window.addEventListener('load', function(){
+ navigator.serviceWorker.register('/sw.js')
+ .then(function(){ console.log('SW registered'); })
+ .catch(function(e){ console.log('SW error:', e); });
+ });
+ }
+ </script>
+
+<script>
+// Load and display recent loan activity from PocketBase (anonymised)
+function loadLoanActivity() {
+ if (!window._pb) return;
+ _pb.collection('support_messages').getList(1, 5, {
+ filter: 'category="loan_application"',
+ sort: '-created'
+ }).then(function(res) {
+ var items = res.items || [];
+ if (!items.length) return;
+ var feed = document.getElementById('loanActivityFeed');
+ if (!feed) return;
+ feed.innerHTML = items.map(function(item) {
+ var name = (item.user_name || 'Anonymous').split(' ')[0];
+ var time = new Date(item.created).toLocaleDateString();
+ // Extract amount from message
+ var amtMatch = (item.message || '').match(/Amount: ([^\n]+)/);
+
+ var amt = amtMatch ? amtMatch[1] : 'Undisclosed';
+ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;">' +
+ '<span style="color:var(--ink2)">&#9679; ' + name + ' applied for ' + amt + '</span>' +
+ '<span style="color:var(--ink3);font-size:11px">' + time + '</span>' +
+ '</div>';
+ }).join('');
+ document.getElementById('loanActivitySection').style.display = 'block';
+ }).catch(function(){});
+}
+
+// Subscribe to new loan applications in realtime
+function subscribeLoans() {
+ if (!window._pb) return;
+ _pb.collection('support_messages').subscribe('*', function(e) {
+ if (e.action === 'create' && e.record.category === 'loan_application') {
+ loadLoanActivity(); // refresh feed
+ CF.toast('New loan application received', '');
+ }
+ });
+}
+
+DB.ready(function() {
+ loadLoanActivity();
+ subscribeLoans();
+});
+</script>
+<script src="/campusflow-widget.js" defer></script></body>
+</html>

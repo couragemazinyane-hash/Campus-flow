@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<meta name="theme-color" content="#0ea5e9"/>
+<title>CampusFlow &mdash; Advertise on CampusFlow</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" href="#">Join our WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Eden University &mdash; Great East &amp; Barlastone campuses</div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Loans &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a>
+ <a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a>
+ <a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a>
+ <a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a>
+ <a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan &rsaquo;</strong><span>Fill in the application form</span></a>
+ </div>
+ </div>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Transport &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a>
+ <a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a>
+ <a class="dropdown-item" href="transport.html"><strong>Book a Seat &rsaquo;</strong><span>Browse all buses and routes</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="accounts.html">Account</a>
+  <a class="nav-link" href="reviews.html">Reviews</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="reviews.html">Reviews</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="list.html">List Service</a>
+ <a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+<div class="page-header">
+ <div class="page-header-inner">
+ <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Advertise</div>
+ <h1>Advertise Your Business.</h1>
+ <p>Reach hundreds of active university students daily across Zambia, Zimbabwe and South Africa. Affordable, targeted, effective.</p>
+ </div>
+</div>
+<div class="page-wrap">
+ <p class="sec-label">Why Advertise</p>
+ <h2 class="sec-title" style="margin-bottom:16px">Reach the student market directly.</h2>
+ <div class="grid-3" style="margin-bottom:28px">
+ <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)"><div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">200+ Daily Active Students</div><p style="font-size:13px;color:var(--ink2);line-height:1.6">Your ad is seen every day by students actively looking to spend. Direct access to your exact target market.</p></div>
+ <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)"><div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">3 Countries, 25+ Universities</div><p style="font-size:13px;color:var(--ink2);line-height:1.6">Zambia, Zimbabwe and South Africa. Choose which country or campus your ad appears on.</p></div>
+ <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)"><div style="font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px">From $20/month</div><p style="font-size:13px;color:var(--ink2);line-height:1.6">Affordable packages starting at $20/month. No long contracts. Cancel anytime.</p></div>
+ </div>
+
+ <hr class="divider"/>
+ <p class="sec-label">Ad Packages</p>
+ <h2 class="sec-title" style="margin-bottom:16px">Choose your package.</h2>
+ <div class="grid-3" style="margin-bottom:28px">
+ <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)">
+ <div style="background:var(--sky);padding:16px;color:#fff"><div style="font-size:17px;font-weight:700">Starter</div><div style="font-size:24px;font-weight:800;margin:4px 0">$20/mo</div><div style="font-size:12px;opacity:.85">Perfect to get started</div></div>
+ <div style="padding:16px"><ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:16px"><li style="font-size:13px;color:var(--ink2)">&#10003; Banner ad on 1 page</li><li style="font-size:13px;color:var(--ink2)">&#10003; Your logo + tagline + link</li><li style="font-size:13px;color:var(--ink2)">&#10003; Mobile &amp; desktop visible</li></ul><a class="btn btn-primary btn-full" href="#adForm">Get Started</a></div>
+ </div>
+ <div style="background:var(--white);border:2px solid var(--sky);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow2)">
+ <div style="background:var(--skydark);padding:16px;color:#fff"><div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--sky3);margin-bottom:4px">Most Popular</div><div style="font-size:17px;font-weight:700">Standard</div><div style="font-size:24px;font-weight:800;margin:4px 0">$35/mo</div><div style="font-size:12px;opacity:.85">More visibility</div></div>
+ <div style="padding:16px"><ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:16px"><li style="font-size:13px;color:var(--ink2)">&#10003; Banner on 3 pages</li><li style="font-size:13px;color:var(--ink2)">&#10003; Featured listing card</li><li style="font-size:13px;color:var(--ink2)">&#10003; 1 WhatsApp community blast</li><li style="font-size:13px;color:var(--ink2)">&#10003; Reviews &amp; ratings</li></ul><a class="btn btn-dark btn-full" href="#adForm">Get Started</a></div>
+ </div>
+ <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)">
+ <div style="background:#0284c7;padding:16px;color:#fff"><div style="font-size:17px;font-weight:700">Premium</div><div style="font-size:24px;font-weight:800;margin:4px 0">$50/mo</div><div style="font-size:12px;opacity:.85">Maximum reach</div></div>
+ <div style="padding:16px"><ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:16px"><li style="font-size:13px;color:var(--ink2)">&#10003; All pages coverage</li><li style="font-size:13px;color:var(--ink2)">&#10003; Top featured placement</li><li style="font-size:13px;color:var(--ink2)">&#10003; Monthly WhatsApp blasts</li><li style="font-size:13px;color:var(--ink2)">&#10003; Announce bar mention</li><li style="font-size:13px;color:var(--ink2)">&#10003; Analytics dashboard</li></ul><a class="btn btn-primary btn-full" href="#adForm">Get Started</a></div>
+ </div>
+ </div>
+
+ <hr class="divider"/>
+ <div id="adForm" style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);max-width:680px">
+ <p class="sec-label">Enquiry</p>
+ <h2 class="sec-title" style="margin-bottom:14px">Submit your advertising enquiry.</h2>
+ <div class="fgrid">
+ <div class="fg"><label>Business / Organisation Name</label><input type="text" id="ad-biz" placeholder="Your business name"/></div>
+ <div class="fg"><label>Contact Name</label><input type="text" id="ad-name" placeholder="Your full name"/></div>
+ <div class="fg"><label>Email</label><input type="email" id="ad-email" placeholder="you@business.com"/></div>
+ <div class="fg"><label>Phone / WhatsApp</label><input type="tel" id="ad-phone" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Package</label>
+ <select id="ad-pkg"><option>Starter &mdash; $20/month</option><option>Standard &mdash; $35/month</option><option>Premium &mdash; $50/month</option><option>Transport Sponsor &mdash; $25/month</option><option>WhatsApp Blast &mdash; $10 once off</option><option>Custom &mdash; Let&apos;s discuss</option></select>
+ </div>
+ <div class="fg"><label>Target page / placement</label>
+ <select id="ad-page"><option>Homepage</option><option>Services page</option><option>Marketplace</option><option>Transport page</option><option>Loans page</option><option>All pages</option></select>
+ </div>
+ <div class="fg full"><label>Tell us about your business</label><textarea id="ad-msg" placeholder="What you sell, who your customers are, what you want to achieve..."></textarea></div>
+ </div>
+ <div style="margin-top:16px"><button class="btn btn-primary btn-lg btn-full" onclick="submitAd()">Submit Advertising Enquiry</button></div>
+ </div>
+</div>
+<script>
+function submitAd(){
+ const biz = document.getElementById('ad-biz').value;
+ if(!biz){CF.toast('Please enter your business name.','error');return;}
+ CF.toast('Enquiry submitted! Thanno will contact you within 24 hours.','success');
+}
+</script>
+
+<!-- PAYMENT MODAL -->
+
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:440px">
+ <div class="modal-header">
+ <h2>Payment Details</h2>
+ <button class="modal-close" onclick="document.getElementById('paymentModal').classList.remove('open')">&#10005;</button>
+ </div>
+ <div class="modal-body">
+ <p style="font-size:13px;color:var(--ink2);margin-bottom:16px">Select your preferred payment method and timing.</p>
+ <div style="margin-bottom:18px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Payment Method</div>
+ <label class="pay-option selected">
+ <input type="radio" name="payMethod" value="cash_usd" checked/>
+ <div><div class="pay-option-label">Cash USD</div><div class="pay-option-desc">Pay in US dollars directly to your provider</div></div>
+ </label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected')">
+ <input type="radio" name="payMethod" value="cash_zmw"/>
+ <div><div class="pay-option-label">Cash Kwacha (ZMW)</div><div class="pay-option-desc">Pay in Zambian Kwacha</div></div>
+ </label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected')">
+ <input type="radio" name="payMethod" value="cash_zar"/>
+ <div><div class="pay-option-label">Cash Rands (ZAR)</div><div class="pay-option-desc">Pay in South African Rands</div></div>
+ </label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='block'">
+ <input type="radio" name="payMethod" value="momo"/>
+ <div><div class="pay-option-label">Mobile Money</div><div class="pay-option-desc">Airtel Money, MTN MoMo, EcoCash</div></div>
+ </label>
+ <div id="momoFields" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+ <div style="font-size:12px;font-weight:700;color:var(--sky2);margin-bottom:10px">Mobile Money Details</div>
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Account Name</label><input type="text" id="momoName" placeholder="Full name on account"/></div>
+ <div class="fg"><label>Mobile Money Number</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Network</label>
+ <select id="momoNetwork"><option>Airtel Money (Zambia)</option><option>MTN MoMo (Zambia)</option><option>EcoCash (Zimbabwe)</option><option>MTN MoMo (South Africa)</option></select>
+ </div>
+ </div>
+ <div style="background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:6px;padding:10px;margin-top:10px;font-size:12px;color:var(--sky2)">
+ <strong>How it works:</strong> A payment request will be sent to your mobile money number. You will receive a prompt on your phone to approve the payment. The provider is notified automatically once payment is confirmed.
+ </div>
+ </div>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected')">
+ <input type="radio" name="payMethod" value="bank"/>
+ <div><div class="pay-option-label">Bank Transfer</div><div class="pay-option-desc">Transfer to provider bank account</div></div>
+ </label>
+ </div>
+ <div style="margin-bottom:18px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">When to Pay</div>
+ <label class="pay-option" style="border-color:var(--sky);background:var(--skylt)">
+ <input type="radio" name="payTiming" value="now" checked/>
+ <div><div class="pay-option-label">Pay Now</div><div class="pay-option-desc">Payment confirmed upfront before service begins</div></div>
+ </label>
+ <label class="pay-option">
+ <input type="radio" name="payTiming" value="after"/>
+ <div><div class="pay-option-label">Pay on Delivery / After Service</div><div class="pay-option-desc">Pay once the service is completed or item received. Agreed between you and your provider.</div></div>
+ </label>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" id="payConfirmBtn">Confirm Payment Method</button>
+ </div>
+ </div>
+</div>
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div>
+ <div class="foot-logo">Campus<span>Flow</span></div>
+ <p class="foot-desc">Student-powered services across Zambia, Zimbabwe and South Africa.</p>
+ <div style="margin-top:10px"><a class="wa-btn cf-wa" href="#" style="font-size:12px;padding:7px 12px">Join WhatsApp Community</a></div>
+ <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.42);line-height:1.8">
+ Thanno Rollins &mdash; Founder<br/><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="abc8c4ded9cacccec6cad1c2c5d2cac5ceebccc6cac2c785c8c4c6">[email&#160;protected]</a><br/>
+ +263 776 528 585 | +260 773 207 954
+ </div>
+ </div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a><a href="loans.html">Loans</a><a href="transport.html">Transport</a><a href="exchange.html">Exchange Rates</a></div>
+ <div class="foot-col"><h4>Community</h4><a href="providers.html">Providers</a><a href="eden.html">Eden University</a><a href="list.html">List a Service</a><a href="advertise.html">Advertise</a></div>
+ <div class="foot-col"><h4>Countries</h4><a href="providers.html">Zambia</a><a href="providers.html">Zimbabwe</a><a href="providers.html">South Africa</a><a style="opacity:.4">Botswana &mdash; Soon</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a href="/cdn-cgi/l/email-protection#42212d37302325272f23382b2c3b232c2702252f232b2e6c212d2f"><span class="__cf_email__" data-cfemail="a8cbc7dddac9cfcdc5c9d2c1c6d1c9c6cde8cfc5c9c1c486cbc7c5">[email&#160;protected]</span></a><a href="tel:+263776528585">+263 776 528 585</a><a href="tel:+260773207954">+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>&copy; 2026 CampusFlow &mdash; ZM &bull; ZW &bull; SA</span><span>USD &middot; ZMW &middot; ZAR</span></div>
+ </div>
+</footer>
+<!-- Google Analytics: replace G-SVS0F358RK
+
+-->
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div>
+ <div class="foot-logo">Campus<span>Flow</span></div>
+ <p class="foot-desc">Student-powered services across Zambia, Zimbabwe and South Africa.</p>
+ <div style="margin-top:10px"><a class="wa-btn cf-wa" href="#" style="font-size:12px;padding:7px 12px">Join WhatsApp Community</a></div>
+ <div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,0.42);line-height:1.8">Thanno Rollins &mdash; Founder<br/><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="41222e34332026242c203b282f38202f2401262c20282d6f222e2c">[email&#160;protected]</a><br/>+263 776 528 585 | +260 773 207 954</div>
+ </div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="marketplace.html">Marketplace</a><a href="loans.html">Loans</a><a href="transport.html">Transport</a><a href="exchange.html">Exchange Rates</a></div>
+ <div class="foot-col"><h4>Campus Life</h4><a href="eden.html">Eden University</a><a href="providers.html?uni=UNZA">UNZA</a><a href="providers.html?uni=CBU">CBU</a><a href="providers.html?uni=UZ">Univ. of Zimbabwe</a><a href="providers.html">All Campuses</a></div>
+ <div class="foot-col"><h4>Community</h4><a href="accounts.html">My Account</a><a href="chat.html">Live Chat</a><a href="support.html">Support</a><a href="ratings.html">Ratings</a><a href="advertise.html">Advertise</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins
+<script src="css/pocketbase.js"></script>
+<script src="css/shared.js"></script>
+<script src="/campusflow-widget.js" defer></script>

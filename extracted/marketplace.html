@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow — Student Marketplace</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* ── ITEM CARDS ── */
+.item-card { background: #ffffff; border: 1px solid #dde3ec; border-radius: 10px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); transition: box-shadow 0.15s, border-color 0.15s; }
+.item-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); border-color: #b0c4d8; transform: translateY(-2px); }
+.item-img { height: 150px; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 4rem; border-bottom: 1px solid #dde3ec; position: relative; overflow: hidden; }
+.item-badge { position: absolute; top: 8px; left: 8px; z-index: 2; }
+.item-body { padding: 11px 12px 13px; background: #ffffff; }
+.item-title { font-size: 14px; font-weight: 700; color: #111111; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-cat { font-size: 12px; color: #666666; margin-bottom: 7px; }
+.item-footer { display: flex; justify-content: space-between; align-items: center; }
+.item-price { font-size: 16px; font-weight: 800; color: #0ea5e9; }
+.item-seller { font-size: 11px; color: #888888; }
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 12px; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:2000; align-items:center; justify-content:center; padding:16px; }
+.modal-overlay.open { display:flex; }
+.modal { background:#ffffff; border-radius:12px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+
+/* ── MODAL HEADER ── */
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #dde3ec; background:#ffffff; }
+.modal-header h2 { font-size:17px; font-weight:800; color:#111111; margin:0; }
+.modal-close { background:rgba(0,0,0,0.08); border:none; border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:14px; color:#333; display:flex; align-items:center; justify-content:center; }
+
+/* ── MODAL BODY ── */
+.modal-body { padding:16px; background:#ffffff; }
+.modal-desc { font-size:14px; color:#333333; line-height:1.6; margin:10px 0; }
+.modal-price-big { font-size:26px; font-weight:800; color:#0ea5e9; margin:8px 0 4px; }
+
+/* ── META GRID ── */
+.modal-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+.mmeta { background:#f0f4f8; border:1px solid #dde3ec; border-radius:6px; padding:9px 11px; }
+.mmeta-lbl { font-size:10px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:#666666; margin-bottom:3px; }
+.mmeta-val { font-size:13px; font-weight:700; color:#111111; }
+
+/* ── IMAGE UPLOAD ── */
+.img-upload-area { height:150px; background:#f0f4f8; display:flex; flex-direction:column; align-items:center; justify-content:center; border-bottom:1px solid #dde3ec; position:relative; overflow:hidden; cursor:pointer; }
+.img-upload-area img { width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; }
+.img-upload-area input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; z-index:2; }
+
+/* ── TAGS ── */
+.tag { display:inline-block; padding:3px 9px; border-radius:20px; font-size:12px; font-weight:600; }
+.tag-green { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+.tag-red { background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; }
+.tag-grey { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+</style>
+<style>
+/* V14 MOBILE & CROSS-BROWSER FIXES */
+*,*::before,*::after{box-sizing:border-box;-webkit-box-sizing:border-box}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%;width:100%;max-width:100vw;overflow-x:hidden;position:relative}
+html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth}
+input,select,textarea,button{font-family:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-color:#fff;padding-right:30px}
+img{max-width:100%;height:auto;display:block}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px}
+/* Minimum touch target size */
+.btn,.nav-link,.mobile-link,.cur-btn,.accordion-header,.pay-option{min-height:44px}
+/* iOS font zoom fix */
+@media(max-width:600px){
+  input,select,textarea{font-size:16px!important}
+  .fgrid{grid-template-columns:1fr!important}
+  .hero-btns{flex-direction:column;gap:10px}
+  .hero-btns .btn,.hero-btns .wa-btn{width:100%;justify-content:center}
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:90vh;overflow-y:auto;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .page-wrap{padding-left:14px;padding-right:14px}
+  .dash-wrap{padding-left:12px;padding-right:12px}
+  .auth-wrap{padding:14px}
+  .act-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr}
+}
+/* iPhone notch/home bar safe area */
+@supports(padding-bottom:env(safe-area-inset-bottom)){
+  footer,.mobile-menu{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav{padding-top:env(safe-area-inset-top,0)}
+}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCE BAR -->
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" href="#">Join our WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Eden University &mdash; Great East &amp; Barlastone campuses</div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Loans &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a>
+ <a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a>
+ <a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a>
+ <a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a>
+ <a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan &rsaquo;</strong><span>Fill in the application form</span></a>
+ </div>
+ </div>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Transport &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a>
+ <a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a>
+ <a class="dropdown-item" href="transport.html"><strong>Book a Seat &rsaquo;</strong><span>Browse all buses and routes</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="accounts.html">Account</a>
+  <a class="nav-link" href="reviews.html">Reviews</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="reviews.html">Reviews</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="list.html">List Service</a>
+ <a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+<div class="page-header">
+ <div class="page-header-inner">
+ <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Marketplace</div>
+ <h1>Student Marketplace</h1>
+ <p>Buy and sell clothing, jewellery, gadgets, books and more. All listings from verified campus students.</p>
+ <div style="margin-top:12px">
+ <button class="btn btn-primary" onclick="document.getElementById('sellModal').classList.add('open')">+ Sell an Item</button>
+ </div>
+ </div>
+</div>
+
+<!-- SELL ITEM MODAL -->
+<div class="modal-overlay" id="sellModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:520px">
+ <div class="modal-header">
+ <h2>List an Item for Sale</h2>
+ <button class="modal-close" onclick="document.getElementById('sellModal').classList.remove('open')">&#10005;</button>
+ </div>
+ <div class="modal-body">
+ <!-- IMAGE UPLOAD -->
+ <div style="margin-bottom:16px">
+ <label style="font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:6px">Item Photos (up to 3)</label>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+ <div class="sell-img-slot" id="imgSlot0" onclick="document.getElementById('imgUpload0').click()"
+ style="aspect-ratio:1;background:var(--bg);border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s">
+ <span style="font-size:1.8rem"></span>
+ <span style="font-size:11px;color:var(--ink3);margin-top:4px">Add photo</span>
+ <input type="file" id="imgUpload0" accept="image/*" style="display:none" onchange="previewImg(this,0)"/>
+ </div>
+ <div class="sell-img-slot" id="imgSlot1" onclick="document.getElementById('imgUpload1').click()"
+ style="aspect-ratio:1;background:var(--bg);border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s">
+ <span style="font-size:1.8rem"></span>
+ <span style="font-size:11px;color:var(--ink3);margin-top:4px">Add photo</span>
+ <input type="file" id="imgUpload1" accept="image/*" style="display:none" onchange="previewImg(this,1)"/>
+ </div>
+ <div class="sell-img-slot" id="imgSlot2" onclick="document.getElementById('imgUpload2').click()"
+ style="aspect-ratio:1;background:var(--bg);border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s">
+ <span style="font-size:1.8rem"></span>
+ <span style="font-size:11px;color:var(--ink3);margin-top:4px">Add photo</span>
+ <input type="file" id="imgUpload2" accept="image/*" style="display:none" onchange="previewImg(this,2)"/>
+ </div>
+ </div>
+ </div>
+ <div class="fgrid">
+ <div class="fg full"><label>Item Title</label><input type="text" id="s-title" placeholder="e.g. iPhone 12, Blue Dress, Calculus Textbook"/></div>
+ <div class="fg"><label>Category</label>
+ <select id="s-cat">
+ <option>Clothing</option><option>Jewellery</option><option>Gadgets</option>
+ <option>Books</option><option>Furniture</option><option>Food</option><option>Other</option>
+ </select>
+ </div>
+ <div class="fg"><label>Condition</label>
+ <select id="s-cond"><option>New</option><option>Like New</option><option>Good</option><option>Fair</option></select>
+ </div>
+ <div class="fg"><label>Price (USD)</label><input type="number" id="s-price" min="0" step="0.5" placeholder="e.g. 8"/></div>
+ <div class="fg"><label>Your WhatsApp</label><input type="tel" id="s-phone" placeholder="+260 97 000 0000"/></div>
+ <div class="fg full"><label>Description</label><textarea id="s-desc" placeholder="Describe the item — size, colour, any defects, reason for selling..."></textarea></div>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" style="margin-top:8px" onclick="submitListing()">List Item for Sale</button>
+ </div>
+ </div>
+</div>
+
+<div class="page-wrap">
+ <!-- SORT ROW -->
+ <div class="sort-row" style="margin-bottom:12px">
+ <span class="results-count" id="resultsCount">Showing all listings</span>
+ <div class="sort-group">
+ <span class="sort-label">Sort by:</span>
+ <button class="sort-btn active" onclick="sortItems('suggested',this)">Suggested</button>
+ <button class="sort-btn" onclick="sortItems('price_asc',this)">Price: Low to High</button>
+ <button class="sort-btn" onclick="sortItems('price_desc',this)">Price: High to Low</button>
+ <button class="sort-btn" onclick="sortItems('newest',this)">Newest First</button>
+ </div>
+ </div>
+
+ <div class="two-col">
+ <!-- SIDEBAR -->
+ <aside class="sidebar">
+ <div class="sidebar-header">
+ Filters
+ <button class="reset-link" onclick="resetFilters()">Reset all</button>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Date Listed</h4>
+ <button class="date-chip active" onclick="setDate('any',this)">Any time</button>
+ <button class="date-chip" onclick="setDate('24h',this)">Last 24 hours</button>
+ <button class="date-chip" onclick="setDate('7d',this)">Last 7 days</button>
+ <button class="date-chip" onclick="setDate('30d',this)">Last 30 days</button>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Category</h4>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-all" value="all" checked onchange="applyF()"/><label for="c-all">All Categories</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-cloth" value="Clothing" onchange="applyF()"/><label for="c-cloth">Clothing &amp; Shoes</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-jew" value="Jewellery" onchange="applyF()"/><label for="c-jew">Jewellery &amp; Accessories</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-gad" value="Gadgets" onchange="applyF()"/><label for="c-gad">Phones &amp; Electronics</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-book" value="Books" onchange="applyF()"/><label for="c-book">Books &amp; Stationery</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-furn" value="Furniture" onchange="applyF()"/><label for="c-furn">Furniture &amp; Appliances</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-food" value="Food" onchange="applyF()"/><label for="c-food">Food &amp; Snacks</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-other" value="Other" onchange="applyF()"/><label for="c-other">Other</label></div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Condition</h4>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-any" value="any" checked onchange="applyF()"/><label for="cd-any">Any condition</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-new" value="New" onchange="applyF()"/><label for="cd-new">New</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-ln" value="Like New" onchange="applyF()"/><label for="cd-ln">Like New</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-good" value="Good" onchange="applyF()"/><label for="cd-good">Good</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-fair" value="Fair" onchange="applyF()"/><label for="cd-fair">Fair</label></div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Price Range</h4>
+ <div class="price-range">
+ <div class="fg"><label>Min (USD)</label><input type="number" id="pMin" placeholder="0" min="0" oninput="applyF()"/></div>
+ <div class="fg"><label>Max (USD)</label><input type="number" id="pMax" placeholder="Any" min="0" oninput="applyF()"/></div>
+ </div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Availability</h4>
+ <div class="filter-opt"><input type="radio" name="avail" id="av-any" value="any" checked onchange="applyF()"/><label for="av-any">Any</label></div>
+ <div class="filter-opt"><input type="radio" name="avail" id="av-avail" value="Available" onchange="applyF()"/><label for="av-avail">Available only</label></div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Country</h4>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-all" value="all" checked onchange="applyF()"/><label for="ct-all">All countries</label></div>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-zm" value="Zambia" onchange="applyF()"/><label for="ct-zm">Zambia</label></div>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-zw" value="Zimbabwe" onchange="applyF()"/><label for="ct-zw">Zimbabwe</label></div>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-za" value="South Africa" onchange="applyF()"/><label for="ct-za">South Africa</label></div>
+ </div>
+ </aside>
+
+ <!-- ITEMS GRID -->
+ <main>
+ <div class="items-grid" id="itemsGrid"></div>
+ <div id="noResults" style="display:none;text-align:center;padding:48px;color:var(--ink3)">
+ <div style="font-family:'Times New Roman',serif;font-size:18px;font-weight:bold;color:var(--ink);margin-bottom:8px">No listings found</div>
+ <p style="font-family:Arial,sans-serif;font-size:14px">Try adjusting your filters, or <a href="list.html" style="color:var(--blue)">list an item yourself</a>.</p>
+ </div>
+ </main>
+ </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div id="itemModal" onclick="if(event.target===this)closeModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:3000;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;">
+ <div style="background:#ffffff;border-radius:14px;width:100%;max-width:480px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.35);">
+ <!-- Image -->
+ <div id="m-img" style="width:100%;height:240px;background:#f0f4f8;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden;flex-shrink:0;">
+ <div id="m-img-badge" style="position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:6px;"></div>
+ <button onclick="closeModal()" style="position:absolute;top:10px;right:10px;z-index:3;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1;">&#x2715;</button>
+ </div>
+ <!-- Seller strip -->
+ <div id="m-seller-strip" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;"></div>
+ <!-- Body -->
+ <div style="padding:16px;background:#ffffff;">
+ <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+ <div>
+ <h2 id="m-title" style="font-size:18px;font-weight:800;color:#111111;margin:0 0 6px;"></h2>
+ <div id="m-tags"></div>
+ </div>
+ <div id="m-price" style="font-size:26px;font-weight:800;color:#0ea5e9;white-space:nowrap;"></div>
+ </div>
+ <!-- Meta grid -->
+ <div id="m-meta" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;"></div>
+ <!-- Description -->
+ <p id="m-desc" style="font-size:14px;color:#333333;line-height:1.6;margin:10px 0;"></p>
+ <!-- Action buttons -->
+ <div id="m-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+ <!-- Login nudge -->
+ <div id="m-login-nudge" style="display:none;background:#e0f2fe;border:1px solid #bae6fd;border-radius:8px;padding:14px;margin-top:12px;text-align:center;">
+ <p style="font-size:13px;color:#0284c7;margin:0 0 10px;font-weight:600;">Sign in to message the seller or save items.</p>
+ <a href="accounts.html" style="background:#0ea5e9;color:#fff;padding:8px 20px;border-radius:6px;font-size:13px;font-weight:700;text-decoration:none;display:inline-block;">Sign In / Register</a>
+ </div>
+ </div>
+ </div>
+</div></div>
+
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Student marketplace across Southern Africa.</p><div style="margin-top:10px"><a class="wa-btn cf-wa-link" class="cf-wa" href="#" target="_blank" style="font-size:12px;padding:6px 10px">Join WhatsApp Community</a></div></div>
+ <div class="foot-col"><h4>Marketplace</h4><a href="marketplace.html">Browse All</a><a href="list.html">Sell an Item</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="transport.html">Transport</a><a href="loans.html">Loans</a></div>
+ <div class="foot-col"><h4>Countries</h4><a class="cf-wa" href="#">Zambia</a><a class="cf-wa" href="#">Zimbabwe</a><a class="cf-wa" href="#">South Africa</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a>+263 776 528 585</a><a>+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>&copy; 2026 CampusFlow</span><span>USD &middot; ZMW &middot; ZAR</span></div>
+ </div>
+</footer>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+// ── SAMPLE ITEMS (always shown as fallback) ──────────────────────
+const SAMPLE_ITEMS = [
+ {id:1,imgUrl:null,title:'Black Leather Jacket',cat:'Clothing',cond:'Like New',usd:8,seller:'Mutale B.',country:'Zambia',uni:'Eden University',date:'24h',avail:'Available',desc:'Barely worn black leather jacket, size M. Selling because I have too many.',phone:'+260971234567'},
+ {id:2,imgUrl:null,title:'Gold Chain Necklace',cat:'Jewellery',cond:'New',usd:7,seller:'Chanda M.',country:'Zambia',uni:'UNZA',date:'7d',avail:'Available',desc:'18K gold-plated chain, 50cm length. Never worn, still in original packaging.',phone:'+260962345678'},
+ {id:3,imgUrl:null,title:'iPhone 11 — 64GB',cat:'Gadgets',cond:'Good',usd:9,seller:'Lweendo P.',country:'Zambia',uni:'CBU',date:'7d',avail:'Available',desc:'iPhone 11, battery health 84%. Minor scratches on back. Comes with charger.',phone:'+260953456789'},
+ {id:4,imgUrl:null,title:'Calculus Textbook',cat:'Books',cond:'Good',usd:3,seller:'Bupe T.',country:'Zambia',uni:'Mulungushi University',date:'30d',avail:'Available',desc:'Stewart Calculus 8th edition. Some annotations inside. Perfect for 1st year.',phone:'+260974567890'},
+ {id:5,imgUrl:null,title:'Silver Hoop Earrings',cat:'Jewellery',cond:'New',usd:4,seller:'Nsofwa Z.',country:'Zambia',uni:'Eden University',date:'24h',avail:'Available',desc:'Sterling silver hoop earrings, 3cm diameter. Hypoallergenic.',phone:'+260965678901'},
+ {id:6,imgUrl:null,title:'Summer Dress — Size S',cat:'Clothing',cond:'Like New',usd:5,seller:'Mwansa C.',country:'Zambia',uni:'UNZA',date:'7d',avail:'Available',desc:'Floral summer dress, size S. Worn twice. Machine washable.',phone:'+260956789012'},
+ {id:7,imgUrl:null,title:'Laptop Stand — Aluminium',cat:'Furniture',cond:'Good',usd:4,seller:'T. Moyo',country:'Zimbabwe',uni:'University of Zimbabwe',date:'30d',avail:'Available',desc:'Adjustable aluminium laptop stand. Supports laptops up to 17 inches.',phone:'+263771234567'},
+ {id:8,imgUrl:null,title:'Samsung A22 Phone',cat:'Gadgets',cond:'Fair',usd:7,seller:'R. Dube',country:'Zimbabwe',uni:'NUST',date:'7d',avail:'Available',desc:'Samsung A22 4G, 64GB. Some screen scratches but fully functional.',phone:'+263772345678'},
+ {id:9,imgUrl:null,title:'Rose Gold Bracelet',cat:'Jewellery',cond:'Like New',usd:5,seller:'K. Mokoena',country:'South Africa',uni:'University of Johannesburg',date:'30d',avail:'Available',desc:'Rose gold plated charm bracelet with 6 charms.',phone:'+27791234567'},
+ {id:10,imgUrl:null,title:'Jeans — Size 32',cat:'Clothing',cond:'Good',usd:4,seller:'T. Nkosi',country:'South Africa',uni:'Wits University',date:'24h',avail:'Available',desc:'Dark blue slim-fit jeans, waist 32. Great condition.',phone:'+27792345678'},
+ {id:11,imgUrl:null,title:'Law Notes Bundle',cat:'Books',cond:'Good',usd:4,seller:'S. Ndlovu',country:'South Africa',uni:'UNISA',date:'7d',avail:'Available',desc:'Complete 2nd year Law notes — Contract, Tort, Criminal.',phone:'+27793456789'},
+ {id:12,imgUrl:null,title:'Crystal Drop Earrings',cat:'Jewellery',cond:'New',usd:3,seller:'Chanda M.',country:'Zambia',uni:'Eden University',date:'7d',avail:'Available',desc:'Elegant crystal drop earrings, silver-tone. Perfect for formal events.',phone:'+260962345678'},
+ {id:13,imgUrl:null,title:'Wireless Earbuds',cat:'Gadgets',cond:'Like New',usd:6,seller:'L. Phiri',country:'Zimbabwe',uni:'MSU',date:'24h',avail:'Available',desc:'Wireless earbuds, good sound quality, 4hr battery.',phone:'+263773456789'},
+ {id:14,imgUrl:null,title:'Ankara Print Shirt',cat:'Clothing',cond:'New',usd:6,seller:'M. Banda',country:'Zambia',uni:'Eden University',date:'7d',avail:'Available',desc:"Men's Ankara print shirt, size L. Never worn, bought as a gift.",phone:'+260971234567'},
+ {id:15,imgUrl:null,title:'Zambian Snack Pack',cat:'Food',cond:'New',usd:2,seller:'Mwansa C.',country:'Zambia',uni:'UNZA',date:'24h',avail:'Available',desc:'Pack of local Zambian snacks — chips, biscuits, juice, dried mango.',phone:'+260956789012'},
+ {id:16,imgUrl:null,title:'Desk Fan — USB',cat:'Furniture',cond:'Good',usd:5,seller:'B. Khumalo',country:'South Africa',uni:'TUT',date:'30d',avail:'Available',desc:'12-inch USB desk fan. 3 speed settings. Quiet operation.',phone:'+27794567890'},
+ {id:17,imgUrl:null,title:'Accounting Textbook',cat:'Books',cond:'Fair',usd:2,seller:'R. Dube',country:'Zimbabwe',uni:'NUST',date:'30d',avail:'Sold',desc:'Fundamentals of Accounting, 2nd edition.',phone:'+263772345678'},
+ {id:18,imgUrl:null,title:'Sneakers — Size 42',cat:'Clothing',cond:'Like New',usd:8,seller:'K. Mokoena',country:'South Africa',uni:'UCT',date:'7d',avail:'Available',desc:'White clean sneakers, size 42 EU. Barely worn, pristine condition.',phone:'+27791234567'},
+];
+
+const catEmoji = {Clothing:'',Jewellery:'',Gadgets:'',Books:'',Furniture:'',Food:'',Other:''};
+
+// Working items array — starts with samples, real DB items prepended on top
+const ITEMS = SAMPLE_ITEMS.map(function(i) {
+ return Object.assign({}, i, {emo: catEmoji[i.cat]||''});
+});
+
+let filtered = ITEMS.slice();
+let activeDateF = 'any';
+
+// ── RENDER ITEMS ─────────────────────────────────────────────────
+function renderItems() {
+ var grid = document.getElementById('itemsGrid');
+ var none = document.getElementById('noResults');
+ var count = document.getElementById('resultsCount');
+ if(count) count.textContent = 'Showing ' + filtered.length + ' listing' + (filtered.length!==1?'s':'');
+ if(!filtered.length){ grid.style.display='none'; none.style.display='block'; return; }
+ grid.style.display='grid'; none.style.display='none';
+ grid.innerHTML = filtered.map(function(item, idx) {
+ var badge = item.avail==='Sold'
+ ? '<span style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;">Sold</span>'
+ : item.cond==='New'
+ ? '<span style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;">New</span>'
+ : '<span style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;">'+item.cond+'</span>';
+ var imgHtml = item.imgUrl
+ ? '<img src="'+item.imgUrl+'" alt="'+item.title+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:0;">'
+ : '<span style="font-size:3rem;">'+item.emo+'</span>';
+ return '<div class="item-card" onclick="openModal('+idx+')" style="cursor:pointer;">'
+ + '<div style="height:150px;background:#f0f4f8;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">'
+ + imgHtml
+ + '<div style="position:absolute;top:8px;left:8px;z-index:2;">'+badge+'</div>'
+ + '</div>'
+ + '<div style="padding:11px 12px 13px;background:#fff;">'
+ + '<div style="font-size:14px;font-weight:700;color:#111;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+item.title+'</div>'
+ + '<div style="font-size:12px;color:#666;margin-bottom:7px;">'+item.cat+' &middot; '+item.uni+'</div>'
+ + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+ + '<span style="font-size:16px;font-weight:800;color:#0ea5e9;">$'+item.usd+'</span>'
+ + '<span style="font-size:11px;color:#888;">'+item.seller+'</span>'
+ + '</div></div></div>';
+ }).join('');
+}
+
+// ── OPEN MODAL ───────────────────────────────────────────────────
+function openModal(idx) {
+ var item = filtered[idx];
+ if(!item){ console.warn('No item at idx',idx); return; }
+
+ var session = JSON.parse(localStorage.getItem('cf_session')||'null');
+ var role = session ? (session.type||'client') : null;
+ var myName = session ? (session.first_name||session.name||'') : '';
+ var isMyItem = session && item.seller === myName;
+
+ // Image
+ var mImg = document.getElementById('m-img');
+ // Clear previous content except badge and close button
+ while(mImg.firstChild && !mImg.firstChild.id && mImg.firstChild.tagName!=='BUTTON'){
+ mImg.removeChild(mImg.firstChild);
+ }
+ if(item.imgUrl){
+ var img = document.createElement('img');
+ img.src = item.imgUrl; img.alt = item.title;
+ img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0;';
+ mImg.insertBefore(img, mImg.firstChild);
+ } else {
+ var emo = document.createElement('span');
+ emo.textContent = item.emo; emo.style.fontSize = '5rem';
+ mImg.insertBefore(emo, mImg.firstChild);
+ }
+
+ // Badge on image
+ document.getElementById('m-img-badge').innerHTML =
+ (item.avail==='Sold'
+ ? '<span style="background:#fee2e2;color:#dc2626;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;">Sold</span>'
+ : '<span style="background:#dcfce7;color:#15803d;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;">Available</span>')
+ + (item.cond==='New' ? ' <span style="background:#dbeafe;color:#1d4ed8;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;">New</span>' : '');
+
+ // Seller strip
+ var avatarUrl = 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.seller)+'&size=60&background=0ea5e9&color=fff&bold=true&rounded=true';
+ document.getElementById('m-seller-strip').innerHTML =
+ '<img src="'+avatarUrl+'" style="width:38px;height:38px;border-radius:50%;flex-shrink:0;" alt="'+item.seller+'">'
+ + '<div style="flex:1;min-width:0;">'
+ + '<div style="font-size:13px;font-weight:700;color:#111;">'+item.seller+'</div>'
+ + '<div style="font-size:11px;color:#666;">'+item.uni+' &middot; '+item.country+'</div>'
+ + '</div>'
+ + '<span style="font-size:11px;color:#888;">'+(item.date==='24h'?'Today':item.date==='7d'?'This week':'This month')+'</span>';
+
+ // Title & price
+ document.getElementById('m-title').textContent = item.title;
+ document.getElementById('m-price').textContent = '$'+item.usd;
+ document.getElementById('m-tags').innerHTML = '<span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;">'+item.cat+'</span>';
+
+ // Meta
+ var ms = 'background:#f0f4f8;border:1px solid #dde3ec;border-radius:6px;padding:9px 11px;';
+ var ml = 'font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#666;margin-bottom:3px;';
+ var mv = 'font-size:13px;font-weight:700;color:#111;';
+ document.getElementById('m-meta').innerHTML =
+ '<div style="'+ms+'"><div style="'+ml+'">Condition</div><div style="'+mv+'">'+item.cond+'</div></div>'
+ +'<div style="'+ms+'"><div style="'+ml+'">University</div><div style="'+mv+'">'+item.uni+'</div></div>'
+ +'<div style="'+ms+'"><div style="'+ml+'">Country</div><div style="'+mv+'">'+item.country+'</div></div>'
+ +'<div style="'+ms+'"><div style="'+ml+'">Category</div><div style="'+mv+'">'+item.cat+'</div></div>';
+
+ // Description
+ document.getElementById('m-desc').textContent = item.desc;
+
+ // Actions
+ var waNum = (item.phone||'').replace(/\D/g,'');
+ var waMsg = encodeURIComponent('Hi '+item.seller+'! I saw your listing for "'+item.title+'" on CampusFlow. Is it still available?');
+ var actEl = document.getElementById('m-actions');
+ var nudge = document.getElementById('m-login-nudge');
+ nudge.style.display = 'none';
+
+ if(item.avail==='Sold'){
+ actEl.innerHTML = '<span style="background:#fee2e2;color:#dc2626;padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px;">This item has been sold</span>';
+ } else if(!session){
+ actEl.innerHTML = '<button style="background:#94a3b8;color:#fff;padding:9px 16px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:not-allowed;opacity:0.7;" onclick="document.getElementById(\'m-login-nudge\').style.display=\'block\'"> Message Seller</button>'
+ + '<a href="https://wa.me/'+waNum+'?text='+waMsg+'" target="_blank" style="background:#25D366;color:#fff;padding:9px 16px;border-radius:7px;font-size:13px;font-weight:700;text-decoration:none;">WhatsApp</a>';
+ nudge.style.display = 'block';
+ } else if(isMyItem){
+ actEl.innerHTML = '<div style="width:100%;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:#1d4ed8;font-weight:600;"> This is your listing</div>'
+ + '<button onclick="markSold('+idx+')" style="background:#f59e0b;color:#fff;padding:9px 16px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;"> Mark as Sold</button>'
+ + '<button onclick="CF.toast(\'Listing boosted!\',\'success\')" style="background:#6366f1;color:#fff;padding:9px 16px;border:none;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;"> Boost</button>';
+ } else {
+ actEl.innerHTML = '<a href="chat.html?seller='+encodeURIComponent(item.seller)+'&item='+encodeURIComponent(item.title)+'" onclick="closeModal()" style="background:#0ea5e9;color:#fff;padding:9px 16px;border-radius:7px;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;"> Message Seller</a>'
+ + '<a href="https://wa.me/'+waNum+'?text='+waMsg+'" target="_blank" style="background:#25D366;color:#fff;padding:9px 16px;border-radius:7px;font-size:13px;font-weight:700;text-decoration:none;">WhatsApp</a>'
+ + '<a href="tel:'+item.phone+'" style="background:#f0f4f8;color:#333;padding:9px 16px;border-radius:7px;font-size:13px;font-weight:700;text-decoration:none;border:1px solid #dde3ec;"> Call</a>'
+ + '<button onclick="saveItem('+idx+')" style="background:#fff;color:#666;padding:9px 16px;border:1px solid #dde3ec;border-radius:7px;font-size:13px;cursor:pointer;"> Save</button>';
+ }
+
+ // Show modal
+ var modal = document.getElementById('itemModal');
+ modal.style.display = 'flex';
+ document.body.style.overflow = 'hidden';
+}
+
+function closeModal(){
+ document.getElementById('itemModal').style.display = 'none';
+ document.body.style.overflow = '';
+}
+
+function saveItem(idx){
+ var item = filtered[idx];
+ var saved = JSON.parse(localStorage.getItem('cf_saved')||'[]');
+ if(!saved.includes(item.title)){ saved.push(item.title); localStorage.setItem('cf_saved',JSON.stringify(saved)); CF.toast(' Saved to wishlist','success'); }
+ else CF.toast('Already saved','');
+}
+
+function markSold(idx){
+ var item = filtered[idx];
+ item.avail='Sold';
+ closeModal();
+ renderItems();
+ CF.toast('Marked as sold!','success');
+}
+
+// ── FILTERS ──────────────────────────────────────────────────────
+function applyF() {
+ var cat = (document.querySelector('input[name=cat]:checked')||{}).value||'all';
+ var cond = (document.querySelector('input[name=cond]:checked')||{}).value||'any';
+ var avail= (document.querySelector('input[name=avail]:checked')||{}).value||'any';
+ var ctry = (document.querySelector('input[name=ctry]:checked')||{}).value||'all';
+ var minP = parseFloat(document.getElementById('pMin').value)||0;
+ var maxP = parseFloat(document.getElementById('pMax').value)||9999;
+ filtered = ITEMS.filter(function(i){
+ if(cat!=='all' && i.cat!==cat) return false;
+ if(cond!=='any' && i.cond!==cond) return false;
+ if(avail!=='any' && i.avail!==avail) return false;
+ if(ctry!=='all' && i.country!==ctry) return false;
+ if(i.usd<minP || i.usd>maxP) return false;
+ if(activeDateF==='24h' && i.date!=='24h') return false;
+ if(activeDateF==='7d' && !['24h','7d'].includes(i.date)) return false;
+ return true;
+ });
+ renderItems();
+}
+
+function setDate(v, btn){
+ activeDateF = v;
+ document.querySelectorAll('.date-chip').forEach(function(b){b.classList.remove('active');});
+ btn.classList.add('active');
+ applyF();
+}
+
+function sortItems(m, btn){
+ document.querySelectorAll('.sort-btn').forEach(function(b){b.classList.remove('active');});
+ btn.classList.add('active');
+ if(m==='price_asc') filtered.sort(function(a,b){return a.usd-b.usd;});
+ else if(m==='price_desc') filtered.sort(function(a,b){return b.usd-a.usd;});
+ else if(m==='newest') filtered.sort(function(a,b){return ['24h','7d','30d'].indexOf(a.date)-['24h','7d','30d'].indexOf(b.date);});
+ renderItems();
+}
+
+function resetFilters(){
+ document.querySelector('input[name=cat][value=all]').checked=true;
+ document.querySelector('input[name=cond][value=any]').checked=true;
+ document.querySelector('input[name=avail][value=any]').checked=true;
+ document.querySelector('input[name=ctry][value=all]').checked=true;
+ document.getElementById('pMin').value='';
+ document.getElementById('pMax').value='';
+ activeDateF='any';
+ document.querySelectorAll('.date-chip').forEach(function(b,i){b.classList.toggle('active',i===0);});
+ filtered=ITEMS.slice();
+ renderItems();
+ CF.toast('Filters reset.','success');
+}
+
+// ── SELL MODAL — IMAGE PREVIEW ────────────────────────────────────
+var sellImgFiles = [null,null,null];
+var sellImgData = [null,null,null];
+
+function previewImg(input, idx){
+ var slot = document.getElementById('imgSlot'+idx);
+ if(input.files && input.files[0]){
+ sellImgFiles[idx] = input.files[0];
+ var reader = new FileReader();
+ reader.onload = function(e){
+ sellImgData[idx] = e.target.result;
+ slot.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px;position:absolute;inset:0;">'
+ + '<button onclick="clearImg(event,'+idx+')" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;z-index:2;">&times;</button>';
+ slot.style.borderStyle='solid'; slot.style.borderColor='#0ea5e9';
+ };
+ reader.readAsDataURL(input.files[0]);
+ }
+}
+
+function clearImg(e, idx){
+ e.stopPropagation();
+ sellImgFiles[idx]=null; sellImgData[idx]=null;
+ var slot = document.getElementById('imgSlot'+idx);
+ slot.innerHTML = '<span style="font-size:1.8rem"></span><span style="font-size:11px;color:#888;margin-top:4px">Add photo</span>'
+ + '<input type="file" id="imgUpload'+idx+'" accept="image/*" style="display:none" onchange="previewImg(this,'+idx+')">';
+ slot.style.borderStyle='dashed'; slot.style.borderColor='#ccc';
+}
+
+// ── SUBMIT LISTING ────────────────────────────────────────────────
+async function submitListing(){
+ var session = JSON.parse(localStorage.getItem('cf_session')||'null');
+ if(!session){ CF.toast('Please sign in first.','error'); window.location.href='accounts.html'; return; }
+ var title = document.getElementById('s-title').value.trim();
+ var price = parseFloat(document.getElementById('s-price').value);
+ var phone = document.getElementById('s-phone').value.trim();
+ if(!title){ CF.toast('Please add a title.','error'); return; }
+ if(!price){ CF.toast('Please add a price.','error'); return; }
+ if(!phone){ CF.toast('Please add your WhatsApp number.','error'); return; }
+
+ var btn = document.querySelector('#sellModal .btn-primary');
+ btn.disabled=true; btn.textContent='Saving…';
+
+ try {
+ var imageUrl = '';
+ if(sellImgFiles[0]){
+ btn.textContent='Uploading photo…';
+ imageUrl = await CF_IMG.upload(sellImgFiles[0], function(p){ btn.textContent='Uploading '+p+'%…'; });
+ }
+ var cat = document.getElementById('s-cat').value;
+ var cond = document.getElementById('s-cond').value;
+ var desc = document.getElementById('s-desc').value;
+ var sellerName = session.first_name||session.name||session.email.split('@')[0];
+
+ // Save to Supabase
+ if(window._pb){
+ var result = await _pb.collection('marketplace').create({
+ seller_name:sellerName, seller_phone:phone,
+ title:title, category:cat, condition:cond,
+ price_usd:price, description:desc, image_url:imageUrl,
+ university:session.university||'Eden University',
+ country:session.country||'Zambia',
+ available:true, created:new Date().toISOString()
+ });
+ // PocketBase throws on error
+ }
+
+ // Add to local ITEMS immediately
+ var newItem = {id:Date.now(),imgUrl:imageUrl||null,title:title,cat:cat,cond:cond,usd:price,
+ emo:catEmoji[cat]||'',seller:sellerName,country:session.country||'Zambia',
+ uni:session.university||'Eden University',date:'24h',avail:'Available',desc:desc,phone:phone};
+ ITEMS.unshift(newItem);
+ filtered = ITEMS.slice();
+ renderItems();
+
+ // Reset form
+ ['s-title','s-price','s-desc','s-phone'].forEach(function(id){ document.getElementById(id).value=''; });
+ [0,1,2].forEach(function(i){ clearImg({stopPropagation:function(){}},i); });
+ document.getElementById('sellModal').classList.remove('open');
+ CF.toast(' Item listed! Everyone can see it now.','success');
+ } catch(err){
+ console.error(err);
+ CF.toast('Error saving. Please try again.','error');
+ } finally {
+ btn.disabled=false; btn.textContent='List Item for Sale';
+ }
+}
+
+// ── SUPABASE LOAD & REALTIME ──────────────────────────────────────
+function dbRowToItem(row){
+ return {
+ id:row.id, imgUrl:row.image_url||null,
+ title:row.title, cat:row.category||'Other',
+ cond:row.condition||'Good', usd:parseFloat(row.price_usd)||0,
+ emo:catEmoji[row.category]||'',
+ seller:row.seller_name||'Unknown',
+ country:row.country||'Zambia',
+ uni:row.university||'—',
+ date:'24h', avail:row.available===false?'Sold':'Available',
+ desc:row.description||'', phone:row.seller_phone||''
+ };
+}
+
+async function loadFromSupabase(){
+ try {
+ if(!window._pb) return;
+ var result = await _pb.collection('marketplace').getList(1,100,{filter:'available=true',sort:'-created'});
+ // PocketBase throws on error
+ var dbItems = (result.items||[]).map(dbRowToItem);
+ if(dbItems.length > 0){
+ var realTitles = new Set(dbItems.map(function(i){ return i.title.toLowerCase(); }));
+ var samples = SAMPLE_ITEMS.map(function(i){ return Object.assign({},i,{emo:catEmoji[i.cat]||''}); })
+ .filter(function(i){ return !realTitles.has(i.title.toLowerCase()); });
+ ITEMS.length = 0;
+ dbItems.concat(samples).forEach(function(i){ ITEMS.push(i); });
+ }
+ filtered = ITEMS.slice();
+ renderItems();
+ } catch(e){ console.warn('Supabase load failed, using samples'); }
+}
+
+function subscribeToMarketplace(){
+ if(!window._pb) return;
+ _pb.collection('marketplace').subscribe('*', function(e){
+ if (e.action !== 'create') return;
+ var newItem = dbRowToItem(e.record);
+ ITEMS.unshift(newItem);
+ filtered.unshift(newItem);
+ renderItems();
+ CF.toast('🆕 New listing: '+newItem.title,'success');
+ });
+}
+
+CF.onCurrencyChange = renderItems;
+
+// Handle ?seller= param
+(function(){
+ var p = new URLSearchParams(location.search);
+ if(p.get('seller')) CF.toast('Opening chat with '+p.get('seller')+'…','success');
+})();
+
+// ── BOOT ─────────────────────────────────────────────────────────
+renderItems(); // Show samples immediately
+DB.ready(function(){
+ loadFromSupabase();
+ subscribeToMarketplace();
+});
+</script>
+
+html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/> <!-- Performance -->
+ <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+ 
+ <link rel="preconnect" href="https://api.cloudinary.com"/>
+ <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+ <link rel="dns-prefetch" href="https://api.resend.com"/>
+ <!-- PWA — installable on phone home screen -->
+ <link rel="manifest" href="manifest.json"/>
+ <meta name="theme-color" content="#0c4a6e"/>
+ <meta name="mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-capable" content="yes"/>
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+ <!-- Google Analytics -->
+ <script async src="https://www.googletagmanager.com/gtag/js?id=G-SVS0F358RK"></script>
+ <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SVS0F358RK');</script>
+<title>CampusFlow — Student Marketplace</title>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/theme.css"/>
+<style>
+/* ── ITEM CARDS ── */
+.item-card { background: #ffffff; border: 1px solid #dde3ec; border-radius: 10px; overflow: hidden; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08); transition: box-shadow 0.15s, border-color 0.15s; }
+.item-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); border-color: #b0c4d8; transform: translateY(-2px); }
+.item-img { height: 150px; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 4rem; border-bottom: 1px solid #dde3ec; position: relative; overflow: hidden; }
+.item-badge { position: absolute; top: 8px; left: 8px; z-index: 2; }
+.item-body { padding: 11px 12px 13px; background: #ffffff; }
+.item-title { font-size: 14px; font-weight: 700; color: #111111; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-cat { font-size: 12px; color: #666666; margin-bottom: 7px; }
+.item-footer { display: flex; justify-content: space-between; align-items: center; }
+.item-price { font-size: 16px; font-weight: 800; color: #0ea5e9; }
+.item-seller { font-size: 11px; color: #888888; }
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 12px; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:2000; align-items:center; justify-content:center; padding:16px; }
+.modal-overlay.open { display:flex; }
+.modal { background:#ffffff; border-radius:12px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+
+/* ── MODAL HEADER ── */
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #dde3ec; background:#ffffff; }
+.modal-header h2 { font-size:17px; font-weight:800; color:#111111; margin:0; }
+.modal-close { background:rgba(0,0,0,0.08); border:none; border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:14px; color:#333; display:flex; align-items:center; justify-content:center; }
+
+/* ── MODAL BODY ── */
+.modal-body { padding:16px; background:#ffffff; }
+.modal-desc { font-size:14px; color:#333333; line-height:1.6; margin:10px 0; }
+.modal-price-big { font-size:26px; font-weight:800; color:#0ea5e9; margin:8px 0 4px; }
+
+/* ── META GRID ── */
+.modal-meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+.mmeta { background:#f0f4f8; border:1px solid #dde3ec; border-radius:6px; padding:9px 11px; }
+.mmeta-lbl { font-size:10px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:#666666; margin-bottom:3px; }
+.mmeta-val { font-size:13px; font-weight:700; color:#111111; }
+
+/* ── IMAGE UPLOAD ── */
+.img-upload-area { height:150px; background:#f0f4f8; display:flex; flex-direction:column; align-items:center; justify-content:center; border-bottom:1px solid #dde3ec; position:relative; overflow:hidden; cursor:pointer; }
+.img-upload-area img { width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; }
+.img-upload-area input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; z-index:2; }
+
+/* ── TAGS ── */
+.tag { display:inline-block; padding:3px 9px; border-radius:20px; font-size:12px; font-weight:600; }
+.tag-green { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+.tag-red { background:#fee2e2; color:#dc2626; border:1px solid #fca5a5; }
+.tag-grey { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCE BAR -->
+<!-- ANNOUNCE BAR -->
+<div class="announce-bar">
+ <div class="announce-item visible"><span class="live-dot"></span>&nbsp;1 USD = <strong class="live-zmw">K27,000</strong> ZMW &nbsp;|&nbsp; R<strong class="live-zar">18.50</strong> ZAR &mdash; Live</div>
+ <div class="announce-item">Zambia &bull; Zimbabwe &bull; South Africa &mdash; 25+ universities</div>
+ <div class="announce-item">Botswana &amp; Mozambique &nbsp;<span class="cs-tag">Coming Soon</span></div>
+ <div class="announce-item"><a class="cf-wa" href="#">Join our WhatsApp Community &rsaquo;</a></div>
+ <div class="announce-item">Eden University &mdash; Great East &amp; Barlastone campuses</div>
+</div>
+<nav>
+ <div class="nav-inner">
+ <a class="logo" href="index.html">Campus<span>Flow</span></a>
+ <div class="nav-links">
+ <a class="nav-link" href="index.html">Home</a>
+ <a class="nav-link" href="services.html">Services</a>
+ <a class="nav-link" href="marketplace.html">Marketplace</a>
+ <a class="nav-link" href="providers.html">Providers</a>
+ <a class="nav-link" href="boardinghouse.html">Boarding Houses</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Loans &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="loans.html#soft"><strong>Soft Loan</strong><span>0% interest &mdash; peer to peer</span></a>
+ <a class="dropdown-item" href="loans.html#emergency"><strong>Emergency Fund</strong><span>5% flat fee &mdash; 7 days</span></a>
+ <a class="dropdown-item" href="loans.html#study"><strong>Study Loan</strong><span>10% &mdash; 90 days</span></a>
+ <a class="dropdown-item" href="loans.html#lend"><strong>Lend Money</strong><span>Earn 5&ndash;15% interest</span></a>
+ <a class="dropdown-item" href="loans.html#apply"><strong>Apply for a Loan &rsaquo;</strong><span>Fill in the application form</span></a>
+ </div>
+ </div>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Transport &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="transport.html?route=zm-zw"><strong>Zambia &rarr; Zimbabwe</strong><span>Lusaka, Livingstone to Harare, Bulawayo</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-zm"><strong>Zimbabwe &rarr; Zambia</strong><span>Harare, Bulawayo to Lusaka</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-za"><strong>Zambia &rarr; South Africa</strong><span>Lusaka to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-za"><strong>Zimbabwe &rarr; South Africa</strong><span>Harare to Johannesburg</span></a>
+ <a class="dropdown-item" href="transport.html?route=zm-internal"><strong>Within Zambia</strong><span>Lusaka, Ndola, Kitwe, Chipata</span></a>
+ <a class="dropdown-item" href="transport.html?route=zw-internal"><strong>Within Zimbabwe</strong><span>Harare, Bulawayo, Gweru</span></a>
+ <a class="dropdown-item" href="transport.html?route=za-internal"><strong>Within South Africa</strong><span>JHB, Cape Town, Durban</span></a>
+ <a class="dropdown-item" href="transport.html"><strong>Book a Seat &rsaquo;</strong><span>Browse all buses and routes</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="exchange.html">Rates</a>
+ <div class="nav-dropdown">
+ <button class="nav-link" type="button">Campus Life &#9660;</button>
+ <div class="nav-dropdown-menu">
+ <a class="dropdown-item" href="eden.html"><strong>Eden University</strong><span>Great East &amp; Barlastone, Lusaka</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zambia"><strong>Zambia Campuses</strong><span>9 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=Zimbabwe"><strong>Zimbabwe Campuses</strong><span>8 universities</span></a>
+ <a class="dropdown-item" href="campus.html?country=South Africa"><strong>South Africa Campuses</strong><span>13 universities</span></a>
+ <a class="dropdown-item" href="campus.html"><strong>All Campuses &rsaquo;</strong><span>Browse all 25+ universities</span></a>
+ </div>
+ </div>
+ <a class="nav-link" href="accounts.html">Account</a>
+ <a class="nav-link" href="chat.html">Live Chat</a>
+ <a class="nav-link" href="support.html">Support</a>
+ <a class="nav-link" href="advertise.html">Advertise</a>
+ <a class="nav-link" href="list.html">List Service</a>
+ <a class="nav-link" href="accounts.html?register=provider" style="background:#16a34a;color:#fff;border-radius:6px;padding:6px 10px">Become a Provider</a>
+ </div>
+ <div class="nav-right">
+ <div class="currency-toggle">
+ <button class="cur-btn" data-cur="USD">USD</button>
+ <button class="cur-btn" data-cur="ZMW">ZMW</button>
+ <button class="cur-btn" data-cur="ZAR">ZAR</button>
+ </div>
+ <a class="btn-book-nav" href="services.html">Book a Service</a>
+ <button class="hamburger" id="hamburger" type="button"><span></span><span></span><span></span></button>
+ </div>
+ </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+ <button class="mobile-menu-close" id="mobileClose" type="button">&#10005;</button>
+ <div class="mobile-section">Main</div>
+ <a class="mobile-link" href="index.html">Home</a>
+ <a class="mobile-link" href="services.html">Services</a>
+ <a class="mobile-link" href="marketplace.html">Marketplace</a>
+ <a class="mobile-link" href="providers.html">Providers</a>
+ <a class="mobile-link" href="boardinghouse.html">Boarding Houses</a>
+ <a class="mobile-link" href="loans.html">Loans</a>
+ <a class="mobile-link" href="transport.html">Transport</a>
+ <a class="mobile-link" href="exchange.html">Rates</a>
+ <div class="mobile-section">Campus Life</div>
+ <a class="mobile-link" href="eden.html">Eden University</a>
+ <a class="mobile-link" href="campus.html?country=Zambia">Zambia Campuses</a>
+ <a class="mobile-link" href="campus.html?country=Zimbabwe">Zimbabwe Campuses</a>
+ <a class="mobile-link" href="campus.html?country=South Africa">SA Campuses</a>
+ <a class="mobile-link" href="campus.html">All Campuses</a>
+ <div class="mobile-section">Account</div>
+ <a class="mobile-link" href="accounts.html">My Account</a>
+ <a class="mobile-link" href="chat.html">Live Chat</a>
+ <a class="mobile-link" href="support.html">Support</a>
+ <a class="mobile-link" href="ratings.html">Ratings</a>
+ <a class="mobile-link" href="advertise.html">Advertise</a>
+ <a class="mobile-link" href="list.html">List Service</a>
+ <a class="mobile-link" href="accounts.html?register=provider" style="color:#4ade80;font-weight:800">Become a Provider </a>
+ <div style="padding:16px"><a class="btn btn-dark btn-full" href="services.html">Book a Service</a></div>
+</div>
+<div class="page-header">
+ <div class="page-header-inner">
+ <div class="breadcrumb"><a href="index.html">Home</a> &rsaquo; Marketplace</div>
+ <h1>Student Marketplace</h1>
+ <p>Buy and sell clothing, jewellery, gadgets, books and more. All listings from verified campus students.</p>
+ <div style="margin-top:12px">
+ <button class="btn btn-primary" onclick="document.getElementById('sellModal').classList.add('open')">+ Sell an Item</button>
+ </div>
+ </div>
+</div>
+
+<!-- SELL ITEM MODAL -->
+<div class="modal-overlay" id="sellModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:520px">
+ <div class="modal-header">
+ <h2>List an Item for Sale</h2>
+ <button class="modal-close" onclick="document.getElementById('sellModal').classList.remove('open')">&#10005;</button>
+ </div>
+ <div class="modal-body">
+ <!-- IMAGE UPLOAD -->
+ <div style="margin-bottom:16px">
+ <label style="font-size:13px;font-weight:600;color:var(--ink2);display:block;margin-bottom:6px">Item Photos (up to 3)</label>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+ <div class="sell-img-slot" id="imgSlot0" onclick="document.getElementById('imgUpload0').click()"
+ style="aspect-ratio:1;background:var(--bg);border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s">
+ <span style="font-size:1.8rem"></span>
+ <span style="font-size:11px;color:var(--ink3);margin-top:4px">Add photo</span>
+ <input type="file" id="imgUpload0" accept="image/*" style="display:none" onchange="previewImg(this,0)"/>
+ </div>
+ <div class="sell-img-slot" id="imgSlot1" onclick="document.getElementById('imgUpload1').click()"
+ style="aspect-ratio:1;background:var(--bg);border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s">
+ <span style="font-size:1.8rem"></span>
+ <span style="font-size:11px;color:var(--ink3);margin-top:4px">Add photo</span>
+ <input type="file" id="imgUpload1" accept="image/*" style="display:none" onchange="previewImg(this,1)"/>
+ </div>
+ <div class="sell-img-slot" id="imgSlot2" onclick="document.getElementById('imgUpload2').click()"
+ style="aspect-ratio:1;background:var(--bg);border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;transition:border-color .15s">
+ <span style="font-size:1.8rem"></span>
+ <span style="font-size:11px;color:var(--ink3);margin-top:4px">Add photo</span>
+ <input type="file" id="imgUpload2" accept="image/*" style="display:none" onchange="previewImg(this,2)"/>
+ </div>
+ </div>
+ </div>
+ <div class="fgrid">
+ <div class="fg full"><label>Item Title</label><input type="text" id="s-title" placeholder="e.g. iPhone 12, Blue Dress, Calculus Textbook"/></div>
+ <div class="fg"><label>Category</label>
+ <select id="s-cat">
+ <option>Clothing</option><option>Jewellery</option><option>Gadgets</option>
+ <option>Books</option><option>Furniture</option><option>Food</option><option>Other</option>
+ </select>
+ </div>
+ <div class="fg"><label>Condition</label>
+ <select id="s-cond"><option>New</option><option>Like New</option><option>Good</option><option>Fair</option></select>
+ </div>
+ <div class="fg"><label>Price (USD)</label><input type="number" id="s-price" min="0" step="0.5" placeholder="e.g. 8"/></div>
+ <div class="fg"><label>Your WhatsApp</label><input type="tel" id="s-phone" placeholder="+260 97 000 0000"/></div>
+ <div class="fg full"><label>Description</label><textarea id="s-desc" placeholder="Describe the item — size, colour, any defects, reason for selling..."></textarea></div>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" style="margin-top:8px" onclick="submitListing()">List Item for Sale</button>
+ </div>
+ </div>
+</div>
+
+<div class="page-wrap">
+ <!-- SORT ROW -->
+ <div class="sort-row" style="margin-bottom:12px">
+ <span class="results-count" id="resultsCount">Showing all listings</span>
+ <div class="sort-group">
+ <span class="sort-label">Sort by:</span>
+ <button class="sort-btn active" onclick="sortItems('suggested',this)">Suggested</button>
+ <button class="sort-btn" onclick="sortItems('price_asc',this)">Price: Low to High</button>
+ <button class="sort-btn" onclick="sortItems('price_desc',this)">Price: High to Low</button>
+ <button class="sort-btn" onclick="sortItems('newest',this)">Newest First</button>
+ </div>
+ </div>
+
+ <div class="two-col">
+ <!-- SIDEBAR -->
+ <aside class="sidebar">
+ <div class="sidebar-header">
+ Filters
+ <button class="reset-link" onclick="resetFilters()">Reset all</button>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Date Listed</h4>
+ <button class="date-chip active" onclick="setDate('any',this)">Any time</button>
+ <button class="date-chip" onclick="setDate('24h',this)">Last 24 hours</button>
+ <button class="date-chip" onclick="setDate('7d',this)">Last 7 days</button>
+ <button class="date-chip" onclick="setDate('30d',this)">Last 30 days</button>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Category</h4>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-all" value="all" checked onchange="applyF()"/><label for="c-all">All Categories</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-cloth" value="Clothing" onchange="applyF()"/><label for="c-cloth">Clothing &amp; Shoes</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-jew" value="Jewellery" onchange="applyF()"/><label for="c-jew">Jewellery &amp; Accessories</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-gad" value="Gadgets" onchange="applyF()"/><label for="c-gad">Phones &amp; Electronics</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-book" value="Books" onchange="applyF()"/><label for="c-book">Books &amp; Stationery</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-furn" value="Furniture" onchange="applyF()"/><label for="c-furn">Furniture &amp; Appliances</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-food" value="Food" onchange="applyF()"/><label for="c-food">Food &amp; Snacks</label></div>
+ <div class="filter-opt"><input type="radio" name="cat" id="c-other" value="Other" onchange="applyF()"/><label for="c-other">Other</label></div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Condition</h4>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-any" value="any" checked onchange="applyF()"/><label for="cd-any">Any condition</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-new" value="New" onchange="applyF()"/><label for="cd-new">New</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-ln" value="Like New" onchange="applyF()"/><label for="cd-ln">Like New</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-good" value="Good" onchange="applyF()"/><label for="cd-good">Good</label></div>
+ <div class="filter-opt"><input type="radio" name="cond" id="cd-fair" value="Fair" onchange="applyF()"/><label for="cd-fair">Fair</label></div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Price Range</h4>
+ <div class="price-range">
+ <div class="fg"><label>Min (USD)</label><input type="number" id="pMin" placeholder="0" min="0" oninput="applyF()"/></div>
+ <div class="fg"><label>Max (USD)</label><input type="number" id="pMax" placeholder="Any" min="0" oninput="applyF()"/></div>
+ </div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Availability</h4>
+ <div class="filter-opt"><input type="radio" name="avail" id="av-any" value="any" checked onchange="applyF()"/><label for="av-any">Any</label></div>
+ <div class="filter-opt"><input type="radio" name="avail" id="av-avail" value="Available" onchange="applyF()"/><label for="av-avail">Available only</label></div>
+ </div>
+
+ <div class="sidebar-section">
+ <h4>Country</h4>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-all" value="all" checked onchange="applyF()"/><label for="ct-all">All countries</label></div>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-zm" value="Zambia" onchange="applyF()"/><label for="ct-zm">Zambia</label></div>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-zw" value="Zimbabwe" onchange="applyF()"/><label for="ct-zw">Zimbabwe</label></div>
+ <div class="filter-opt"><input type="radio" name="ctry" id="ct-za" value="South Africa" onchange="applyF()"/><label for="ct-za">South Africa</label></div>
+ </div>
+ </aside>
+
+ <!-- ITEMS GRID -->
+ <main>
+ <div class="items-grid" id="itemsGrid"></div>
+ <div id="noResults" style="display:none;text-align:center;padding:48px;color:var(--ink3)">
+ <div style="font-family:'Times New Roman',serif;font-size:18px;font-weight:bold;color:var(--ink);margin-bottom:8px">No listings found</div>
+ <p style="font-family:Arial,sans-serif;font-size:14px">Try adjusting your filters, or <a href="list.html" style="color:var(--blue)">list an item yourself</a>.</p>
+ </div>
+ </main>
+ </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div id="itemModal" onclick="if(event.target===this)closeModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:3000;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;">
+ <div style="background:#ffffff;border-radius:14px;width:100%;max-width:480px;margin:auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.35);">
+ <!-- Image -->
+ <div id="m-img" style="width:100%;height:240px;background:#f0f4f8;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden;flex-shrink:0;">
+ <div id="m-img-badge" style="position:absolute;top:10px;left:10px;z-index:2;display:flex;gap:6px;"></div>
+ <button onclick="closeModal()" style="position:absolute;top:10px;right:10px;z-index:3;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1;">&#x2715;</button>
+ </div>
+ <!-- Seller strip -->
+ <div id="m-seller-strip" style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;"></div>
+ <!-- Body -->
+ <div style="padding:16px;background:#ffffff;">
+ <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+ <div>
+ <h2 id="m-title" style="font-size:18px;font-weight:800;color:#111111;margin:0 0 6px;"></h2>
+ <div id="m-tags"></div>
+ </div>
+ <div id="m-price" style="font-size:26px;font-weight:800;color:#0ea5e9;white-space:nowrap;"></div>
+ </div>
+ <!-- Meta grid -->
+ <div id="m-meta" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;"></div>
+ <!-- Description -->
+ <p id="m-desc" style="font-size:14px;color:#333333;line-height:1.6;margin:10px 0;"></p>
+ <!-- Action buttons -->
+ <div id="m-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
+ <!-- Login nudge -->
+ <div id="m-login-nudge" style="display:none;background:#e0f2fe;border:1px solid #bae6fd;border-radius:8px;padding:14px;margin-top:12px;text-align:center;">
+ <p style="font-size:13px;color:#0284c7;margin:0 0 10px;font-weight:600;">Sign in to message the seller or save items.</p>
+ <a href="accounts.html" style="background:#0ea5e9;color:#fff;padding:8px 20px;border-radius:6px;font-size:13px;font-weight:700;text-decoration:none;display:inline-block;">Sign In / Register</a>
+ </div>
+ </div>
+ </div>
+</div></div>
+
+<footer>
+ <div class="foot-inner">
+ <div class="foot-grid">
+ <div><div class="foot-logo">Campus<span>Flow</span></div><p class="foot-desc">Student marketplace across Southern Africa.</p><div style="margin-top:10px"><a class="wa-btn cf-wa-link" class="cf-wa" href="#" target="_blank" style="font-size:12px;padding:6px 10px">Join WhatsApp Community</a></div></div>
+ <div class="foot-col"><h4>Marketplace</h4><a href="marketplace.html">Browse All</a><a href="list.html">Sell an Item</a></div>
+ <div class="foot-col"><h4>Platform</h4><a href="services.html">Services</a><a href="transport.html">Transport</a><a href="loans.html">Loans</a></div>
+ <div class="foot-col"><h4>Countries</h4><a class="cf-wa" href="#">Zambia</a><a class="cf-wa" href="#">Zimbabwe</a><a class="cf-wa" href="#">South Africa</a></div>
+ <div class="foot-col"><h4>Contact</h4><a>Thanno Rollins</a><a>+263 776 528 585</a><a>+260 773 207 954</a></div>
+ </div>
+ <div class="foot-bottom"><span>&copy; 2026 CampusFlow</span><span>USD &middot; ZMW &middot; ZAR</span></div>
+ </div>
+</footer>
+
+<script src="css/pocketbase.js"></script>
+<script src="css/cloudinary.js"></script>
+<script src="css/resend.js"></script>
+<script src="css/shared.js"></script>
+<script>
+const ITEMS = [
+ {id:1,imgUrl:null,title:'Black Leather Jacket',cat:'Clothing',cond:'Like New',usd:8,emo:'',seller:'Mutale B.',country:'Zambia',uni:'Eden University',date:'24h',avail:'Available',desc:'Barely worn black leather jacket, size M. Selling because I have too many.',phone:'+260971234567'},
+ {id:2,imgUrl:null,title:'Gold Chain Necklace',cat:'Jewellery',cond:'New',usd:7,emo:'',seller:'Chanda M.',country:'Zambia',uni:'UNZA',date:'7d',avail:'Available',desc:'18K gold-plated chain, 50cm length. Never worn, still in original packaging.',phone:'+260962345678'},
+ {id:3,imgUrl:null,title:'iPhone 11 — 64GB',cat:'Gadgets',cond:'Good',usd:9,emo:'',seller:'Lweendo P.',country:'Zambia',uni:'CBU',date:'7d',avail:'Available',desc:'iPhone 11, battery health 84%. Minor scratches on back. Comes with charger.',phone:'+260953456789'},
+ {id:4,imgUrl:null,title:'Calculus Textbook',cat:'Books',cond:'Good',usd:3,emo:'',seller:'Bupe T.',country:'Zambia',uni:'Mulungushi University',date:'30d',avail:'Available',desc:'Stewart Calculus 8th edition. Some annotations inside. Perfect for 1st year.',phone:'+260974567890'},
+ {id:5,imgUrl:null,title:'Silver Hoop Earrings',cat:'Jewellery',cond:'New',usd:4,emo:'',seller:'Nsofwa Z.',country:'Zambia',uni:'Eden University',date:'24h',avail:'Available',desc:'Sterling silver hoop earrings, 3cm diameter. Hypoallergenic. Pair of 2.',phone:'+260965678901'},
+ {id:6,imgUrl:null,title:'Summer Dress — Size S',cat:'Clothing',cond:'Like New',usd:5,emo:'',seller:'Mwansa C.',country:'Zambia',uni:'UNZA',date:'7d',avail:'Available',desc:'Floral summer dress, size S. Worn twice. Machine washable.',phone:'+260956789012'},
+ {id:7,imgUrl:null,title:'Laptop Stand — Aluminium',cat:'Furniture',cond:'Good',usd:4,emo:'',seller:'T. Moyo',country:'Zimbabwe',uni:'University of Zimbabwe',date:'30d',avail:'Available',desc:'Adjustable aluminium laptop stand. Supports laptops up to 17 inches.',phone:'+263771234567'},
+ {id:8,imgUrl:null,title:'Samsung A22 Phone',cat:'Gadgets',cond:'Fair',usd:7,emo:'',seller:'R. Dube',country:'Zimbabwe',uni:'NUST',date:'7d',avail:'Available',desc:'Samsung A22 4G, 64GB. Some screen scratches but fully functional.',phone:'+263772345678'},
+ {id:9,imgUrl:null,title:'Rose Gold Bracelet',cat:'Jewellery',cond:'Like New',usd:5,emo:'',seller:'K. Mokoena',country:'South Africa',uni:'University of Johannesburg',date:'30d',avail:'Available',desc:'Rose gold plated charm bracelet with 6 charms. Comes in original pouch.',phone:'+27791234567'},
+ {id:10,imgUrl:null,title:'Jeans — Size 32',cat:'Clothing',cond:'Good',usd:4,emo:'',seller:'T. Nkosi',country:'South Africa',uni:'Wits University',date:'24h',avail:'Available',desc:'Dark blue slim-fit jeans, waist 32. Great condition.',phone:'+27792345678'},
+ {id:11,imgUrl:null,title:'Law Notes Bundle',cat:'Books',cond:'Good',usd:4,emo:'',seller:'S. Ndlovu',country:'South Africa',uni:'UNISA',date:'7d',avail:'Available',desc:'Complete 2nd year Law notes — Contract, Tort, Criminal. Very detailed.',phone:'+27793456789'},
+ {id:12,imgUrl:null,title:'Crystal Drop Earrings',cat:'Jewellery',cond:'New',usd:3,emo:'',seller:'Chanda M.',country:'Zambia',uni:'Eden University',date:'7d',avail:'Available',desc:'Elegant crystal drop earrings, silver-tone. Perfect for formal events.',phone:'+260962345678'},
+ {id:13,imgUrl:null,title:'Wireless Earbuds',cat:'Gadgets',cond:'Like New',usd:6,emo:'',seller:'L. Phiri',country:'Zimbabwe',uni:'MSU',date:'24h',avail:'Available',desc:'Wireless earbuds, good sound quality, 4hr battery. Used a few times.',phone:'+263773456789'},
+ {id:14,imgUrl:null,title:'Ankara Print Shirt',cat:'Clothing',cond:'New',usd:6,emo:'',seller:'M. Banda',country:'Zambia',uni:'Eden University',date:'7d',avail:'Available',desc:"Men's Ankara print shirt, size L. Never worn, bought as a gift.",phone:'+260971234567'},
+ {id:15,imgUrl:null,title:'Zambian Snack Pack',cat:'Food',cond:'New',usd:2,emo:'',seller:'Mwansa C.',country:'Zambia',uni:'UNZA',date:'24h',avail:'Available',desc:'Pack of local Zambian snacks — chips, biscuits, juice, dried mango.',phone:'+260956789012'},
+ {id:16,imgUrl:null,title:'Desk Fan — USB',cat:'Furniture',cond:'Good',usd:5,emo:'',seller:'B. Khumalo',country:'South Africa',uni:'TUT',date:'30d',avail:'Available',desc:'12-inch USB desk fan. 3 speed settings. Quiet operation.',phone:'+27794567890'},
+ {id:17,imgUrl:null,title:'Accounting Textbook',cat:'Books',cond:'Fair',usd:2,emo:'',seller:'R. Dube',country:'Zimbabwe',uni:'NUST',date:'30d',avail:'Sold',desc:'Fundamentals of Accounting, 2nd edition. Good for exam prep.',phone:'+263772345678'},
+ {id:18,imgUrl:null,title:'Sneakers — Size 42',cat:'Clothing',cond:'Like New',usd:8,emo:'',seller:'K. Mokoena',country:'South Africa',uni:'UCT',date:'7d',avail:'Available',desc:'White clean sneakers, size 42 EU. Barely worn, pristine condition.',phone:'+27791234567'},
+];
+
+// Assign display emojis based on category
+const catEmoji = {Clothing:'',Jewellery:'',Gadgets:'',Books:'',Furniture:'',Food:'',Other:''};
+ITEMS.forEach(i => { i.emo = catEmoji[i.cat] || ''; });
+
+let filtered = [...ITEMS];
+let activeDateF = 'any';
+
+// Global lookup so onclick always finds item regardless of id type
+window.CF_ITEMS_MAP = {};
+function registerItems() {
+ ITEMS.forEach(function(item, idx) {
+ window.CF_ITEMS_MAP[idx] = item;
+ item._idx = idx;
+ });
+}
+
+function openModalByIdx(idx) {
+ const item = window.CF_ITEMS_MAP[idx];
+ if(!item){ console.warn('Item not found at idx:', idx); return; }
+ openModal(item.id);
+}
+
+function renderItems() {
+ const grid = document.getElementById('itemsGrid');
+ const none = document.getElementById('noResults');
+ document.getElementById('resultsCount').textContent = `Showing ${filtered.length} listing${filtered.length!==1?'s':''}`;
+ if (!filtered.length) { grid.style.display='none'; none.style.display='block'; return; }
+ grid.style.display='grid'; none.style.display='none';
+ grid.innerHTML = filtered.map(item => {
+ const badge = item.avail==='Sold'
+ ? '<span class="tag tag-red">Sold</span>'
+ : item.cond==='New'
+ ? '<span class="tag tag-green">New</span>'
+ : '<span class="tag tag-grey">'+item.cond+'</span>';
+ const imgHtml = item.imgUrl
+ ? '<img src="'+item.imgUrl+'" alt="'+item.title+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">'
+ : '<span style="font-size:3.5rem;z-index:1">'+item.emo+'</span>';
+ return '<div class="item-card" onclick="openModalByIdx('+item._idx+')" style="cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0.1)">'+
+ '<div class="item-img" style="position:relative;overflow:hidden;">'+imgHtml+
+ '<div class="item-badge">'+badge+'</div></div>'+
+ '<div class="item-body">'+
+ '<div class="item-title">'+item.title+'</div>'+
+ '<div class="item-cat">'+item.cat+' &middot; '+item.uni+'</div>'+
+ '<div class="item-footer">'+
+ '<span class="item-price">$'+item.usd+'</span>'+
+ '<span class="item-seller">'+item.seller+'</span>'+
+ '</div></div></div>';
+ }).join('');
+ registerItems();
+}
+function applyF() {
+ const cat = document.querySelector('input[name=cat]:checked')?.value || 'all';
+ const cond = document.querySelector('input[name=cond]:checked')?.value || 'any';
+ const avail= document.querySelector('input[name=avail]:checked')?.value || 'any';
+ const ctry = document.querySelector('input[name=ctry]:checked')?.value || 'all';
+ const minP = parseFloat(document.getElementById('pMin').value) || 0;
+ const maxP = parseFloat(document.getElementById('pMax').value) || 9999;
+ filtered = ITEMS.filter(i => {
+ if (cat!=='all' && i.cat!==cat) return false;
+ if (cond!=='any' && i.cond!==cond) return false;
+ if (avail!=='any' && i.avail!==avail) return false;
+ if (ctry!=='all' && i.country!==ctry) return false;
+ if (i.usd<minP || i.usd>maxP) return false;
+ if (activeDateF==='24h' && i.date!=='24h') return false;
+ if (activeDateF==='7d' && !['24h','7d'].includes(i.date)) return false;
+ if (activeDateF==='30d') {} // show all in last 30d
+ return true;
+ });
+ renderItems();
+}
+
+function setDate(v, btn) {
+ activeDateF = v;
+ document.querySelectorAll('.date-chip').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ applyF();
+}
+
+function sortItems(m, btn) {
+ document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ if (m==='price_asc') filtered.sort((a,b)=>a.usd-b.usd);
+ else if (m==='price_desc') filtered.sort((a,b)=>b.usd-a.usd);
+ else if (m==='newest') filtered.sort((a,b)=>['24h','7d','30d'].indexOf(a.date)-['24h','7d','30d'].indexOf(b.date));
+ renderItems();
+}
+
+function resetFilters() {
+ document.querySelector('input[name=cat][value=all]').checked=true;
+ document.querySelector('input[name=cond][value=any]').checked=true;
+ document.querySelector('input[name=avail][value=any]').checked=true;
+ document.querySelector('input[name=ctry][value=all]').checked=true;
+ document.getElementById('pMin').value='';
+ document.getElementById('pMax').value='';
+ activeDateF='any';
+ document.querySelectorAll('.date-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+ filtered=[...ITEMS];
+ renderItems();
+ CF.toast('Filters reset.','success');
+}
+
+function openModal(id) {
+ // Support both numeric and UUID string ids
+ const item = ITEMS.find(i=>i.id==id || String(i.id)===String(id));
+ if(!item){ console.warn('Item not found:',id); return; }
+ const session = JSON.parse(localStorage.getItem('cf_session')||'null');
+ const role = session ? (session.type || 'client') : null;
+ const isMyItem = session && item.seller === (session.first_name || session.name || 'You');
+
+ // ── IMAGE ──
+ const mImg = document.getElementById('m-img');
+ if(item.imgUrl){
+ // Remove old children except badge and close btn
+ [...mImg.children].forEach(c => { if(!c.id && c.tagName!=='BUTTON') c.remove(); });
+ const img = document.createElement('img');
+ img.src = item.imgUrl;
+ img.alt = item.title;
+ img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0;';
+ mImg.insertBefore(img, mImg.firstChild);
+ } else {
+ [...mImg.children].forEach(c => { if(!c.id && c.tagName!=='BUTTON') c.remove(); });
+ const emo = document.createElement('span');
+ emo.textContent = item.emo;
+ emo.style.cssText = 'font-size:5rem;z-index:1;';
+ mImg.insertBefore(emo, mImg.firstChild);
+ }
+
+ // Badges on image
+ document.getElementById('m-img-badge').innerHTML =
+ (item.avail==='Sold' ? '<span class="tag tag-red">Sold</span>' : '<span class="tag tag-green">Available</span>') +
+ (item.cond==='New' ? '<span class="tag tag-green" style="margin-left:4px">New</span>' : `<span class="tag tag-grey" style="margin-left:4px">${item.cond}</span>`);
+
+ // ── SELLER STRIP ──
+ const avatarUrl = 'https://ui-avatars.com/api/?name='+encodeURIComponent(item.seller)+'&size=60&background=0ea5e9&color=fff&bold=true&rounded=true';
+ document.getElementById('m-seller-strip').innerHTML =
+ '<img src="'+avatarUrl+'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="'+item.seller+'">'+
+ '<div style="flex:1;min-width:0;">'+
+ '<div style="font-size:13px;font-weight:700;color:#111111;">'+item.seller+'</div>'+
+ '<div style="font-size:11px;color:#666666;">'+item.uni+' &middot; '+item.country+'</div>'+
+ '</div>'+
+ '<span style="font-size:11px;color:#888888;">'+(item.date==='24h'?'Today':item.date==='7d'?'This week':'This month')+'</span>';
+
+ // ── TITLE + PRICE ──
+ document.getElementById('m-title').textContent = item.title;
+ document.getElementById('m-price').textContent = CF.fmt(item.usd);
+ document.getElementById('m-tags').innerHTML =
+ `<span class="tag">${item.cat}</span>`;
+
+ // ── META ──
+ const metaStyle = 'background:#f0f4f8;border:1px solid #dde3ec;border-radius:6px;padding:9px 11px;';
+ const lblStyle = 'font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#666666;margin-bottom:3px;';
+ const valStyle = 'font-size:13px;font-weight:700;color:#111111;';
+ document.getElementById('m-meta').innerHTML =
+ '<div style="'+metaStyle+'"><div style="'+lblStyle+'">Condition</div><div style="'+valStyle+'">'+item.cond+'</div></div>'+
+ '<div style="'+metaStyle+'"><div style="'+lblStyle+'">University</div><div style="'+valStyle+'">'+item.uni+'</div></div>'+
+ '<div style="'+metaStyle+'"><div style="'+lblStyle+'">Country</div><div style="'+valStyle+'">'+item.country+'</div></div>'+
+ '<div style="'+metaStyle+'"><div style="'+lblStyle+'">Category</div><div style="'+valStyle+'">'+item.cat+'</div></div>';
+
+ document.getElementById('m-desc').textContent = item.desc;
+
+ // ── ACTIONS — role-aware ──
+ const waNum = (item.phone||'').replace(/\D/g,'');
+ const waMsg = encodeURIComponent('Hi '+item.seller+'! I saw your listing for "'+item.title+'" on CampusFlow. Is it still available?');
+ const actionsEl = document.getElementById('m-actions');
+ const nudge = document.getElementById('m-login-nudge');
+ nudge.style.display = 'none';
+
+ if(item.avail === 'Sold'){
+ actionsEl.innerHTML = '<span class="tag tag-red" style="padding:10px 16px;font-size:14px;font-weight:700">This item has been sold</span>';
+
+ } else if(!session){
+ // Not logged in — show greyed out buttons + sign-in nudge
+ actionsEl.innerHTML = `
+ <button class="btn btn-primary btn-sm" style="opacity:.5;cursor:not-allowed" onclick="document.getElementById('m-login-nudge').style.display='block'"> Message Seller</button>
+ <a class="wa-btn" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">WhatsApp</a>`;
+ nudge.style.display = 'block';
+
+ } else if(isMyItem){
+ // Provider viewing their OWN listing
+ actionsEl.innerHTML = `
+ <div style="width:100%;background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.2);border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:13px;color:var(--sky2);font-weight:600">
+ This is your listing
+ </div>
+ <button class="btn btn-primary btn-sm" onclick="editListing(${item.id})">️ Edit Listing</button>
+ <button class="btn btn-amber btn-sm" onclick="markSold(${item.id})"> Mark as Sold</button>
+ <button class="btn btn-ghost btn-sm" onclick="CF.toast('Listing boosted! More students will see it.','success')"> Boost</button>`;
+
+ } else if(role === 'provider'){
+ // Provider viewing SOMEONE ELSE's listing
+ actionsEl.innerHTML = `
+ <div style="width:100%;background:rgba(22,163,74,.08);border:1px solid rgba(22,163,74,.2);border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:12px;color:#15803d">
+ You're signed in as a Provider
+ </div>
+ <a class="btn btn-primary btn-sm" href="chat.html?seller=${encodeURIComponent(item.seller)}&item=${encodeURIComponent(item.title)}" onclick="openChatAndClose(event,this.href)"> Message Seller</a>
+ <a class="wa-btn" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">WhatsApp</a>
+ <button class="btn btn-ghost btn-sm" onclick="saveItem(${item.id})"> Save</button>`;
+
+ } else {
+ // Regular CLIENT viewing a listing
+ actionsEl.innerHTML = `
+ <a class="btn btn-primary btn-sm" href="chat.html?seller=${encodeURIComponent(item.seller)}&item=${encodeURIComponent(item.title)}" onclick="openChatAndClose(event,this.href)"> Message Seller</a>
+ <a class="wa-btn" href="https://wa.me/${waNum}?text=${waMsg}" target="_blank">WhatsApp</a>
+ <a class="btn btn-secondary btn-sm" href="tel:${item.phone}"> Call</a>
+ <button class="btn btn-ghost btn-sm" onclick="saveItem(${item.id})"> Save</button>`;
+ }
+
+ const modal = document.getElementById('itemModal');
+ modal.style.display = 'flex';
+ document.body.style.overflow = 'hidden';
+}
+
+function openChatAndClose(e, href) {
+ e.preventDefault();
+ closeModal();
+ window.location.href = href;
+}
+
+function saveItem(id) {
+ const saved = JSON.parse(localStorage.getItem('cf_saved_items')||'[]');
+ if(!saved.includes(id)){ saved.push(id); localStorage.setItem('cf_saved_items',JSON.stringify(saved)); CF.toast(' Item saved to your wishlist.','success'); }
+ else { CF.toast('Already in your wishlist.',''); }
+}
+
+function editListing(id) {
+ const item = ITEMS.find(i=>i.id===id);
+ CF.toast('Edit mode: update your listing details below.','success');
+ document.getElementById('s-title').value = item.title;
+ document.getElementById('s-price').value = item.usd;
+ document.getElementById('s-desc').value = item.desc;
+ closeModal();
+ document.getElementById('sellModal').classList.add('open');
+}
+
+function markSold(id) {
+ const item = ITEMS.find(i=>i.id===id);
+ if(item){ item.avail='Sold'; renderItems(); closeModal(); CF.toast('Marked as sold. Listing updated.','success'); }
+}
+
+function closeModal() { document.getElementById('itemModal').style.display='none'; document.body.style.overflow=''; }
+
+CF.onCurrencyChange = renderItems;
+CF.onRateUpdate = function() { const el=document.getElementById('liveRateBar'); if(el) el.textContent='K'+CF.USD_ZMW.toLocaleString(); };
+
+// ── SUPABASE REAL-TIME MARKETPLACE ──────────────────────────────
+// Converts a Supabase row → local item format
+function dbRowToItem(row) {
+ const cat = row.category || 'Other';
+ return {
+ id: row.id,
+ imgUrl: row.image_url || null,
+ title: row.title,
+ cat,
+ cond: row.condition || 'Good',
+ usd: parseFloat(row.price_usd) || 0,
+ emo: catEmoji[cat] || '',
+ seller: row.seller_name || 'Unknown',
+ country: row.country || 'Zambia',
+ uni: row.university || '—',
+ date: '24h',
+ avail: row.available === false ? 'Sold' : 'Available',
+ desc: row.description || '',
+ phone: row.seller_phone || '+260971234567',
+ dbId: row.id // keep original DB id
+ };
+}
+
+// Keep original sample items as permanent fallback
+const SAMPLE_ITEMS = [...ITEMS];
+
+// Load real listings from Supabase then merge with sample items
+async function loadFromSupabase() {
+ try {
+ if(!window._pb) return;
+ const _pbR = await _pb.collection('marketplace').getList(1,100,{sort:'-created'});
+ const data = _pbR.items || [];
+
+ 
+
+ // Always start from sample items, then prepend real DB listings on top
+ const dbItems = (_mpQ.items || []).map(dbRowToItem);
+ // Remove sample items that have same title as a real listing (avoid duplicates)
+ const realTitles = new Set(dbItems.map(i => i.title.toLowerCase()));
+ const samplesFiltered = SAMPLE_ITEMS.filter(i => !realTitles.has(i.title.toLowerCase()));
+ const combined = [...dbItems, ...samplesFiltered];
+
+ ITEMS.length = 0;
+ combined.forEach(i => ITEMS.push(i));
+ filtered = [...ITEMS];
+ renderItems();
+ } catch(e) {
+ console.warn('Supabase not ready, showing sample items only');
+ // Restore samples if anything went wrong
+ ITEMS.length = 0;
+ SAMPLE_ITEMS.forEach(i => ITEMS.push(i));
+ filtered = [...ITEMS];
+ renderItems();
+ }
+}
+
+// Subscribe to real-time new listings — shows instantly for all users
+// Subscribe to real-time new listings — shows instantly for all users
+function subscribeToMarketplace() {
+ if(!window._pb) return;
+ _pb.collection('marketplace').subscribe('*', function(e) {
+ if (e.action === 'create') {
+ var newItem = dbRowToItem(e.record);
+ ITEMS.unshift(newItem);
+ filtered.unshift(newItem);
+ renderItems();
+ if(window.CF) CF.toast('🆕 New listing: ' + newItem.title, 'success');
+ } else if (e.action === 'update') {
+ var idx = ITEMS.findIndex(function(i){ return i.dbId === e.record.id; });
+ if(idx >= 0) {
+ ITEMS[idx] = dbRowToItem(e.record);
+ filtered = ITEMS.slice();
+ renderItems();
+ }
+ }
+ });
+}
+
+// Image upload files (store actual File objects for Cloudinary upload)
+const sellImgFiles = [null, null, null];
+const sellImgData = [null, null, null];
+
+function previewImg(input, idx) {
+ const slot = document.getElementById('imgSlot'+idx);
+ if(input.files && input.files[0]) {
+ sellImgFiles[idx] = input.files[0];
+ const reader = new FileReader();
+ reader.onload = function(e) {
+ sellImgData[idx] = e.target.result;
+ slot.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;position:absolute;inset:0;"><button onclick="clearImg(event,${idx})" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px;z-index:2;display:flex;align-items:center;justify-content:center;">&times;</button>`;
+ slot.style.borderStyle='solid'; slot.style.borderColor='var(--sky)';
+ };
+ reader.readAsDataURL(input.files[0]);
+ }
+}
+
+function clearImg(e, idx) {
+ e.stopPropagation();
+ sellImgFiles[idx] = null;
+ sellImgData[idx] = null;
+ const slot = document.getElementById('imgSlot'+idx);
+ slot.innerHTML = '<span style="font-size:1.8rem"></span><span style="font-size:11px;color:#888;margin-top:4px">Add photo</span><input type="file" id="imgUpload'+idx+'" accept="image/*" style="display:none" onchange="previewImg(this,'+idx+')">';
+ slot.style.borderStyle='dashed'; slot.style.borderColor='#ccc';
+}
+
+async function submitListing() {
+ const session = JSON.parse(localStorage.getItem('cf_session')||'null');
+ if(!session) { CF.toast('Please sign in to list an item.','error'); window.location.href='accounts.html'; return; }
+
+ const title = document.getElementById('s-title').value.trim();
+ const price = parseFloat(document.getElementById('s-price').value);
+ const desc = document.getElementById('s-desc').value.trim();
+ const phone = document.getElementById('s-phone').value.trim();
+ const cat = document.getElementById('s-cat').value;
+ const cond = document.getElementById('s-cond').value;
+
+ if(!title){ CF.toast('Please add a title.','error'); return; }
+ if(!price){ CF.toast('Please add a price.','error'); return; }
+ if(!phone){ CF.toast('Please add your WhatsApp number.','error'); return; }
+
+ const btn = document.querySelector('#sellModal .btn-primary');
+ btn.disabled = true;
+ btn.textContent = 'Uploading…';
+
+ try {
+ // 1. Upload image to Cloudinary if provided
+ let imageUrl = '';
+ if(sellImgFiles[0]) {
+ btn.textContent = 'Uploading photo…';
+ imageUrl = await CF_IMG.upload(sellImgFiles[0], function(pct) {
+ btn.textContent = 'Uploading photo ' + pct + '%…';
+ });
+ }
+
+ // 2. Save listing to Supabase
+ btn.textContent = 'Saving listing…';
+ const sellerName = (session.first_name || session.name || session.email.split('@')[0]);
+
+ if(window._pb) {
+ const _newItem = await _pb.collection('marketplace').create({
+ seller_name: sellerName,
+ seller_phone: phone,
+ title, category: cat, condition: cond,
+ price_usd: price, description: desc,
+ image_url: imageUrl,
+ university: session.university || 'Eden University',
+ country: session.country || 'Zambia',
+ available: true,
+ created: new Date().toISOString()
+ });
+
+ // PocketBase saved — add to local list immediately
+ const newItem = dbRowToItem(_newItem);
+ ITEMS.unshift(newItem);
+ filtered.unshift(newItem);
+ renderItems();
+ } else {
+ // Fallback: add locally if Supabase not ready
+ const newItem = {
+ id: Date.now(), imgUrl: sellImgData[0]||null,
+ title, cat, cond, usd: price,
+ emo: catEmoji[cat]||'',
+ seller: sellerName, country:'Zambia', uni:'Eden University',
+ date:'24h', avail:'Available', desc, phone
+ };
+ ITEMS.unshift(newItem);
+ filtered.unshift(newItem);
+ renderItems();
+ }
+
+ // 3. Reset form
+ document.getElementById('s-title').value = '';
+ document.getElementById('s-price').value = '';
+ document.getElementById('s-desc').value = '';
+ document.getElementById('s-phone').value = '';
+ [0,1,2].forEach(i => clearImg({stopPropagation:()=>{}}, i));
+ document.getElementById('sellModal').classList.remove('open');
+ CF.toast(' Listed! Everyone can see your item now.', 'success');
+
+ } catch(err) {
+ console.error('Listing error:', err);
+ CF.toast('Something went wrong. Try again.', 'error');
+ } finally {
+ btn.disabled = false;
+ btn.textContent = 'List Item for Sale';
+ }
+}
+
+// Handle incoming ?seller= param
+(function(){
+ const p = new URLSearchParams(location.search);
+ if(p.get('seller')) CF.toast('Opening chat with '+p.get('seller')+'…','success');
+})();
+
+// Boot — load real listings once DB is ready
+DB.ready(function() {
+ loadFromSupabase();
+ subscribeToMarketplace();
+});
+
+// Also render sample items immediately so page isn't blank
+renderItems();
+</script>
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal" onclick="if(event.target===this)this.classList.remove('open')">
+ <div class="modal" style="max-width:440px">
+ <div class="modal-header"><h2>Payment Details</h2><button class="modal-close" onclick="document.getElementById('paymentModal').classList.remove('open')">&#10005;</button></div>
+ <div class="modal-body">
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Payment Method</div>
+ <label class="pay-option selected" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_usd" checked/><div><div class="pay-option-label">Cash USD</div><div class="pay-option-desc">Pay in US dollars</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='none'"><input type="radio" name="payMethod" value="cash_zmw"/><div><div class="pay-option-label">Cash Kwacha (ZMW)</div><div class="pay-option-desc">Pay in Zambian Kwacha</div></div></label>
+ <label class="pay-option" onclick="document.querySelectorAll('.pay-option').forEach(p=>p.classList.remove('selected'));this.classList.add('selected');document.getElementById('momoFields').style.display='block'"><input type="radio" name="payMethod" value="momo"/><div><div class="pay-option-label">Mobile Money</div><div class="pay-option-desc">Airtel Money, MTN MoMo, EcoCash</div></div></label>
+ <div id="momoFields" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+ <div class="fgrid" style="grid-template-columns:1fr">
+ <div class="fg"><label>Account Name</label><input type="text" id="momoName" placeholder="Full name on account"/></div>
+ <div class="fg"><label>Mobile Money Number</label><input type="tel" id="momoNum" placeholder="+260 97 000 0000"/></div>
+ <div class="fg"><label>Network</label><select id="momoNetwork"><option>Airtel Money (ZM)</option><option>MTN MoMo (ZM)</option><option>EcoCash (ZW)</option><option>MTN MoMo (SA)</option></select></div>
+ </div>
+ <div style="background:var(--skylt);border:1px solid rgba(14,165,233,0.2);border-radius:6px;padding:10px;margin-top:10px;font-size:12px;color:var(--sky2)"><strong>How it works:</strong> A payment request will be sent to your mobile money number. You will receive a prompt on your phone to approve payment.</div>
+ </div>
+ </div>
+ <div style="margin-bottom:16px">
+ <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">When to Pay</div>
+ <label class="pay-option" style="border-color:var(--sky);background:var(--skylt)"><input type="radio" name="payTiming" value="now" checked/><div><div class="pay-option-label">Pay Now</div><div class="pay-option-desc">Payment confirmed upfront</div></div></label>
+ <label class="pay-option"><input type="radio" name="payTiming" value="after"/><div><div class="pay-option-label">Pay on Delivery / After Service</div><div class="pay-option-desc">Pay once service is completed or item received</div></div></label>
+ </div>
+ <button class="btn btn-primary btn-full btn-lg" id="payConfirmBtn">Confirm Payment Method</button>
+ </div>
+ </div>
+</div>
+
+ <!-- Service Worker registration for speed + offline -->
+ <script>
+ if('serviceWorker' in navigator){
+ window.addEventListener('load', function(){
+ navigator.serviceWorker.register('/sw.js')
+ .then(function(){ console.log('SW registered'); })
+ .catch(function(e){ console.log('SW error:', e); });
+ });
+ }
+ </script>
+
+<script>
+/* Button safety net — runs on every page */
+// Make all buttons touch-responsive
+document.addEventListener('touchstart', function(){}, {passive:true});
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof DB !== 'undefined') DB.initPrivacyBanner();
+ // Any button that calls an async function gets auto-recovery
+ document.querySelectorAll('.btn').forEach(function(btn) {
+ btn.addEventListener('click', function() {
+ var b = this;
+ if (b.tagName === 'BUTTON') {
+ setTimeout(function() { b.disabled = false; }, 6000);
+ }
+ });
+ });
+});
+</script>
+<script src="/campusflow-widget.js" defer></script></body>
+</html>
